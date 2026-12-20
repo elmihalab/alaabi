@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>جوخدار المتحول</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="جوخدار المتحول"><link rel="apple-touch-icon" href="jokhdar-icon.png"><link rel="icon" href="jokhdar-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><script>if(matchMedia("(pointer:coarse)").matches)document.documentElement.classList.add("m");</script><title>جوخدار المتحول</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="جوخدار المتحول"><link rel="apple-touch-icon" href="jokhdar-icon.png"><link rel="icon" href="jokhdar-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap">
 <style>
 /* Layout: arcade cabinet — title strip, 16:9 fight screen with HUD, transform tray, then two control pads */
@@ -85,8 +85,42 @@ button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 @media (max-width:640px){.stage{aspect-ratio:4/3}.levels,.levels.w5,.levels.w6{grid-template-columns:repeat(2,minmax(0,1fr))}.levels button{padding:9px 4px;font-size:13px}.ov h2{font-size:30px}.btn{padding:11px 22px}}
 @media (pointer:coarse){.keys{display:none}}
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* ===== وضع الجوال: الشاشة كلها للعبة والأزرار فوقها ===== */
+html.m,html.m body{height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.m body{touch-action:none}
+html.m .ov{touch-action:pan-y}
+html.m .wrap{position:fixed;inset:0;max-width:none;padding:0;gap:0}
+html.m .top{display:none}
+html.m .stage{position:fixed;inset:0;width:100%;height:100%;height:100dvh;aspect-ratio:auto;border:0;border-radius:0}
+html.m .hud{top:calc(6px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px))}
+html.m .forms{position:fixed;z-index:20;top:calc(54px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:5px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
+html.m .forms::-webkit-scrollbar{display:none}
+html.m .forms button{flex:none;width:42px;height:42px;padding:0;border-radius:50%;background:rgba(5,66,57,.72);justify-content:center}
+html.m .forms button span{display:none}
+html.m .forms button i{width:20px;height:20px}
+html.m .allies{position:fixed;z-index:20;top:calc(100px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:flex;gap:5px;max-width:calc(100% - 16px)}
+html.m .allies button{flex:none;padding:4px 9px;font-size:11px;background:rgba(74,21,30,.75)}
+html.m .pads{position:fixed;z-index:20;left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:flex-end;gap:10px;pointer-events:none}
+html.m .pad{pointer-events:auto;gap:8px}
+html.m .pad button{width:58px;height:58px;min-width:0;padding:0;border-radius:50%;font-size:15px;background:rgba(5,66,57,.55);border-color:rgba(185,167,121,.75);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.m .pad.l{grid-template-columns:repeat(3,58px);grid-template-areas:". u ." "l d r"}
+html.m .pad.l [data-k=up]{grid-area:u} html.m .pad.l [data-k=left]{grid-area:l} html.m .pad.l [data-k=down]{grid-area:d} html.m .pad.l [data-k=right]{grid-area:r}
+html.m .pad.r{grid-template-columns:repeat(3,64px);grid-template-areas:"z y ." "a b c"}
+html.m .pad.r button{width:64px;height:64px;background:rgba(107,31,42,.72)}
+html.m .pad.r [data-k=punch]{grid-area:a} html.m .pad.r [data-k=kick]{grid-area:b} html.m .pad.r [data-k=special]{grid-area:c} html.m .pad.r [data-k=lhand]{grid-area:z} html.m .pad.r [data-k=leye]{grid-area:y}
+html.m .pad.r button.sp{background:rgba(242,201,76,.9)}
+html.m .pad.r button.lz{width:54px;height:54px;font-size:12px;background:rgba(155,29,58,.72);justify-self:center;align-self:end}
+@media (orientation:portrait){
+  html.m .pad button{width:50px;height:50px} html.m .pad.l{grid-template-columns:repeat(3,50px)}
+  html.m .pad.r{grid-template-columns:repeat(3,56px)} html.m .pad.r button{width:56px;height:56px} html.m .pad.r button.lz{width:48px;height:48px}
+  html.m.fighting:not(.rotok) #rotJ{display:flex} }
+#rotJ{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(0,38,35,.96);color:var(--cream);text-align:center;font-family:var(--display);font-size:20px;padding:20px}
+#rotJ b{font-size:60px;line-height:1}
+html.m:not(.fighting) .pads,html.m:not(.fighting) .forms,html.m:not(.fighting) .allies{display:none}
+
 </style>
 
+<div id="rotJ" dir="rtl"><b>📱↻</b><div>اقلب الجوال بالعرض… بتصير اللعبة أكبر والأزرار أريح</div><button type="button" class="btn alt" id="rotOk">كمّل بالطول</button></div>
 <div class="wrap" dir="rtl">
   <div class="top">
     <div><div class="kicker">لعبة قتال ثلاثية الأبعاد · ٢٠ مرحلة وعالم مفتوح</div><h1>جوخدار المتحول</h1></div>
@@ -793,4 +827,12 @@ document.addEventListener("visibilitychange",()=>{last=performance.now()/1000;if
 </script>
 
 <script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+<script>
+(function(){ var de=document.documentElement; if(!de.classList.contains("m")) return;
+  setInterval(function(){ var ov=document.getElementById("ov"); de.classList.toggle("fighting", !!ov && ov.hidden); }, 400);
+  var ok=document.getElementById("rotOk"); if(ok) ok.addEventListener("click",function(){ de.classList.add("rotok"); dispatchEvent(new Event("resize")); });
+  var last=0; document.addEventListener("touchend",function(e){ var n=Date.now(); if(n-last<320 && !(e.target.closest&&e.target.closest(".ov"))) e.preventDefault(); last=n; },{passive:false});
+  addEventListener("orientationchange",function(){ setTimeout(function(){ dispatchEvent(new Event("resize")); },350); });
+})();
+</script>
 </body></html>

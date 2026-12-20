@@ -80,11 +80,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 .tools{transition:opacity .25s,transform .25s}.tools.off{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
 </style>
 
+<style>.top .name{pointer-events:auto;cursor:pointer}.name .hsw{font-size:.62rem;font-weight:700;background:rgba(237,235,224,.18);border:1px solid var(--gold);border-radius:10px;padding:2px 7px;margin-inline-start:7px;vertical-align:middle}</style>
 <div class="app" id="app" dir="rtl">
   <div class="loading" id="loading">تاتفي جاي…</div>
   <canvas id="cv" aria-label="تاتفي في بيته، المسه ليتفاعل"></canvas>
   <div class="top">
-    <div class="name">تاتفي<small id="roomName">· الصالون</small></div>
+    <div class="name" id="heroBtn" role="button" tabindex="0" title="غيّر الشخصية"><span id="heroLbl">تاتفي</span><span class="hsw">👤 غيّر</span><small id="roomName">· الصالون</small></div>
     <div class="meters" id="meters"></div>
   </div>
   <div class="bubble" id="bubble">أهلين! أنا تاتفي 👋</div>
@@ -504,6 +505,7 @@ function drawUpper(p,noArms){
   ctx.translate(NECK[0],NECK[1]+p.hy); ctx.rotate(p.hr); ctx.translate(-NECK[0],-NECK[1]); ctx.drawImage(hc,HEAD_AT[0],HEAD_AT[1]);
 }
 function drawStanding(p){
+  if(HERO){ drawHero(p); return; }
   ctx.save(); ctx.globalAlpha = place.a;
   if(rig){ ctx.translate(rig.px,rig.py); ctx.rotate(rig.ang); ctx.translate(-rig.px,-rig.py); }
   ctx.translate(place.x,place.y); ctx.scale(place.s,place.s); if(knock) ctx.rotate(knockAng(performance.now())); else if(figRot) ctx.rotate(figRot); ctx.translate(-340,-1280);
@@ -515,9 +517,10 @@ function drawStanding(p){
 }
 function drawLying(p, t){
   drawBedDressing(ctx, night, true);
-  ctx.save(); ctx.translate(178,850); ctx.rotate(-P/2); ctx.scale(.6,.6); ctx.translate(-325,-450);
+  if(HERO) drawHeroLying(t);
+  else { ctx.save(); ctx.translate(178,850); ctx.rotate(-P/2); ctx.scale(.6,.6); ctx.translate(-325,-450);
   drawUpper({ ...p, hr: .03*s(t*.5), hy:0 }, true);
-  ctx.restore();
+  ctx.restore(); }
   const br = 4*s(t*1.3);
   ctx.save(); ctx.fillStyle='#3b6ea5';
   ctx.beginPath(); ctx.moveTo(258,792-br); ctx.bezierCurveTo(330,730-br, 520,735-br*.6, 712,790); ctx.lineTo(712,1010); ctx.lineTo(250,1010); ctx.quadraticCurveTo(238,900,258,792-br); ctx.fill();
@@ -781,7 +784,7 @@ function guestHitTap(g,x,y){
   if(g.id==='darw'){ angerUp(g,1); if(g.anger>=3 && !busy){ (async()=>{ busy=true; refreshActions(); await darwRage(g); busy=false; refreshActions(); })(); return; }
     if(!g.eating) guestSay(g, pick(['لا تضربني! 😠','بس!! 😤','عم تلعب بالنار يا تاتفي! 😡'])); return; }
   const ly=(y-g.top)/g.s, head = ly < g.mouthAt[1]+60;
-  if(!g.eating) guestSay(g, head ? pick(['آخ راسي! 😣','على راسي لا! 😵','ليش عم تضربني؟ 😢']) : pick(['آخ! 😣','رح قول لأمي! 😭','تاتفي! شوف شو عم يعمل! 😤','بس بقى! 😠']));
+  if(!g.eating) guestSay(g, head ? pick(['آخ راسي! 😣','على راسي لا! 😵','ليش عم تضربني؟ 😢']) : pick(['آخ! 😣',...(g.id==='jok'?[]:['رح قول لأمي! 😭']),'تاتفي! شوف شو عم يعمل! 😤','بس بقى! 😠']));
 }
 function guestLanded(g,v){
   g.hit=1; sfx.slap(); tone(160,70,.25,'sine',.35);
@@ -794,7 +797,7 @@ function placeBubbles(){
     const x = Math.max(VW*.18, Math.min(VW*.86, OX + g.x*S)), y = Math.max(150, OY + (g.top-14)*S);
     el.style.left = x+'px'; el.style.top = y+'px'; }
 }
-function guestSay(g, text, cb){
+function guestSay(g, text, cb){ text=heroize(text);
   const el=gbEl[g.id]; el.innerHTML = `<b>${g.short}</b>`; el.appendChild(document.createTextNode(text)); el.classList.add('show');
   clearTimeout(gbT[g.id]); const dur=Math.max(2000,text.length*110); gbT[g.id]=setTimeout(()=>el.classList.remove('show'),dur);
   g.talk = dur/1000*.8; const said=noEmo(text), v=g.voice||arVoice;
@@ -803,7 +806,7 @@ function guestSay(g, text, cb){
     for(let i=0;i<syl;i++){ const f=base+Math.random()*(g.deep?45:140); tone(f,f*(Math.random()>.5?1.2:.85),.13,g.deep?'sawtooth':'triangle',g.deep?.12:.2,i*.11); } setTimeout(()=>cb&&cb(), syl*110+200); }
   return wait(dur*.85);
 }
-async function toggleGuest(id){
+async function toggleGuest(id){ if(id===HERO_ID){ showBubble('إنت هلّق '+heroName()+'! 😄 ما فيك تعزم حالك',2400); return; }
   const g=GUESTS[id]; if(busy||sleeping) return;
   ac(); busy=true; refreshActions();
   if(g.state==='out'){
@@ -958,7 +961,7 @@ renderMeters();
 /* =============== UI HELPERS =============== */
 const setJoy = () => {};
 let bubbleT;
-function showBubble(tx,ms=2200){ bubble.textContent=tx; bubble.classList.add('show'); $('live').textContent=tx; clearTimeout(bubbleT); bubbleT=setTimeout(()=>bubble.classList.remove('show'),ms); }
+function showBubble(tx,ms=2200){ tx=heroize(tx); bubble.textContent=tx; bubble.classList.add('show'); $('live').textContent=tx; clearTimeout(bubbleT); bubbleT=setTimeout(()=>bubble.classList.remove('show'),ms); }
 
 /* =============== SOUND =============== */
 let actx=null;
@@ -1025,7 +1028,7 @@ function gibberish(text,done){ const syl=Math.max(3,Math.min(24,Math.ceil(text.r
 function speak(text,cb){
   showBubble(text,Math.max(2000,text.length*120)); const said=noEmo(text)||'…';
   if(window.speechSynthesis && arVoice){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(said);
-    u.voice=arVoice; u.lang=arVoice.lang; u.pitch=2; u.rate=1.4; let started=false;
+    const hv=HERO?GUESTS[HERO_ID]:null; u.voice=(hv&&hv.voice)||arVoice; u.lang=u.voice.lang; u.pitch=hv?hv.pitch:2; u.rate=hv?hv.rate:1.4; let started=false;
     u.onstart=()=>{ started=true; tatfiTalk=true; flap(60000); }; u.onend=u.onerror=()=>{ tatfiTalk=false; clearInterval(talkIv); mouthTarget=0; cb&&cb(); };
     speechSynthesis.speak(u); setTimeout(()=>{ if(!started){ speechSynthesis.cancel(); gibberish(said,cb); } },1300);
   } else gibberish(said,cb);
@@ -1914,7 +1917,38 @@ function complain(){
 function wake(){ clearTimeout(idleTimer); idleTimer=setTimeout(()=>{ if(!dancing&&!busy&&!sleeping&&!carried&&!falling) complain(); wake(); }, 18000); }
 
 setInterval(()=>{ if(performance.now()-chatT>11000){ chatT=performance.now(); guestChatter(); } }, 1000);
-function start(){ Object.assign(TABLE, makeTable()); paintRoom(); refreshActions(); resize(); requestAnimationFrame(frame); setTimeout(()=>{ play('wave',1800); showBubble('أهلين! أنا تاتفي، تعال لعندي عالبيت 👋',2800); },400); wake(); setTimeout(schoolNag,6000); }
+
+/* =============== تبديل الشخصية: تاتفي، دروشان، جوخدار، محمود =============== */
+const HEROS={ tat:{name:'تاتفي',ic:'🐱'}, darw:{name:'دروشان',ic:'🧥'}, jok:{name:'جوخدار',ic:'😎'}, mah:{name:'محمود',ic:'🧑'} };
+let HERO_ID=(()=>{ try{ return localStorage.getItem('tatfi-hero')||'tat'; }catch(e){ return 'tat'; } })(); if(!HEROS[HERO_ID]) HERO_ID='tat';
+let HERO=null;
+function heroName(){ return HEROS[HERO_ID].name; }
+function heroize(t){ return HERO_ID==='tat' ? t : String(t).replace(/تاتفي/g, heroName()); }
+function makeHero(){ if(HERO_ID==='tat'){ HERO=null; return; } const g=GUESTS[HERO_ID];
+  HERO=Object.assign({}, g, { cv:null, jaw:null, hcv:null, bcv:null, marks:null, mad:0, asleep:false, mouth:0, blinkUntil:0, nextBlink:0, hrNow:0, noseUntil:0 }); }
+function heroCanvas(now){ const H=HERO; H.mouth=mouth; H.asleep=sleeping; if(now>H.nextBlink){ H.blinkUntil=now+130; H.nextBlink=now+2500+Math.random()*3500; } return renderGuest(H,now); }
+function drawHero(p){ const H=HERO, im=imgs[H.img], now=performance.now(), cvg=heroCanvas(now), k=1.12;
+  ctx.save(); ctx.globalAlpha=place.a;
+  if(rig){ ctx.translate(rig.px,rig.py); ctx.rotate(rig.ang); ctx.translate(-rig.px,-rig.py); }
+  ctx.translate(place.x,place.y); ctx.scale(place.s,place.s); if(knock) ctx.rotate(knockAng(now)); else if(figRot) ctx.rotate(figRot);
+  ctx.translate(p.dx,p.dy); ctx.rotate(p.rot); ctx.scale(p.sx*H.s*k,p.sy*H.s*k); ctx.translate(-H.ax,-im.height);
+  if(H.neck){ splitGuest(H,cvg); ctx.drawImage(H.bcv,0,0); ctx.translate(H.hx,H.neck); ctx.rotate((p.hr||0)*1.4); ctx.translate(-H.hx,-H.neck); ctx.drawImage(H.hcv,0,0); }
+  else ctx.drawImage(cvg,0,0);
+  ctx.restore(); }
+function drawHeroLying(t){ const H=HERO, now=performance.now(), cvg=heroCanvas(now), k=H.s*.62;
+  ctx.save(); ctx.translate(196,858+2*s(t*1.3)); ctx.rotate(-P/2); ctx.scale(k,k); ctx.translate(-H.hx,-H.eyes[0][1]); ctx.drawImage(cvg,0,0); ctx.restore(); }
+function heroLabel(){ const l=$('heroLbl'); if(l) l.textContent=heroName(); const ld=$('cv'); if(ld) ld.setAttribute('aria-label',heroName()+' في البيت، المسه ليتفاعل'); const st=$('sayText'); if(st) st.placeholder='اكتب شي ليحكيه '+heroName()+'…'; }
+function setHero(id){
+  if(id===HERO_ID){ closeSheet(); return; }
+  if(busy||sleeping||carried||falling){ closeSheet(); showBubble('استنّى لحتى يخلص اللي عم يعمله 😅',2200); return; }
+  const g=GUESTS[id]; if(g && g.state!=='out'){ closeSheet(); guestSay(g,'لحظة، أنا جاي من برّا! 😄'); return; }
+  HERO_ID=id; try{ localStorage.setItem('tatfi-hero',id); }catch(e){} makeHero(); heroLabel(); closeSheet();
+  puff(place.x-60, place.y-380, 6, 'rgba(255,255,255,1)'); puff(place.x+60, place.y-380, 6, 'rgba(255,255,255,1)'); tone(500,900,.25,'triangle',.2); play('wave',1600);
+  setTimeout(()=>speak('أهلين! أنا تاتفي، هلّق إنت عم تلعب فيني 😄'),250); refreshActions(); }
+function heroMenu(){ if(knock) return;
+  showSheet('اختار شخصيتك 👤', Object.keys(HEROS).map(id=>[HEROS[id].ic, HEROS[id].name+(id===HERO_ID?' ✓':''), ()=>setHero(id)]), 'مين بدك تكون؟ الشخصية اللي بتختارها بتصير هي صاحبة البيت'); }
+
+function start(){ makeHero(); heroLabel(); { const hb=$('heroBtn'); if(hb){ hb.addEventListener('click',heroMenu); hb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') heroMenu(); }); } } Object.assign(TABLE, makeTable()); paintRoom(); refreshActions(); resize(); requestAnimationFrame(frame); setTimeout(()=>{ play('wave',1800); showBubble('أهلين! أنا تاتفي، تعال لعندي عالبيت 👋',2800); },400); wake(); setTimeout(schoolNag,6000); }
 })();
 </script>
 
