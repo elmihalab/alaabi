@@ -1083,9 +1083,11 @@ for(const k in ROOMS){ const r=ROOMS[k]; r.ip=r.swr?[r.sw[0]+.65,r.sw[1]]:[r.sw[
 let powerOut=false;
 const swT=k=>ROOMS[k].ip, BED=[-1.9,21.6];
 let bathTip=false;
-async function bathroom(){ setObj('روح عالحمّام واتوضّا 💧',[-4.9,19.4]);
+async function bathroom(){ setObj('روح عالحمّام 🚽',[-4.7,21.5]);
   if(!bathTip){ bathTip=true; msg('الحمّام جوّا غرفتك… وإذا عتمة شعّل ضوّه من المفتاح جنب بابه 💡',4.5); }
-  await interact('اتوضّا',-4.9,19.4,1.3); P.frozen=true; SND.water(2.6); try{ await sleep(2600); } finally { P.frozen=false; } msg('توضّيت ✨',2); }
+  await interact('ادخل التواليت 🚽',-4.7,21.5,1.3);
+  await blackIn(async()=>{ $('cardT').textContent='🚽'; await sleep(900); SND.flush(); await sleep(1500); },500);
+  setObj('اغسل إيديك واتوضّا 💧',[-4.9,19.4]); await interact('اتوضّا',-4.9,19.4,1.3); P.frozen=true; SND.water(2.6); try{ await sleep(2600); } finally { P.frozen=false; } msg('توضّيت ✨',2); }
 async function goSleep(){ await needStow('قبل ما تنام'); for(;;){ if(ROOMS.bed.on){ setObj('طفّي ضو غرفتك قبل ما تنام 💡',swT('bed')); await until(()=>!ROOMS.bed.on); }
     setObj('روح نام 🛏️',BED); await interact('نام 🛏️',BED[0],BED[1],1.6); if(!ROOMS.bed.on) break; msg('لازم تطفّي ضو غرفتك أول 💡',2.5); }
   setObj(''); await blackIn(async()=>{ await sleep(700); }); }
@@ -1150,8 +1152,8 @@ function setT(k){ setTime(k); setAmb(); townLife(k); }
 /* ================= القصة ================= */
 const SEG=[
  // ——— اليوم الأول ———
- async function d1_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم الأول','حياة عادية… أو هيك كنت مفكّر',2800); msg('صار وقت الفجر…',2.5); await bathroom(); await pray('الفجر'); await toilet(true); },
- async function d1_breakfast(){ baseReset(); setT('morning'); atBed(); show(NPC.walker,-30,6.6); WALK.on=true; await cookFrom(['البيض','البندورة','اللبنة','الزيتون'],'اخفق البيض مع البندورة 🥣',0xf0c040); setObj('اقلي البيض عالغاز 🍳',[-12.4,22.4]); await interact('اقلي عالغاز',-12.4,22.4,1.8); objs.bowl.visible=objs.mix.visible=false;
+ async function d1_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم الأول','حياة عادية… أو هيك كنت مفكّر',2800); msg('صار وقت الفجر…',2.5); await bathroom(); await pray('الفجر'); },
+ async function d1_breakfast(){ baseReset(); setT('morning'); atMosqDoor(); show(NPC.walker,-30,6.6); WALK.on=true; await cookFrom(['البيض','البندورة','اللبنة','الزيتون'],'اخفق البيض مع البندورة 🥣',0xf0c040); setObj('اقلي البيض عالغاز 🍳',[-12.4,22.4]); await interact('اقلي عالغاز',-12.4,22.4,1.8); objs.bowl.visible=objs.mix.visible=false;
    P.frozen=true; objs.pot.visible=true; for(let k=0;k<6;k++) noiseHit({dur:.5,peak:.06,freq:3500,type:'bandpass',q:.6,at:k*.45}); await sleep(2800); objs.pot.visible=false; objs.trayK.visible=true; P.frozen=false; msg('الفطور جاهز: بيض وزيتون ولبنة وشاي 🍳',3);
    setObj('خود الصينية',[-10,23]); await interact('خود الصينية',-10,22.6,1.8); objs.trayK.visible=false; objs.trayV.visible=true;
    setObj('حطّها عالطاولة قدّام التلفزيون',[-2.6,12]); await interact('حطّ الصينية',-3.5,12,1.8); objs.trayV.visible=false; objs.trayT.visible=true;
@@ -1180,8 +1182,8 @@ const SEG=[
  async function d2_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم التاني','',2200); await bathroom(); setObj('روح على صلاة الفجر',[30,9]);
    await until(()=>P.x>7&&P.z<12); await faceScare(NPC.salim); P.frozen=true;
    await say('إنت','يا الله!! خوّفتني كتير!'); await say('أبو جمال (جارك)','سامحني يا جار… بس ترا انتبه. في ناس قاتلة بهالوقت. احذر.'); await say('إنت','قاتلة؟! … الله يستر.');
-   P.frozen=false; walkTo(NPC.salim,60,7,1.6).then(()=>NPC.salim.g.visible=false); await pray('الفجر'); await toilet(true); },
- async function d2_quran(){ baseReset(); setT('morning'); atBed(); WALK.on=true; show(NPC.walker,0,6.6); setObj('روح عالصالون واقرا وردك 📖',[-2.6,12.4]); await interact('اقرا قرآن',-3.5,12.4,1.6);
+   P.frozen=false; walkTo(NPC.salim,60,7,1.6).then(()=>NPC.salim.g.visible=false); await pray('الفجر'); },
+ async function d2_quran(){ baseReset(); setT('morning'); atMosqDoor(); WALK.on=true; show(NPC.walker,0,6.6); setObj('ارجع عالبيت واقرا وردك 📖',[-2.6,12.4]); await interact('اقرا قرآن',-3.5,12.4,1.6);
    await card('﴿قُل لَّن يُصِيبَنَا إِلَّا مَا كَتَبَ اللَّهُ لَنَا﴾','[التوبة: ٥١]',4200,'verse'); msg('كلام أبو جمال لسا براسي… الله يستر',3); await sleep(1600); msg('تذكّرت… لازم اشتري أغراض للبيت 🛒',3); await sleep(1200); },
  async function d2_drive(){ baseReset(); setT('morning'); place(-6.3,10.5,0); WALK.on=true; show(NPC.walker,-20,6.6); setObj('اطلع واركب سيارتك 🚗',[CAR.x,CAR.z]); await interact('اركب السيارة',CAR.x,CAR.z,3); enterCar();
    setObj('سوق لعند المول (آخر الطريق)',[355,0]); await reach(352,0,12); carExitOK=true; setObj('وقّف السيارة وانزل',[355,0]); await until(()=>!P.inCar); carExitOK=false;
@@ -1223,8 +1225,8 @@ const SEG=[
  // ——— اليوم التالت ———
  async function d3_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم التالت','الخوف صار جوّاتك',2600); await bathroom(); flicker=true; setObj('روح على صلاة الفجر',[30,9]);
    await until(()=>!(P.x>-14&&P.x<2&&P.z>8)); show(NPC.masked,62,-6.4,0,0); SND.whisper(.7); const t0=performance.now(); await until(()=>Math.hypot(P.x-62,P.z+6.4)<26||performance.now()-t0>6000); NPC.masked.g.visible=false; SND.sting();
-   await reach(30,9.5,2.5); await hallucScare(NPC.shade); await pray('الفجر'); flicker=false; await toilet(true); },
- async function d3_letter(){ baseReset(); setT('morning'); atBed(); objs.letter.visible=true; await sleep(1200); SND.whisper(.2); msg('…صوت خطوات برّا الباب، وبعدين سكتت!',3.2); setObj('افتح باب البيت وشوف',[-6.3,9.3]); await until(()=>!objs.doorCol.on); msg('ما في حدا… بس في ورقة مرمية عالأرض!',3); setObj('شو هالورقة قدّام الباب؟',[-6.3,7.4]); await interact('شيل الورقة',-6.3,6.6,1.8);
+   await reach(30,9.5,2.5); await hallucScare(NPC.shade); await pray('الفجر'); flicker=false; },
+ async function d3_letter(){ baseReset(); setT('morning'); atMosqDoor(); setObj('ارجع عالبيت',[-6.3,6]); await reach(-6.3,6,3); objs.letter.visible=true; setObj('شو هالورقة قدّام الباب؟',[-6.3,7.4]); await interact('شيل الورقة',-6.3,6.6,1.8);
    SND.sting(); objs.letter.visible=false; await card('«عم راقبك كل يوم… وقريبًا رح نلتقي.»','ورقة مرمية قدّام بابك',4000);
    await showPhoto('إنت ما شفتني… بس أنا شفتك','كان في صورة مع الورقة… إلك! أول ليلة وإنت عم تتفرّج عالتلفزيون 📷',5200); msg('…وصوت الكاميرا بالحمّام مبارح… كان هو!!',4); await sleep(1500);
    setObj('فوت شغّل التلفزيون… شوف شو صاير بالحارة',[1,12]); await interact('شغّل التلفزيون',.9,12,1.6); tvSet(NEWS.d3[0],NEWS.d3[1]); SND.click(); setObj('اقعد تفرّج',[-4.3,12]); await interact('اقعد تفرّج',-4.3,12,1.6); await watchTV('d3',3); standUp2(); tvOff();
@@ -1268,7 +1270,7 @@ const SEG=[
    setObj('احكي مع الشرطي',[7,4]); await reach(7,4,2.6); faceTo(NPC.officer,P.x,P.z);
    await say('الشرطي محمود','هالمرة الجثة حقيقية. هاد هو الملثّم اللي كان يلاحق الناس… وحدا سبقنا وقتله.'); await say('إنت','والصور؟!'); await say('الشرطي محمود','كان عم يراقبك. رح ناخدها دليل. بس القاتل الحقيقي… لسا بيناتنا.');
    faceTo(NPC.salim,P.x,P.z); await say('أبو جمال','شفت؟… مو قلتلك يا جار؟ هالأيام ما حدا أمان.'); msg('…ليش أبو جمال مبيّن مرتاح هيك؟',3.5);
-   await blackIn(async()=>{ NPC.masked.g.visible=false; objs.blood[1].visible=false; for(const m of objs.photos) m.visible=false; POL.g.visible=false; POL.on=false; NPC.officer.g.visible=false; NPC.salim.g.visible=false; }); await toilet(true); },
+   await blackIn(async()=>{ NPC.masked.g.visible=false; objs.blood[1].visible=false; for(const m of objs.photos) m.visible=false; POL.g.visible=false; POL.on=false; NPC.officer.g.visible=false; NPC.salim.g.visible=false; }); },
  async function d4_bakery(){ baseReset(); setT('noon'); place(-6.3,10.5,Math.PI); WALK.on=true; show(NPC.walker,-20,6.6); await card('الضهر','الحارة رجعت تعجّ بالناس… كأنه ما صار شي',2400);
    setObj('روح على فرن الحارة جيب خبز 🍞',[12,6.2]); await interact('اشتري خبز',12,6.2,2);
    await say('الفرّان','أهلين! ربطتين متل العادة؟ … سمعت شو صار؟ لقوا الملثّم مقتول الصبح.'); await say('إنت','شفته بعيوني…'); await say('الفرّان','الناس عم تقول القاتل من الحارة نفسها. الله يستر.'); SND.ok(); wallet-=4000; bag.push('خبز عربي','خبز عربي'); bagHUD(); msg('اشتريت ربطتين خبز 🍞 — بالكيس',2.4);
@@ -1283,7 +1285,7 @@ const SEG=[
  async function d5_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم الخامس','',2200); await bathroom(); setObj('روح على صلاة الفجر',[30,9]);
    await until(()=>P.x>4&&P.z<12); await faceScare(NPC.salim); P.frozen=true;
    await say('أبو جمال','صباح الخير يا جار! الحمد لله ارتحنا من الملثّم.'); await say('إنت','…بس لسا ما حدا بيعرف مين قتله.'); await say('أبو جمال','نمت منيح مبارح؟ … ما حدا دقّ عليك الباب؟');
-   msg('…كيف عرف إنه حدا دقّ الباب؟!',4); P.frozen=false; walkTo(NPC.salim,60,6,1.6).then(()=>NPC.salim.g.visible=false); await pray('الفجر'); await toilet(true); },
+   msg('…كيف عرف إنه حدا دقّ الباب؟!',4); P.frozen=false; walkTo(NPC.salim,60,6,1.6).then(()=>NPC.salim.g.visible=false); await pray('الفجر'); },
  async function d5_pharmacy(){ baseReset(); setT('noon'); place(-6.3,10.5,Math.PI); WALK.on=true; show(NPC.walker,30,6.6); await card('الضهر','راسك عم يوجعك من قلّة النوم',2200);
    setObj('روح عالصيدلية 💊',[7,-6.2]); await interact('اشتري دوا للراس',7,-6.2,2);
    await say('الصيدلاني','سلامتك! هي حبوب للراس.'); await say('الصيدلاني','غريب… جارك أبو جمال كان هون الصبح بكّير، اشترى شاش ومعقّم. إيده كانت مجروحة جرح كبير… قال انجرح بالمطبخ.');
@@ -1314,7 +1316,7 @@ const SEG=[
    await sleep(1200); powerOut=false; setTime('night'); msg('رجعت الكهربا',2); await sleep(800);
    await goSleep(); await card('نهاية اليوم الخامس','ما غمّضتلك عين…',3200); },
  // ——— اليوم السادس ———
- async function d6_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم السادس','',2400); await bathroom(); await pray('الفجر'); await toilet(true); },
+ async function d6_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم السادس','',2400); await bathroom(); await pray('الفجر'); },
  async function d6_isha(){ baseReset(); setT('maghrib'); place(-4.2,12,-Math.PI/2); await card('مرّ النهار…','الحارة هادية كتير… والفرن مسكّر من الصبح',2800); setT('night'); await pray('العشا'); },
  async function d6_body(){ baseReset(); setT('night'); setLight('living',true); atMosqDoor(); setObj('ارجع عالبيت',[-6.3,6]); await reach(-6.3,6.4,2.2);
    hangPerson(NPC.baker,-9,12.6,-6.3,9,true); bloodUnder(NPC.baker,0,1.1); objs.blood[0].position.set(-9,.03,12.6);
@@ -1352,7 +1354,7 @@ const SEG=[
    await blackIn(async()=>{ NPC.baker.g.visible=false; NPC.baker.rope.visible=false; objs.blood[0].visible=false; NPC.officer.g.visible=false; POL.g.visible=false; POL.on=false; xLight.intensity=0; doorOpen(false); place(-6.3,10.5,Math.PI); });
    await toilet(false); await goSleep(); await nightmare3(); await card('نهاية اليوم السادس','دورية الشرطة راحت الساعة ٢ بالليل…',3400); },
  // ——— اليوم السابع ———
- async function d7_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم السابع','الليلة الأخيرة…',2800); await bathroom(); await pray('الفجر'); await toilet(true); },
+ async function d7_fajr(){ baseReset(); setT('fajr'); atBed(); await card('اليوم السابع','الليلة الأخيرة…',2800); await bathroom(); await pray('الفجر'); },
  async function d7_escape(){ baseReset(); setT('night'); setLight('bed',true); setLight('living',true); place(-1,19,Math.PI/2); await card('الليل','ما عاد فيك تتحمّل… لازم تهرب من الحارة الليلة',3000);
    setObj('جمّع أغراضك بالشنتة 🎒',[.45,18.4]); await interact('جمّع أغراضك',.45,18.4,1.6); SND.door(); await sleep(700); msg('جمّعت أغراضك… يلا!',2);
    setObj('اطلع عالسيارة 🚗',[CAR.x,CAR.z]); await until(()=>roomAt(P.x,P.z)!=='bed'); await hallucScare(NPC.shade); await interact('اركب السيارة',CAR.x,CAR.z,3); SND.door();
