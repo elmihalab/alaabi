@@ -89,7 +89,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
     <div class="meters" id="meters"></div>
   </div>
   <div class="bubble" id="bubble">أهلين! أنا تاتفي 👋</div>
-  <div class="gb" id="gb-mah"></div><div class="gb" id="gb-jok"></div><div class="gb" id="gb-darw"></div><div class="gb" id="gb-tch"></div>
+  <div class="gb" id="gb-mah"></div><div class="gb" id="gb-jok"></div><div class="gb" id="gb-darw"></div><div class="gb" id="gb-tat"></div><div class="gb" id="gb-tch"></div>
   <div class="side r">
     <label class="btn c-red" for="rec" title="سجّل صوتك">🎤<small>سجّل</small></label>
     <button class="btn c-forest" id="btnSay" type="button" title="اكتب ليحكي">💬<small>احكِ</small></button>
@@ -543,7 +543,8 @@ function addSplat(fx,fy,col){
   splats.push({layer,x:fx,y:fy,r:13+Math.random()*6,col,drops,a:.9}); if(splats.length>10) splats.shift();
 }
 const toFig = (x,y) => [ (x-place.x)/place.s + 340, (y-place.y)/place.s + 1280 ];
-const toImg = (fx,fy) => [ (fx-340)*place.s + place.x, (fy-1280)*place.s + place.y ];
+const toImg = (fx,fy) => { if(HERO){ const H=HERO, im=imgs[H.img], k=H.s*1.12*place.s, e=H.L.ear, r=Math.hypot(e[1][0]-e[0][0],e[1][1]-e[0][1])*k/125, mx=place.x+(H.mouthAt[0]-H.ax)*k, my=place.y-(im.height-H.mouthAt[1])*k; return [mx+(fx-MOUTH[0])*r, my+(fy-MOUTH[1])*r]; } return [ (fx-340)*place.s + place.x, (fy-1280)*place.s + place.y ]; };
+const MW=(dx,dy)=>{ const [x,y]=toImg(MOUTH[0]+dx,MOUTH[1]+dy); return {x,y}; };
 function figPart(fx,fy){
   if(fx>455&&fx<540&&fy>735&&fy<1020) return 'armR';
   if(fx>150&&fx<300&&fy>760&&fy<910&&fx<240+(fy-760)*.4) return 'armL';
@@ -625,11 +626,11 @@ const TABLE = { cn:null, x:0, y:0 };
 const GUESTS = {
   mah:{ id:'mah', name:'محمود شحادة', short:'محمود', img:'gmah', ax:170, hx:188, neck:176, s:1.36, top:400, base:400, mouthAt:[197,152,12], eyes:[[180,116,8,4],[216,116,8,4]], lid:['#a07868','#b08676'],
         L:{ nose:[200,141], ear:[[144,130],[231,124]], cheek:[[176,142],[222,141]] }, lean:-.3, pitch:1.05, rate:1.2, here:false, x:1900, a:0, state:'out', bob:0, talk:0, hit:0, slot:0,
-        hello:'السلام عليكم يا تاتفي! 😊', bye:'مع السلامة يا تاتفي! 👋', welcome:'وعليكم السلام! أهلين يا محمود، تفضّل 🤗', farewell:'مع السلامة يا محمود، نوّرتنا!',
+        hello:'السلام عليكم يا تاتفي! أنا محمود 😊', bye:'مع السلامة يا تاتفي! 👋', welcome:'وعليكم السلام! أهلين يا محمود، تفضّل 🤗', farewell:'مع السلامة يا محمود، نوّرتنا!',
         lines:['كيفك يا تاتفي؟','الشاي طيب كتير ☕','بدي فروجة متل تبعك 🍗','يلا نلعب طابة! ⚽','الجاكيت الجديد حلو؟ 😎','عمّي هون المعمول طيب!'] },
   jok:{ id:'jok', name:'جوخدار', short:'جوخدار', img:'gjok', ax:234, hx:234, neck:188, s:.98, top:398, base:398, mouthAt:[240,152,22], eyes:[[205,105,12,6],[255,102,12,6]], lid:['#9c726a','#ad8378'],
         L:{ nose:[230,135], ear:[[172,120],[295,112]], cheek:[[192,142],[270,137]] }, lean:.3, pitch:1.5, rate:1.35, here:false, x:1900, a:0, state:'out', bob:0, talk:0, hit:0, slot:0,
-        hello:'مرحبا تاتفي! 👋 شو أخبارك؟', bye:'باي باي تاتفي! بشوفك بكرا 👋', welcome:'أهلين جوخدار! نوّرت البيت 😄', farewell:'باي جوخدار! تعال كل يوم 😄',
+        hello:'مرحبا تاتفي! أنا جوخدار 👋 شو أخبارك؟', bye:'باي باي تاتفي! بشوفك بكرا 👋', welcome:'أهلين جوخدار! نوّرت البيت 😄', farewell:'باي جوخدار! تعال كل يوم 😄',
         lines:['أنا جوخدار! 😎','مين بيسبق عالحديقة؟ 🏃','تاتفي صاحبي الغالي ❤️','بدي بوظة! 🍦','شفت المباراة مبارح؟ ⚽','هههه بيتكن حلو كتير!'] },
   darw:{ id:'darw', name:'دروشان', short:'دروشان', img:'gdarw', ax:150, hx:148, neck:124, s:1.42, top:372, base:372, mouthAt:[146,106,13], eyes:[[127,76,8,4],[163,75,8,4]], lid:['#8a5c4c','#9a6a58'],
         L:{ nose:[146,96], ear:[[104,86],[193,77]], cheek:[[124,99],[170,97]] }, arm:{ R:{ poly:[[214,148],[242,150],[264,176],[278,210],[288,252],[300,292],[302,325],[292,348],[268,368],[240,386],[212,390],[200,372],[214,352],[240,336],[256,318],[258,290],[246,252],[234,214],[222,182]], cut:[[242,150],[264,176],[278,210],[288,252],[300,292],[302,325],[292,348],[268,368],[252,376],[250,340],[256,300],[246,252],[236,214],[230,180]], piv:[232,170], hand:[204,394,-2.4], pit:[246,190], skin:'#c79a86' }, L:{ poly:[[78,140],[48,146],[30,170],[14,205],[4,245],[0,290],[4,318],[22,330],[44,326],[50,305],[38,290],[34,262],[40,225],[52,195],[66,172]], cut:[[48,146],[30,170],[14,205],[4,245],[0,290],[4,318],[22,330],[40,326],[36,300],[30,262],[36,225],[46,195],[58,170]], piv:[64,168], hand:[54,334,2.18], pit:[54,190], skin:'#c79a86' } }, lean:.28, pitch:.3, rate:1.05, deep:true, here:false, x:1900, a:0, state:'out', bob:0, talk:0, hit:0, slot:0, anger:0, mad:0,
@@ -790,7 +791,7 @@ function guestLanded(g,v){
   g.hit=1; sfx.slap(); tone(160,70,.25,'sine',.35);
   guestSay(g, v>900 ? pick(['آخ! وقّعتني! 😭','ظهري! بشويش 😫']) : pick(['شكرًا إنك نزّلتني 😅','وصلت! 😮‍💨']));
 }
-const gbEl = { mah:$('gb-mah'), jok:$('gb-jok'), darw:$('gb-darw'), tch:$('gb-tch') }, gbT = {};
+const gbEl = { mah:$('gb-mah'), jok:$('gb-jok'), darw:$('gb-darw'), tat:$('gb-tat'), tch:$('gb-tch') }, gbT = {};
 function placeBubbles(){
   const [hx]=toImg(325,330); let bx = OX + hx*S; bx = Math.max(VW*.22, Math.min(VW*.78, bx)); bubble.style.left = bx+'px';
   for(const g of [...Object.values(GUESTS),TCH]){ const el=gbEl[g.id]; if(!el.classList.contains('show')) continue;
@@ -798,7 +799,7 @@ function placeBubbles(){
     el.style.left = x+'px'; el.style.top = y+'px'; }
 }
 function guestSay(g, text, cb){ text=heroize(text);
-  const el=gbEl[g.id]; el.innerHTML = `<b>${g.short}</b>`; el.appendChild(document.createTextNode(text)); el.classList.add('show');
+  const el=gbEl[g.id]; el.innerHTML = `<b>${heroize(g.short)}</b>`; el.appendChild(document.createTextNode(text)); el.classList.add('show');
   clearTimeout(gbT[g.id]); const dur=Math.max(2000,text.length*110); gbT[g.id]=setTimeout(()=>el.classList.remove('show'),dur);
   g.talk = dur/1000*.8; const said=noEmo(text), v=g.voice||arVoice;
   if(window.speechSynthesis && v && said){ const u=new SpeechSynthesisUtterance(said); u.voice=v; u.lang=v.lang; u.pitch=g.pitch; u.rate=g.rate; u.onend=u.onerror=()=>{ g.talk=0; cb&&cb(); }; speechSynthesis.speak(u); }
@@ -832,9 +833,10 @@ const CHATS = [
 async function guestChatter(){
   const here=guestsHere().filter(g=>g.state==='here'&&!g.asleep&&!g.carry&&!g.fall); if(!here.length||busy||sleeping||dancing||!GROOMS.has(room)) return;
   busy=true; refreshActions();
-  if(here.length===2 && Math.random()<.4 && !GUESTS.mah.asleep && !GUESTS.jok.asleep){
-    await guestSay(GUESTS.mah, pick(['يا جوخدار شو أخبارك؟','جوخدار، مين أشطر بالطابة؟']));
-    await guestSay(GUESTS.jok, pick(['تمام الحمد لله! 😄','أنا طبعًا! ⚽😎']));
+  if(here.length>=2 && Math.random()<.55){
+    const [a,b]=shuffle(here.slice()), A=a.short, B=b.short, i=rnd(5);
+    await guestSay(a, ['يا '+B+'، شو أخبارك؟ 😊', B+'، مين أشطر واحد بالطابة؟ ⚽', 'يا '+B+'، بدك نلعب سوا بعدين؟', B+'! شفت المباراة مبارح؟ 😄', 'يا '+B+'، إنت جوعان؟ 🍗'][i]);
+    await guestSay(b, ['تمام الحمد لله يا '+A+'! 😄', 'أنا طبعًا يا '+A+'! 😎', 'أكيد يا '+A+'! 👍', 'إيه يا '+A+'، كانت حلوة كتير! ⚽', 'شوي يا '+A+' 😅'][i]);
   } else {
     const g=pick(here), c=pick(CHATS.concat([[pick(g.lines),pick(['هههه 😂','أكيد!','والله صح 😄','تكرم عينك!'])]]));
     await guestSay(g, c[0]); await new Promise(r=>speak(c[1], r));
@@ -861,7 +863,7 @@ function drawBrush(t,p){
   ctx.strokeStyle='#8fc3e8'; ctx.lineWidth=5*place.s; ctx.beginPath(); ctx.moveTo(mx+30,my+6); ctx.lineTo(hX-10,hY-6); ctx.stroke();
   ctx.fillStyle='#3b7fb0'; rr(ctx,mx-16,my-6,40,14,5); ctx.fill();
   ctx.fillStyle='#fff'; ctx.fillRect(mx-14,my-16,30,11);
-  ctx.fillStyle='rgba(255,255,255,.95)'; for(let i=0;i<6;i++){ ctx.beginPath(); ctx.arc(MOUTH[0]-24+i*9+3*s(t*9+i), MOUTH[1]+10+4*s(t*7+i*2), 5+2*s(t*5+i), 0, P*2); ctx.fill(); }
+  ctx.fillStyle='rgba(255,255,255,.95)'; for(let i=0;i<6;i++){ ctx.beginPath(); ctx.arc(...toImg(MOUTH[0]-24+i*9+3*s(t*9+i), MOUTH[1]+10+4*s(t*7+i*2)), 5+2*s(t*5+i), 0, P*2); ctx.fill(); }
   ctx.restore();
 }
 async function doBrush(){
@@ -869,9 +871,9 @@ async function doBrush(){
   speak('وقت تفريش الأسنان! 🪥'); await wait(1300);
   brushing=1; const end=performance.now()+3600;
   while(performance.now()<end){ mouthTarget=.3+Math.random()*.08; noise(.08,.35,0,3200,'bandpass'); await wait(130); }
-  brushing=0; mouthTarget=.5; sfx.spit(); for(let i=0;i<8;i++) particles.push({kind:'dot',x:MOUTH[0],y:MOUTH[1]+12,vx:(Math.random()-.3)*200,vy:-40-Math.random()*80,g:900,r:4+Math.random()*3,life:.8,age:0,col:'rgba(255,255,255,.95)'});
+  brushing=0; mouthTarget=.5; sfx.spit(); for(let i=0;i<8;i++) particles.push({kind:'dot',...MW(0,12),vx:(Math.random()-.3)*200,vy:-40-Math.random()*80,g:900,r:4+Math.random()*3,life:.8,age:0,col:'rgba(255,255,255,.95)'});
   await wait(350); mouthTarget=0; noise(1,.2,0,800,'lowpass','swell'); await wait(900);
-  mouthTarget=.3; for(let i=0;i<5;i++) particles.push({kind:'spark',x:MOUTH[0]-40+Math.random()*80,y:MOUTH[1]-10+Math.random()*30,vx:0,vy:-25,r:26,life:1.3,age:-i*.1});
+  mouthTarget=.3; for(let i=0;i<5;i++) particles.push({kind:'spark',...MW(-40+Math.random()*80,-10+Math.random()*30),vx:0,vy:-25,r:26,life:1.3,age:-i*.1});
   tone(1200,1800,.25,'sine',.15); bumpNeed('dirt',-8); N.teeth=0; renderMeters();
   speak(pick(['سناني صارت بيضا! 😁','شو هالابتسامة الحلوة ✨','ريحة تمّي نعنع! 🌿'])); await wait(900); mouthTarget=0;
   await wait(600); busy=false; refreshActions();
@@ -879,7 +881,7 @@ async function doBrush(){
 function drawFood(now){
   if(!food) return;
   const k = Math.min(1,(now-food.t0)/550), e = 1-Math.pow(1-k,3);
-  const x = -120 + (MOUTH[0]-(-120))*e, y = 760 + (MOUTH[1]+food.off - 760)*e - s(k*P)*160;
+  const [MX,MY]=toImg(MOUTH[0],MOUTH[1]+food.off), x = -120 + (MX+120)*e, y = 760 + (MY - 760)*e - s(k*P)*160;
   ctx.save(); ctx.translate(x,y); ctx.rotate((1-e)*-1.2);
   ctx.drawImage(food.f.cv, -food.f.ax, -food.f.ay, food.f.w, food.f.h); ctx.restore();
 }
@@ -1025,7 +1027,7 @@ function flap(ms,done){ clearInterval(talkIv); const end=performance.now()+ms;
   talkIv=setInterval(()=>{ if(performance.now()>end){ clearInterval(talkIv); mouthTarget=0; done&&done(); return; } mouthTarget = mouthTarget>.2?.05:.35+Math.random()*.6; },85); }
 function gibberish(text,done){ const syl=Math.max(3,Math.min(24,Math.ceil(text.replace(/\s/g,'').length/2)));
   for(let i=0;i<syl;i++){ const f=380+Math.random()*320; tone(f,f*(Math.random()>.5?1.3:.8),.11,'triangle',.22,i*.11); } flap(syl*110,done); }
-function speak(text,cb){
+function speak(text,cb){ text=heroize(text);
   showBubble(text,Math.max(2000,text.length*120)); const said=noEmo(text)||'…';
   if(window.speechSynthesis && arVoice){ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(said);
     const hv=HERO?GUESTS[HERO_ID]:null; u.voice=(hv&&hv.voice)||arVoice; u.lang=u.voice.lang; u.pitch=hv?hv.pitch:2; u.rate=hv?hv.rate:1.4; let started=false;
@@ -1036,7 +1038,7 @@ function speak(text,cb){
 
 /* =============== ACTIONS =============== */
 function puff(x,y,n,col){ for(let i=0;i<n;i++) particles.push({kind:'cloud',x:x+(Math.random()-.5)*80,y:y+(Math.random()-.5)*40,vx:20+Math.random()*60,vy:-30-Math.random()*50,r:26+Math.random()*24,life:2.2+Math.random(),age:-i*.08,col}); }
-function crumbs(col,n=8){ for(let i=0;i<n;i++) particles.push({kind:'dot',x:MOUTH[0]+(Math.random()-.5)*40,y:MOUTH[1]+10,vx:(Math.random()-.5)*260,vy:-60-Math.random()*120,g:900,r:3+Math.random()*3,life:1,age:0,col}); }
+function crumbs(col,n=8){ for(let i=0;i<n;i++) particles.push({kind:'dot',...MW((Math.random()-.5)*40,10),vx:(Math.random()-.5)*260,vy:-60-Math.random()*120,g:900,r:3+Math.random()*3,life:1,age:0,col}); }
 let lastFood = null;
 
 async function doFart(){
@@ -1069,7 +1071,7 @@ async function doEat(type){
   if(type==='cone'){ bumpNeed('hunger',-12); bumpNeed('thirst',-5); bumpNeed('bladder',5); bumpNeed('dirt',2); }
   bumpNeed('teeth', type==='cone'?16:type==='chicken'?10:6); renderMeters();
   if(type==='chicken'){ await wait(300); sfx.burp(); mouthTarget=.6; play('belly',700); await wait(600); mouthTarget=0; speak(pick(['الحمد لله! 🤤','أطيب فروجة بحلب!','شبعت… بس بدي كمان فخذ 😋'])); }
-  else if(type==='melon'){ await wait(250); for(let i=0;i<4;i++){ sfx.spit(); mouthTarget=.3; particles.push({kind:'seed',x:MOUTH[0],y:MOUTH[1]+6,vx:180+Math.random()*160,vy:-160-Math.random()*80,g:900,r:3,life:1.2,age:0,col:'#111'}); await wait(160); mouthTarget=0; await wait(120); }
+  else if(type==='melon'){ await wait(250); for(let i=0;i<4;i++){ sfx.spit(); mouthTarget=.3; particles.push({kind:'seed',...MW(0,6),vx:180+Math.random()*160,vy:-160-Math.random()*80,g:900,r:3,life:1.2,age:0,col:'#111'}); await wait(160); mouthTarget=0; await wait(120); }
     speak(pick(['تف تف! 😆 البزر طار','بطيخة باردة ومسكّرة! 🍉','أحلى بطيخة!'])); }
   else if(FOOD2[type]){ await wait(300); sfx.burp(); mouthTarget=.5; play('belly',700); await wait(500); mouthTarget=0; speak(pick(FOOD2[type].said)); }
   else { await wait(250); sfx.yum(); play('shiver',1400); showBubble('برررررد! 🥶 راسي تجمّد', 1600); await wait(1500); speak(pick(['بس طيبة كتير! 🍦','بدي وحدة شوكولا كمان!'])); }
@@ -1158,9 +1160,9 @@ function doDance(){
 /* room action buttons */
 const ACTIONS = {
   living: [['💨','ضرطة','c-gas',doFart],['🎵','رقص','c-umber',doDance,()=>dancing],
-           ['🔔','محمود','c-forest',()=>toggleGuest('mah'),null,()=>GUESTS.mah.state!=='out'?['👋','ودّع محمود']:null],
-           ['🔔','جوخدار','c-gold',()=>toggleGuest('jok'),null,()=>GUESTS.jok.state!=='out'?['👋','ودّع جوخدار']:null],
-           ['🔔','دروشان','c-umber',()=>toggleGuest('darw'),null,()=>GUESTS.darw.state!=='out'?['👋','ودّع دروشان']:null],
+           gBtn('mah','c-forest'),
+           gBtn('jok','c-gold'),
+           gBtn('darw','c-umber'),
            ['😜','استفزّه','c-red',provokeDarw,null,null,()=>GUESTS.darw.state!=='here'],
            ['🍽️','ضيّفهم','c-red',serveGuests,null,null,()=>!guestsHere().length],
            ['😴','نوّمهم','c-sky',toggleGuestSleep,null,()=>guestsHere().some(g=>g.asleep)?['☀️','فيّقهم']:null,()=>!guestsHere().length]],
@@ -1169,9 +1171,9 @@ const ACTIONS = {
   bath:   [['🚽','تواليت','c-forest',doToilet],['🚿','دوش','c-sky',doShower],['🪥','أسنان','c-umber',doBrush],['💨','ضرطة','c-gas',doFart]],
   gym:   [['🏋️','أثقال','c-umber',doWeights],['🏃','مشّاية','c-forest',doTreadmill],['🥊','ملاكمة','c-red',doBoxing],['🤸','قفز','c-gold',doJacks]],
   pool:  [['🏊','اسبح','c-sky',doSwim,null,()=>inPool?['🏖️','اطلع']:null],['🤿','غطس','c-forest',doDive,null,null,()=>!inPool],['💦','رشرش','c-gold',doSplash,null,null,()=>!inPool]],
-  park:  [['🎠','مرجوحة','c-sky',doSwing],['🛝','زحليطة','c-red',doSlide],['📣','نادي رفقاتك','c-gold',callFriends,null,null,()=>Object.values(GUESTS).every(g=>g.state!=='out')],['⚽','طابة','c-forest',playBall],['🏠','البيت','c-umber',goHome]],
+  park:  [['🎠','مرجوحة','c-sky',doSwing],['🛝','زحليطة','c-red',doSlide],['📣','نادي رفقاتك','c-gold',callFriends,null,null,()=>Object.values(GUESTS).every(g=>g.state!=='out'||g.id===HERO_ID)],['⚽','طابة','c-forest',playBall],['🏠','البيت','c-umber',goHome]],
   food:  [['🌯','شاورما','c-gold',()=>order('shawarma')],['🍔','برجر','c-umber',()=>order('burger')],['🍕','بيتزا','c-red',()=>order('pizza')],['🧆','فلافل','c-forest',()=>order('falafel')],['🍟','بطاطا','c-gold',()=>order('fries')],['🍽️','ضيّفهم','c-red',serveGuests,null,null,()=>!guestsHere().length],['🏠','البيت','c-umber',goHome]],
-  school:[['📖','ادرس','c-forest',doStudy],['⚽','العبوا','c-gold',playBall],['😂','نكتة','c-umber',tellJoke],['😜','استفزّ دروشان','c-red',provokeDarw],['🪑','دفش المقعد','c-gold',pushDesk],['🏠','البيت','c-sky',goHome]],
+  school:[['📖','ادرس','c-forest',doStudy],['⚽','العبوا','c-gold',playBall],['😂','نكتة','c-umber',tellJoke],['😜','استفزّ دروشان','c-red',provokeDarw,null,null,()=>HERO_ID==='darw'],['🪑','دفش المقعد','c-gold',pushDesk],['🏠','البيت','c-sky',goHome]],
   office:[],
   visit: [['🤗','سلّم','c-forest',visitHug],['💬','احكوا','c-gold',visitChat],['🍗','ضيّفني','c-red',visitFeed],['🎵','رقص','c-umber',doDance,()=>dancing],['😜','استفزّه','c-red',provokeDarw,null,null,()=>visitId!=='darw'],['🏠','البيت','c-sky',goHome]]
 };
@@ -1210,7 +1212,7 @@ const walkDur=x=>Math.max(450,Math.abs(place.x-x)*1.5);
 function tween(ms,fn){ return new Promise(r=>{ const t0=performance.now(); const iv=setInterval(()=>{ const k=Math.min(1,(performance.now()-t0)/ms); fn(k); if(k>=1){ clearInterval(iv); r(); } },16); }); }
 const sayP=t=>new Promise(r=>speak(t,r));
 function isSchoolTime(){ const d=new Date(), h=d.getHours()+d.getMinutes()/60; return d.getDay()<=4 && h>=7.5 && h<13.5; }
-const VTH={ mah:{w:['#e3ecf4','#c9d8e6'],acc:'#3b6ea5',acc2:'#2b5585',sofa:'#3b6ea5'}, jok:{w:['#f4e6d8','#e6cfb6'],acc:'#a0522d',acc2:'#7d3f22',sofa:'#8b5a2b'}, darw:{w:['#e6eedd','#cbd9bb'],acc:'#4a151e',acc2:'#260f14',sofa:'#6b1f2a'} };
+const VTH={ mah:{w:['#e3ecf4','#c9d8e6'],acc:'#3b6ea5',acc2:'#2b5585',sofa:'#3b6ea5'}, jok:{w:['#f4e6d8','#e6cfb6'],acc:'#a0522d',acc2:'#7d3f22',sofa:'#8b5a2b'}, darw:{w:['#e6eedd','#cbd9bb'],acc:'#4a151e',acc2:'#260f14',sofa:'#6b1f2a'}, tat:{w:['#f3ecdc','#e3d5b8'],acc:'#054239',acc2:'#002623',sofa:'#428177'} };
 
 /* ---------- رسم الغرف الجديدة ---------- */
 function tree(c,x,y,r){ c.fillStyle='#6b452c'; c.fillRect(x-14,y-r*1.1,28,r*1.1); c.fillStyle='#2f7d32'; c.beginPath(); c.arc(x,y-r*1.3,r,0,P*2); c.arc(x-r*.6,y-r*1.05,r*.7,0,P*2); c.arc(x+r*.6,y-r*1.05,r*.7,0,P*2); c.fill(); c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.arc(x-r*.3,y-r*1.6,r*.35,0,P*2); c.fill(); }
@@ -1362,7 +1364,7 @@ function roomVisit(){
   c.fillStyle=th.acc2; c.fillRect(XL,760,RW,220); c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(XL,756,RW,10);
   windowFrame(c,20,230,220,330,false); curtains(c,20,230,220,330,th.acc,th.acc2);
   c.fillStyle='#988561'; rr(c,470,210,360,150,10); c.fill(); c.fillStyle='#fffdf6'; c.fillRect(486,226,328,118);
-  c.fillStyle=th.acc2; c.font='bold 56px "Baloo Bhaijaan 2", Tahoma, serif'; c.textAlign='center'; c.fillText('بيت '+g.short,650,305);
+  c.fillStyle=th.acc2; c.font='bold 56px "Baloo Bhaijaan 2", Tahoma, serif'; c.textAlign='center'; c.fillText(heroize('بيت '+g.short),650,305);
   windowFrame(c,960,240,220,320,false); curtains(c,960,240,220,320,th.acc,th.acc2);
   bookcase(c,-480,330,300,650); plant(c,-120,985); frontDoor(c,1460);
   woodFloor(c,980,['#c79a68','#a0703f'],'rgba(70,40,20,.3)');
@@ -1426,8 +1428,8 @@ function showSheet(title, items, sub){
 function closeSheet(){ $('osheet').hidden=true; }
 function askSheet(title, sub, opts){ return new Promise(res=>{ const sh=$('osheet'); showSheet(title, opts.map(o=>['✏️',o,()=>{ sh._res=null; closeSheet(); res(o); }]), sub); sh._res=res; }); }
 function openOut(){ if(busy||sleeping) return;
-  showSheet('وين بدو يروح تاتفي؟ 🚪', [['🌳','الحديقة',()=>goOut('park')],['🏠','يزور رفيقه',chooseVisit],['🍔','المطعم',()=>goOut('food')],['🏫','المدرسة',()=>goOut('school')]], isSchoolTime()?'⏰ هلّق وقت المدرسة!':''); }
-function chooseVisit(){ showSheet('مين بدو يزور؟', [['🧑','محمود',()=>goOut('visit','mah')],['🧒','جوخدار',()=>goOut('visit','jok')],['💪','دروشان',()=>goOut('visit','darw')]]); }
+  showSheet(heroize('وين بدو يروح تاتفي؟ 🚪'), [['🌳','الحديقة',()=>goOut('park')],['🏠','يزور رفيقه',chooseVisit],['🍔','المطعم',()=>goOut('food')],['🏫','المدرسة',()=>goOut('school')]], isSchoolTime()?'⏰ هلّق وقت المدرسة!':''); }
+function chooseVisit(){ showSheet('مين بدو يزور؟', [['🧑','محمود','mah'],['🧒','جوخدار','jok'],['💪','دروشان','darw']].map(([ic,lb,id])=>id===HERO_ID?['😎','تاتفي',()=>goOut('visit','tat')]:[ic,lb,()=>goOut('visit',id)])); }
 const OUTMSG={ park:()=>'يلا عالحديقة! 🌳', food:()=>'جوعان… يلا عالمطعم! 🍔', school:()=>'يلا عالمدرسة! 🎒', visit:v=>'رايح لعند '+GUESTS[v].short+'! 🏠', living:()=>'يلا راجع عالبيت! 🏠' };
 async function goOut(dest, vid){
   closeSheet(); if(busy||sleeping) return; ac(); stopDance(); busy=true; refreshActions();
@@ -1445,8 +1447,8 @@ function sceneSwap(prev,next){
   Object.assign(place,{x:340,y:1280,s:1}); clearInterval(gSnoreIv); clearInterval(gZIv);
   const sc=r=>r==='school'||r==='office';
   if(savedG && (sc(prev)||prev==='visit') && !(sc(prev)&&sc(next))){ for(const g of Object.values(GUESTS)) setGuest(g, savedG[g.id].state==='here', savedG[g.id].slot); savedG=null; }
-  if(next==='school'){ if(!savedG) savedG=snapGuests(); ['darw','mah','jok'].forEach((id,i)=>setGuest(GUESTS[id],true,i)); deskOff.fill(0); }
-  if(next==='office'){ if(!savedG) savedG=snapGuests(); for(const g of Object.values(GUESTS)) setGuest(g, g.id==='darw', 0); }
+  if(next==='school'){ if(!savedG) savedG=snapGuests(); ['darw','mah','jok'].forEach((id,i)=>setGuest(GUESTS[swId(id)],true,i)); deskOff.fill(0); }
+  if(next==='office'){ if(!savedG) savedG=snapGuests(); for(const g of Object.values(GUESTS)) setGuest(g, g.id===swId('darw'), 0); }
   if(next==='visit'){ savedG=snapGuests(); for(const g of Object.values(GUESTS)) setGuest(g, g.id===visitId, 0); }
   TCH.rise=0; TCH.mad=0;
   FRONTC.visit=null;
@@ -1485,7 +1487,7 @@ async function doSlide(){ if(busy||sleeping) return; busy=true; stopDance(); ref
   figRot=0; actPose=null; place.x=SL.x1+60; place.y=1280; play('land',700); sfx.thud();
   setTimeout(()=>speak(pick(['مرة كمان! 😆','أسرع زحليطة بالدنيا! 🚀'])),300);
   await wait(900); await walkTo({x:340,y:1280,s:1,a:1}, walkDur(340)); camHold=null; busy=false; refreshActions(); }
-async function callFriends(){ if(busy||sleeping) return; const out=Object.values(GUESTS).filter(g=>g.state==='out'); if(!out.length) return;
+async function callFriends(){ if(busy||sleeping) return; const out=Object.values(GUESTS).filter(g=>g.state==='out'&&g.id!==HERO_ID).slice(0,3); if(!out.length) return;
   busy=true; refreshActions(); ac(); await sayP('يا شبااااب! تعالوا لهون! 📣');
   const used=guestsHere().map(q=>q.slot);
   for(const g of out){ g.slot=[0,1,2].find(i=>!used.includes(i)); used.push(g.slot); g.state='in'; g.x=1900; g.a=0; g.asleep=false; }
@@ -1923,7 +1925,8 @@ const HEROS={ tat:{name:'تاتفي',ic:'🐱'}, darw:{name:'دروشان',ic:'�
 let HERO_ID=(()=>{ try{ return localStorage.getItem('tatfi-hero')||'tat'; }catch(e){ return 'tat'; } })(); if(!HEROS[HERO_ID]) HERO_ID='tat';
 let HERO=null;
 function heroName(){ return HEROS[HERO_ID].name; }
-function heroize(t){ return HERO_ID==='tat' ? t : String(t).replace(/تاتفي/g, heroName()); }
+function heroize(t){ t=String(t).replace(/\{T\}/g,'تاتفي\u2060'); if(HERO_ID!=='tat') t=t.replace(/تاتفي(?!\u2060)/g, heroName()); return t; }
+function swId(id){ return id===HERO_ID?'tat':id; }
 function makeHero(){ if(HERO_ID==='tat'){ HERO=null; return; } const g=GUESTS[HERO_ID];
   HERO=Object.assign({}, g, { cv:null, jaw:null, hcv:null, bcv:null, marks:null, mad:0, asleep:false, mouth:0, blinkUntil:0, nextBlink:0, hrNow:0, noseUntil:0 }); }
 function heroCanvas(now){ const H=HERO; H.mouth=mouth; H.asleep=sleeping; if(now>H.nextBlink){ H.blinkUntil=now+130; H.nextBlink=now+2500+Math.random()*3500; } return renderGuest(H,now); }
@@ -2001,10 +2004,22 @@ async function doArmpit(){ const w=armWho(); if(!w||busy||sleeping) return;
   w.armTo=0; await wait(500); busy=false; refreshActions(); }
 { const ARMPIT=['🙋','ارفع إيدك','c-gas',doArmpit,null,()=>HERO_ID==='darw'?null:['🙋','إيد دروشان'],()=>!armWho()];
   for(const r in ACTIONS){ const a=ACTIONS[r], i=a.findIndex(x=>x[3]===doFart); a.splice(i>=0?i+1:a.length,0,ARMPIT); } }
+/* =============== تاتفي ضيف (لما تلعب بغيره) =============== */
+GUESTS.tat={ id:'tat', name:'{T}', short:'{T}', img:'gtat', ax:200, hx:185, neck:228, s:1, top:378, base:378, mouthAt:[185,159,24], eyes:[[153,112,12,6.5],[207,106,13,6.5]], lid:['#7c523f','#8f604a'],
+  L:{ nose:[180,135], ear:[[118,122],[243,118]], cheek:[[145,150],[215,145]] }, lean:.22, pitch:2, rate:1.4, here:false, x:1900, a:0, state:'out', bob:0, talk:0, hit:0, slot:0, anger:0, mad:0,
+  hello:'مرحبا تاتفي! أنا {T} 😄', bye:'يلا باي تاتفي! بشوفك بكرا 👋', welcome:'أهلين يا {T}! نوّرت البيت 🤗', farewell:'مع السلامة يا {T}! 👋',
+  lines:['أنا {T}! 😎','تاتفي، شو في أكل؟ 🍗','يلا نلعب طابة! ⚽','{T} أشطر واحد بالحارة 😄','هههه بيتك حلو يا تاتفي!','وين نضارتي؟… آه عيوني لابسها 😅'] };
+function makeTatImg(){ const X0=140, Y0=320, W=430, H=880, [c0,c]=mk(W,H); c.translate(-X0,-Y0);
+  c.drawImage(imgs.legL,200,1030); c.drawImage(imgs.legR,320,1030); c.drawImage(imgs.armR,455,722); c.drawImage(imgs.torso,150,500); c.drawImage(imgs.armL,150,722);
+  c.drawImage(imgs.head,HEAD_AT[0],HEAD_AT[1]); drawGlasses(c,HEAD_AT[0]+80,HEAD_AT[1]+105,1);
+  c.setTransform(1,0,0,1,0,0); c.globalCompositeOperation='destination-out'; const gr=c.createLinearGradient(0,H-170,0,H); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'#000'); c.fillStyle=gr; c.fillRect(0,H-170,W,170); c.globalCompositeOperation='source-over';
+  imgs.gtat=c0; }
+function gBtn(id,cls){ return ['🔔','',cls,()=>toggleGuest(swId(id)),null,()=>{ const g=GUESTS[swId(id)]; return g.state!=='out'?['👋','ودّع '+heroize(g.short)]:['🔔',heroize(g.short)]; }]; }
+
 function heroMenu(){ if(knock) return;
   showSheet('اختار شخصيتك 👤', Object.keys(HEROS).map(id=>[HEROS[id].ic, HEROS[id].name+(id===HERO_ID?' ✓':''), ()=>setHero(id)]), 'مين بدك تكون؟ الشخصية اللي بتختارها بتصير هي صاحبة البيت'); }
 
-function start(){ makeHero(); heroLabel(); { const hb=$('heroBtn'); if(hb){ hb.addEventListener('click',heroMenu); hb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') heroMenu(); }); } } Object.assign(TABLE, makeTable()); paintRoom(); refreshActions(); resize(); requestAnimationFrame(frame); setTimeout(()=>{ play('wave',1800); showBubble('أهلين! أنا تاتفي، تعال لعندي عالبيت 👋',2800); },400); wake(); setTimeout(schoolNag,6000); }
+function start(){ makeTatImg(); makeHero(); heroLabel(); { const hb=$('heroBtn'); if(hb){ hb.addEventListener('click',heroMenu); hb.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') heroMenu(); }); } } Object.assign(TABLE, makeTable()); paintRoom(); refreshActions(); resize(); requestAnimationFrame(frame); setTimeout(()=>{ play('wave',1800); showBubble('أهلين! أنا تاتفي، تعال لعندي عالبيت 👋',2800); },400); wake(); setTimeout(schoolNag,6000); }
 })();
 </script>
 

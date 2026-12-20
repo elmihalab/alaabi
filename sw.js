@@ -1,5 +1,5 @@
 // يخزّن الألعاب لتشتغل بدون نت بعد أول فتحة
-const C='alaabi-v13';
+const C='alaabi-v14';
 const FILES=['./','index.html','tatfi.html','football.html','horror.html','tatfi-icon.png','football-icon.png','horror-icon.png','kontar.html','kontar-icon.png','jokhdar.html','jokhdar-icon.png','mahfaz-icon.png','manifest.json'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k.startsWith('alaabi')).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
