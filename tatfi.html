@@ -927,7 +927,7 @@ function frame(now){
     if(!inPool&&!rig&&!figRot){ ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(0,0,1,0,P*2); ctx.fill(); } ctx.restore();
     drawStanding(p);
   }
-  drawSceneFront(now,t); if(!sleeping) drawFoam(t);
+  drawStink(now,t); drawSceneFront(now,t); if(!sleeping) drawFoam(t);
   if(room==='bath') drawDoor(ctx, doorOpen, doorBusy);
   drawFood(now); drawShower(t,dt);
   drawBrush(t,p); drawItems(); if(GROOMS.has(room)) drawChair(); drawFX(now); drawFlies(t); placeBubbles();
@@ -1694,7 +1694,7 @@ async function teacherStop(g){
 /* =============== HANDS: كف، شد إذن، مسك أنف، نضارة =============== */
 const TL={ nose:[320,455], glasses:[320,435], ear:[[258,442],[383,438]], cheek:[[285,470],[355,465]] };
 function landmark(tgt,which,side){ const i=side>0?1:0;
-  if(tgt==='tatfi'){ const v=TL[which], q=Array.isArray(v[0])?v[i]:v; return toImg(q[0],q[1]); }
+  if(tgt==='tatfi'){ if(HERO){ const H=HERO, im=imgs[H.img], v=H.L[which==='glasses'?'nose':which], q=Array.isArray(v[0])?v[i]:v, k=H.s*1.12*place.s; return [place.x+(q[0]-H.ax)*k, place.y-(im.height-q[1])*k]; } const v=TL[which], q=Array.isArray(v[0])?v[i]:v; return toImg(q[0],q[1]); }
   const g=tgt, v=g.L[which==='glasses'?'nose':which], q=Array.isArray(v[0])?v[i]:v; return [g.x+(q[0]-g.ax)*g.s, g.top+q[1]*g.s]; }
 const eo=k=>1-Math.pow(1-k,3);
 function drawHand(x,y,ang,sc,pose,flip){
@@ -1754,11 +1754,11 @@ function impactFX(f){ const t=f.tgt, side=f.side, now=performance.now();
 let TOOL=null;
 const TOOLS=[['slap','✋','كف','اختار حدا وعطيه كف ✋'],['ear','👂','إذن','اختار حدا لتشدّه من إذنه 👂'],['nose','👃','أنف','اختار حدا لتمسكه من أنفه 👃'],['glasses','👓','نضارة','']];
 function renderTools(){ const box=$('tools'); if(!box) return; box.innerHTML=''; box.classList.toggle('off', !!(busy||sleeping||knock));
-  for(const [k,ic,lb,hint] of TOOLS){ const b=document.createElement('button'); b.type='button';
+  for(const [k,ic,lb,hint] of TOOLS){ if(k==='glasses'&&HERO) continue; const b=document.createElement('button'); b.type='button';
     b.innerHTML=`${ic}<small>${k==='glasses'?(glassesOn?'شيل النضارة':'رجّع النضارة'):lb}</small>`; if(TOOL===k) b.className='on';
     b.onclick=()=>{ ac(); wake(); if(k==='glasses'){ TOOL=null; toggleGlasses(); renderTools(); return; } TOOL = TOOL===k?null:k; if(TOOL) showBubble(hint,1800); renderTools(); };
     box.appendChild(b); } }
-async function toggleGlasses(){ if(busy||sleeping) return; busy=true; stopDance(); refreshActions(); ac();
+async function toggleGlasses(){ if(busy||sleeping||HERO) return; busy=true; stopDance(); refreshActions(); ac();
   if(glassesOn){ await runFX('goff','tatfi',1); play('squint',1500); speak(pick(['ما عم شوف شي! 🙈 رجّعلي نضارتي','وين نضارتي؟ كلشي مغبّش! 😵'])); }
   else { await runFX('gon','tatfi',1); speak(pick(['هيك أحسن! صرت شوف 🤓','شكرًا! رجعت شوف منيح 😄'])); }
   busy=false; refreshActions(); }
@@ -1944,7 +1944,34 @@ function setHero(id){
   const g=GUESTS[id]; if(g && g.state!=='out'){ closeSheet(); guestSay(g,'لحظة، أنا جاي من برّا! 😄'); return; }
   HERO_ID=id; try{ localStorage.setItem('tatfi-hero',id); }catch(e){} makeHero(); heroLabel(); closeSheet();
   puff(place.x-60, place.y-380, 6, 'rgba(255,255,255,1)'); puff(place.x+60, place.y-380, 6, 'rgba(255,255,255,1)'); tone(500,900,.25,'triangle',.2); play('wave',1600);
-  setTimeout(()=>speak('أهلين! أنا تاتفي، هلّق إنت عم تلعب فيني 😄'),250); refreshActions(); }
+  setTimeout(()=>speak('أهلين! أنا تاتفي، هلّق إنت عم تلعب فيني 😄'),250); refreshActions(); renderTools(); }
+
+/* =============== ريحة باط دروشان =============== */
+const STK=[]; let stkLast=0, stkEmit=0, darwFresh=0;
+const DARW_PITS=[[78,215],[228,215]];
+function stinkSources(){ const out=[];
+  const g=GUESTS.darw; if(HERO_ID!=='darw' && g && g.state!=='out' && (g.a||0)>.3 && GROOMS.has(room)) for(const [ix,iy] of DARW_PITS) out.push([g.x+(ix-g.ax)*g.s, g.top+iy*g.s, g.s]);
+  if(HERO_ID==='darw' && HERO && !sleeping && !showering && !inPool && place.a>.5 && performance.now()>darwFresh){ const H=HERO, im=imgs[H.img], k=H.s*1.12*place.s; for(const [ix,iy] of DARW_PITS) out.push([place.x+(ix-H.ax)*k, place.y-(im.height-iy)*k, k]); }
+  return out; }
+function drawStink(now,t){ const dt=Math.min(.05,(now-(stkLast||now))/1000); stkLast=now;
+  if(HERO_ID==='darw' && showering) darwFresh=now+90000;
+  const src=stinkSources(); stkEmit-=dt;
+  if(src.length && stkEmit<=0){ stkEmit=.24; for(const [x,y,sc] of src) STK.push({x:x+(Math.random()-.5)*10*sc,y,vx:(Math.random()-.5)*26*sc,vy:-(36+Math.random()*30)*sc,r:(7+Math.random()*5)*sc,age:0,life:1.5+Math.random()*.6}); }
+  ctx.save(); ctx.lineCap='round';
+  for(const [px,py,sc] of src) for(let j=0;j<3;j++){ const ph=(t*.7+j/3+px*.0013)%1, y0=py-8*sc-ph*110*sc, a=Math.sin(ph*P)*.8;
+    ctx.strokeStyle=`rgba(105,160,40,${a})`; ctx.lineWidth=4.5*sc; ctx.beginPath();
+    for(let u=0;u<=1.001;u+=.1){ const yy=y0-u*55*sc, xx=px+(j-1)*13*sc+Math.sin(u*P*2+t*5+j)*7*sc; if(u===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); } ctx.stroke(); }
+  for(let i=STK.length-1;i>=0;i--){ const q=STK[i]; q.age+=dt; if(q.age>q.life){ STK.splice(i,1); continue; } q.x+=q.vx*dt; q.y+=q.vy*dt; const k=q.age/q.life;
+    ctx.globalAlpha=.42*(1-k); ctx.fillStyle='rgb(140,185,60)'; ctx.beginPath(); ctx.arc(q.x,q.y,q.r*(1+k*1.5),0,P*2); ctx.fill(); }
+  ctx.restore(); }
+setInterval(()=>{ if(document.hidden||busy||sleeping||knock) return; const g=GUESTS.darw, here=guestsHere().filter(x=>x.state==='here');
+  if(HERO_ID==='darw'){ if(performance.now()<darwFresh) return; const o=here.filter(x=>x.id!=='darw');
+    if(o.length){ const w=pick(o); w.hit=.4; guestSay(w,pick(['دروشان… روح تحمّم! 🤢','شو هالريحة؟! نزّل إيدك يا دروشان 🤢','افتحوا الشباك! باط دروشان 💨'])); setTimeout(()=>showBubble(pick(['ريحتي طبيعية! 😤','هاد عطر جديد! 😎','مين قال في ريحة؟! 😠']),2200),2300); }
+    else if(Math.random()<.45) showBubble(pick(['شو هالريحة؟… يمكن لازمني دوش 🤔','أوف… باطي! 😅🚿']),2400); }
+  else if(g && g.state==='here' && GROOMS.has(room) && Math.random()<.7){ play('squint',1200);
+    showBubble(pick(['أوف! ريحة باط دروشان 🤢','دروشان! شو هالريحة؟! 😷','افتحوا الشباك… باط دروشان! 💨']),2400);
+    setTimeout(()=>guestSay(g,pick(['شو؟! ريحتي مسك وعنبر 😤','مين قال في ريحة؟! 😠','هاد عطر! 😎'])),2400); } },16000);
+
 function heroMenu(){ if(knock) return;
   showSheet('اختار شخصيتك 👤', Object.keys(HEROS).map(id=>[HEROS[id].ic, HEROS[id].name+(id===HERO_ID?' ✓':''), ()=>setHero(id)]), 'مين بدك تكون؟ الشخصية اللي بتختارها بتصير هي صاحبة البيت'); }
 
