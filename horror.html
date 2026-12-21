@@ -95,6 +95,7 @@ body.dream #dreamV{display:block}
   <p>حياتك عادية… صلاة وشغل وبيت. بس من كم يوم، صارت تصير أشياء غريبة بالحارة.</p>
   <p class="small" id="ctl"></p>
   <p class="small">🎧 العبها بالسماعات وبالعتمة. فيها مشاهد مخيفة ودم، للكبار.</p>
+  <div id="nights" class="hide" style="margin-top:6px"><p class="small" style="margin:4px 0">🏆 ختمتها! اختار أي ليلة بدك تبدأ فيها:</p><div id="nightB"></div></div>
   <div><button class="btn" id="start" type="button">ابدأ القصة</button><button class="btn alt hide" id="cont" type="button">كمّل من وين وقفت</button></div>
 </div>
 <div id="fail" class="scr hide"><h1 id="failT">مسكك…</h1><p id="failP"></p><button class="btn" id="retry" type="button">حاول مرة تانية</button></div>
@@ -1713,7 +1714,13 @@ const JX=3400, EX=3600;
   for(let k=0;k<12;k++) box(.06,H,.06,MM.metal,JX+1,H/2,-3.6+k*.65,{col:false}); addCol(JX+.9,-4,JX+1.1,4);
   box(.8,.45,2,lamC(0x55504a),JX-3.4,.22,-2,{}); box(.8,.45,2,lamC(0x55504a),JX-3.4,.22,2,{}); glow(JX-1,2.6,0,1.2,0xfff2c0).material.opacity=.8;
   plane(30,30,lam({map:T.concrete}),EX,.02,0); wallX(EX-15,EX+15,-15,6,MM.dirty); wallX(EX-15,EX+15,15,6,MM.dirty); wallZ(-15,15,EX-15,6,MM.dirty); wallZ(-15,15,EX+15,6,MM.dirty);
-  box(3,.4,2,MM.conc,EX,.2,0,{col:false}); })();
+  const gw=lam({map:T.wood,color:0x6a4a30}); box(3.2,1.6,.6,gw,EX,.8,-1.3,{col:false}); box(3.2,1.6,.6,gw,EX,.8,1.3,{col:false}); box(.9,1.6,2,gw,EX+1.15,.8,0,{col:false}); for(const pz of [-.95,.95]) box(.9,1.6,.12,gw,EX-1.15,.8,pz,{col:false});
+  objs.trap=box(1.4,.08,2,lam({map:T.wood,color:0x4a3020}),EX,1.56,0,{col:false});
+  for(const pz of [-1.4,1.4]) box(.22,4.8,.22,gw,EX+.4,2.4,pz,{col:false}); box(.26,.26,3.2,gw,EX+.4,4.7,0,{col:false});
+  for(let k=0;k<4;k++) box(.8,.4*(k+1),.5,gw,EX-2.4+k*.0,.2*(k+1),-2.1+k*.0,{col:false}).position.set(EX-2.9+k*.45,.2*(k+1),-1.3);
+  objs.noose=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,1,6),lamC(0x8a7a52)); objs.noose.visible=false; world.add(objs.noose);
+  objs.lever=box(.08,1,.08,MM.metal,EX+1.4,2.1,-1.2,{col:false}); })();
+function nooseTo(p){ const top=4.58, y0=p.g.position.y+1.66, r=objs.noose; r.scale.y=top-y0; r.position.set(p.g.position.x,(top+y0)/2,p.g.position.z); r.visible=true; }
 const hood=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),MM.black); hood.scale.set(1,1.2,1.05); hood.visible=false; NPC.salim.head.add(hood);
 const vid=document.createElement('div'); vid.style.cssText='position:fixed;inset:0;z-index:11;pointer-events:none;display:none;font-family:var(--font)';
 vid.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:12%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:12%;background:#000"></div><div style="position:absolute;top:calc(12% + 10px);left:18px;color:#ff3030;font:700 18px monospace">● REC</div><div id="vidT" style="position:absolute;top:calc(12% + 10px);right:18px;color:#fff;font:700 16px monospace;opacity:.8"></div><div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,rgba(0,0,0,0) 2px 4px)"></div>';
@@ -1838,10 +1845,15 @@ async function d7s_video(){ baseReset(); setT('morning'); vid.style.display='blo
     faceTo(NPC.old,P.x,P.z); msg('الختيار: «أنا اللي اشتكيت عليه… الله يرحمك يا ابني»',4); await sleep(4200);
     await blackIn(async()=>{ POL.g.visible=false; POL.on=false; xLight.intensity=0; NPC.old.g.visible=false; NPC.officer.g.visible=false; NPC.officer2.g.visible=false; },500);
     await card('⚖️ المحكمة','حكمت المحكمة على «أبو جمال» بالإعدام… بجرايم قتل سبعة أشخاص',4000);
-    setT('fajr'); scene.fog.density=.02; place(EX-8,0,-Math.PI/2); P.yaw=yawTo(EX,0); P.pitch=-.02;
-    show(NPC.salim,EX,0,EX-8,0); NPC.salim.arms[0].rotation.x=NPC.salim.arms[1].rotation.x=.5; NPC.salim.pose='x'; hood.visible=true; show(NPC.officer,EX-1,1.6,EX,0); show(NPC.officer2,EX-1,-1.6,EX,0);
-    msg('فجر يوم التنفيذ…',3); for(let k=0;k<10;k++){ tone({f:70,f2:50,dur:.25,peak:.25,at:k*.35}); } await sleep(4200);
-    SND.bang(); $('flashW').style.background='#000'; $('flashW').style.opacity=1; await sleep(1500);
+    setT('fajr'); scene.fog.density=.02; place(EX-6,.6,-Math.PI/2); P.yaw=yawTo(EX,0); P.pitch=-.02;
+    objs.trap.visible=true; objs.lever.rotation.z=0; const A=NPC.salim; show(A,EX,0,EX-8,0); A.pose='sit'; for(const l of A.legs) l.rotation.x=0; A.arms[0].rotation.x=A.arms[1].rotation.x=.5; A.g.position.y=1.6; hood.visible=true; nooseTo(A);
+    show(NPC.officer,EX-1.8,-3.2,EX,0); show(NPC.officer2,EX+1.4,-1.7,EX,0); P.yaw=yawTo(EX,0); P.pitch=.14;
+    msg('فجر يوم التنفيذ… حبل المشنقة جاهز',3.5); await sleep(3600); msg('الشرطي: «باسم القانون… يُنفَّذ حكم الإعدام بالمجرم»',3.6); await sleep(3800);
+    for(let k=0;k<12;k++){ tone({f:70,f2:50,dur:.25,peak:.25,at:k*.3}); } await sleep(3800);
+    objs.lever.rotation.z=-.9; SND.clang(0); objs.trap.visible=false; SND.bang(); shake=.35;
+    for(let k=1;k<=6;k++){ A.g.position.y=1.6-k*.19; nooseTo(A); await sleep(30); }
+    msg('…',2); const t0=performance.now(); while(performance.now()-t0<4500){ const t=(performance.now()-t0)/1000; A.g.rotation.z=Math.sin(t*2.2)*.06*Math.exp(-t*.3); A.g.rotation.y=Math.PI/2*-1+Math.sin(t*1.3)*.15; await sleep(40); }
+    $('flashW').style.background='#000'; $('flashW').style.opacity=1; await sleep(1500); objs.noose.visible=false; A.g.rotation.z=0; A.g.position.y=0; A.pose=null;
     await card('نُفّذ حكم الإعدام','بقاتل الحارة «أبو جمال»',3600); $('flashW').style.opacity=0; $('flashW').style.background='#fff';
   } finally { clearInterval(clk); vid.style.display='none'; P.frozen=false; hood.visible=false; NPC.salim.pose=null; NPC.salim.arms[0].rotation.x=NPC.salim.arms[1].rotation.x=0; siren(false); }
   await card('الختيار وفى بوعده','بس الحقيقة انكشفت… بعد فوات الأوان',3400);
@@ -1852,6 +1864,10 @@ async function d7s_video(){ baseReset(); setT('morning'); vid.style.display='blo
   SEG.push(d7v_visit,d7v_arrest,d7s_oldman,d7s_jail,d7s_home,d7s_video); }
 const ENDS={end1:['النهاية الأولى','قاتلته بإيدك بقبو بيته… ونجيت من سبع ليالي مرعبة.'],end2:['النهاية التانية: فنجان القهوة','اكتشفت القبو… والشرطة مسكت أبو جمال ببيته.'],end3:['النهاية السرية: الختيار','الختيار وفى بوعده… والقاتل انعدم. بس بعد فوات الأوان.']};
 function endsGot(){ return (LS.get('qissa8.ends')||'').split(',').filter(Boolean); }
+function nightPicker(){ if(!endsGot().length) return; const w=$('nightB'); w.innerHTML=''; $('nights').classList.remove('hide');
+  for(let d=1;d<=7;d++){ const i=SEG.findIndex(f=>f.name.startsWith('d'+d+'_')); if(i<0) continue; const b=document.createElement('button'); b.type='button'; b.className='btn alt'; b.style.cssText='padding:7px 14px;font-size:16px;margin:4px 3px 0'; b.textContent='الليلة '+AR(d);
+    b.addEventListener('click',()=>{ $('nights').classList.add('hide'); $('cont').classList.add('hide'); $('menu').querySelector('h1').textContent='سبع ليالي'; $('start').textContent='ابدأ القصة'; begin(i); }); w.appendChild(b); } }
+nightPicker();
 
 /* ================= التشغيل ================= */
 let segIdx=0, playStart=0;
@@ -1860,7 +1876,7 @@ async function runStory(){ const DB=SEG.findIndex(f=>f.name==='d6_body'); while(
     catch(e){ if(e!=='fail') { console.error(e); throw e; } await until(()=>state==='play').catch(()=>{}); } }
   finished(); }
 function finished(code){ code=ENDS[code]?code:'end1'; LS.set('qissa8.seg',0); const got=endsGot(); if(!got.includes(code)){ got.push(code); LS.set('qissa8.ends',got.join(',')); } state='end'; document.body.classList.remove('playing'); $('touch').classList.remove('on'); $('top').classList.remove('on'); setObj('');
-  const m=$('menu'); m.querySelector('h1').textContent=ENDS[code][0]; m.querySelectorAll('p')[0].textContent=ENDS[code][1]+' — كشفت '+AR(got.length)+' من ٣ نهايات'+(got.length<3?'. جرّب تختار غير شي باليوم السابع…':' 🏆'); $('start').textContent='العبها من جديد'; $('cont').classList.add('hide'); m.classList.remove('hide'); }
+  const m=$('menu'); m.querySelector('h1').textContent=ENDS[code][0]; m.querySelectorAll('p')[0].textContent=ENDS[code][1]+' — كشفت '+AR(got.length)+' من ٣ نهايات'+(got.length<3?'. جرّب تختار غير شي باليوم السابع…':' 🏆'); $('start').textContent='العبها من جديد'; $('cont').classList.add('hide'); m.classList.remove('hide'); nightPicker(); }
 function begin(from){ setTimeout(bagHUD,50); audioInit(); $('menu').classList.add('hide'); segIdx=from; state='play'; document.body.classList.add('playing'); if(TOUCH) $('touch').classList.add('on'); lockPointer(); playStart=performance.now(); runStory(); }
 $('start').addEventListener('click',()=>{ if(state==='end') location.reload(); else begin(0); });
 $('cont').addEventListener('click',()=>begin(saved));
