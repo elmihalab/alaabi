@@ -216,7 +216,7 @@ function buildTown(){
   const road=plane(480,10,lam({map:T.asph}),165,.02,0); road.material.map.repeat.set(48,1);
   plane(480,3,lam({map:T.walk}),165,.04,6.5); plane(480,3,lam({map:T.walk}),165,.04,-6.5);
   // بيوت الجيران — شمال
-  const north=[[-62,-44],[4,16],[44,58],[60,76],[78,96],[98,118],[120,140]];
+  const north=[[-42,-28],[4,16],[44,58],[60,76],[78,96],[98,118],[120,140]];
   for(const [a,b] of north){ const h=rand(7,13); box(b-a,h,14,bldMat(),(a+b)/2,h/2,8+7+(SHOPB.includes(a)?0:rand(0,2))); }
   // جنوب (مع فتحة الزقاق -43..-37)
   const south=[[-64,-43],[-37,-20],[-18,-2],[0,14],[16,34],[36,54],[56,74],[76,96],[98,122],[124,146]];
@@ -1658,15 +1658,14 @@ async function startCook(r){ cookCancel(); COOK.on=true; const tok=COOK.tok;
   } catch(e){ if(e!=='cancel'&&e!=='fail') console.error(e); if(tok===COOK.tok) cookCancel(); } }
 
 // ——— بيت أبو جمال (طابقين + قبو) وبيت الختيار بالحارة ———
-const AJX=2600, AJU=2700, AJD=[-21.5,8], OLDD=[-35,8];
+const AJX=2600, AJU=2700, AJD=[-21.5,8], OLDD=[-53,8];
 const AJ={mode:null};
 (function(){ // البرّاني
   const H1=box(11,7.6,14,bldMat(),-21.5,3.8,15); box(11.3,.22,.7,MM.stone,-21.5,3.7,7.75,{col:false});
   for(const wx of [-24.5,-18.5]){ box(1.3,1.2,.08,mat({color:0x0a1420,transparent:true,opacity:.8}),wx,5.4,7.95,{col:false}); box(1.3,1.2,.08,mat({color:0x0a1420,transparent:true,opacity:.8}),wx,1.8,7.95,{col:false}); }
   box(1.3,2.3,.1,lam({map:T.wood,color:0x5a3a24}),-21.5,1.15,7.94,{col:false});
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.36),new THREE.MeshBasicMaterial({map:textTex('بيت أبو جمال',{w:384,h:86,font:44,bg:'#2a2522',fg:'#e8c66a',border:'#988561'})})); pl.position.set(-21.5,2.6,7.88); pl.rotation.y=Math.PI; world.add(pl);
-  box(14,8.4,14,bldMat(),-35,4.2,15); box(1.3,2.3,.1,lam({map:T.wood,color:0x6b452c}),-35,1.15,7.94,{col:false});
-  objs.oldLamp=glow(-35,2.7,7.5,1.6,0xffd080);
+  box(18,8.4,14,bldMat(),-53,4.2,15); box(1.3,2.3,.1,lam({map:T.wood,color:0x6b452c}),-53,1.15,7.94,{col:false});
   // تحت: صالون عربي، مطبخ، حمّام، درج لفوق، باب القبو
   const X=AJX, H=3;
   plane(16,12,MM.tiles,X,.02,0); plane(16,12,MM.ceil,X,H,0,Math.PI/2); plane(7,4.5,MM.carpet,X-4.2,.03,3.4);
@@ -1706,8 +1705,7 @@ const AJ={mode:null};
 persist.push(
   {label:'⬆️ اطلع عالطابق التاني',x:AJX+2.6,z:4.9,r:1.2,cond:()=>AJ.mode==='visit',fn:async()=>{ SND.step(); await blackIn(async()=>place(AJU+2.4,3.8,Math.PI/2),300); msg('الطابق التاني…',1.6); }},
   {label:'⬇️ انزل عالطابق الأرضي',x:AJU+2.4,z:4.6,r:1.3,cond:()=>AJ.mode==='visit',fn:async()=>{ SND.step(); await blackIn(async()=>place(AJX+2.2,3.6,Math.PI/2),300); }},
-  {label:'🚪 دقّ باب أبو جمال',x:AJD[0],z:AJD[1]-1,r:1.4,cond:()=>!AJ.mode,fn:()=>{ SND.knock(); msg('…ما حدا فتح',2); }},
-  {label:'🚪 دقّ باب الختيار',x:OLDD[0],z:OLDD[1]-1,r:1.4,cond:()=>!AJ.mode,fn:()=>{ SND.knock(); msg('الختيار من ورا الباب: «مين؟… روح يا ابني، الوقت مو مناسب»',3); }});
+  {label:'🚪 دقّ باب أبو جمال',x:AJD[0],z:AJD[1]-1,r:1.4,cond:()=>!AJ.mode,fn:()=>{ SND.knock(); msg('…ما حدا فتح',2); }});
 // غرفة السجن وساحة التنفيذ
 const JX=3400, EX=3600;
 (function(){ const H=3; plane(8,8,MM.conc,JX,.02,0); plane(8,8,MM.dark,JX,H,0,Math.PI/2); wallX(JX-4,JX+4,-4,H,MM.dirty); wallX(JX-4,JX+4,4,H,MM.dirty); wallZ(-4,4,JX-4,H,MM.dirty); wallZ(-4,4,JX+4,H,MM.dirty);
@@ -1732,7 +1730,7 @@ function unsit(p){ p.pose=null; p.g.position.y=0; for(const l of p.legs) l.rotat
 function ajIndoor(dim){ setTime('indoor'); hemi.intensity=dim?.55:.85; scene.fog.density=.02; torchOn=false; }
 
 // غيّر baseReset ليصفّي الإضافات كمان
-const _baseReset=baseReset; baseReset=function(){ cookCancel(); if(inShop) exitShop(true); AJ.mode=null; for(const m of objs.ajBlood) m.visible=false; hood.visible=false; vid.style.display='none'; P.sit=false; for(const p of [NPC.salim,NPC.salimK,NPC.old]) unsit(p); objs.oldLamp.material.opacity=0; _baseReset(); };
+const _baseReset=baseReset; baseReset=function(){ cookCancel(); if(inShop) exitShop(true); AJ.mode=null; for(const m of objs.ajBlood) m.visible=false; hood.visible=false; vid.style.display='none'; P.sit=false; for(const p of [NPC.salim,NPC.salimK,NPC.old]) unsit(p); _baseReset(); };
 
 // ——— القصة: الاختيار باليوم السابع، والنهايتين الجداد ———
 async function d7_choice(){ baseReset(); setT('morning'); atMosqDoor(); WALK.on=true; show(NPC.walker,-10,6.6);
@@ -1789,11 +1787,10 @@ async function d7_escape2(){ baseReset(); setT('night'); setLight('bed',true); s
   P.frozen=true; place(CAR.x,CAR.z,CAR.yaw); P.dy=-.45;
   try{ for(let k=0;k<3;k++){ setObj('شغّل السيارة 🔑',null); msg(k?'مرة كمان!':'شغّل…',1.4); await sleep(500); SND.crank(); await sleep(1800); }
     SND.sting(); shake=.4; msg('السيارة ما عم تدور!!… حدا خرّبها!',4); await sleep(1600); } finally { P.frozen=false; P.dy=0; }
-  place(CAR.x-2.2,CAR.z+1.5,Math.PI/2); setObj('ارجع عالبيت بسرعة!',[-6.3,11]); objs.oldLamp.material.opacity=.95;
-  setTimeout(()=>{ if(state==='play') msg('…ضو بيت الختيار لسا شاعل',2.6); },3500);
-  const r=await Promise.race([reach(-6.3,11.2,1.7).then(()=>'home'), interact('🚪 دقّ باب الختيار',OLDD[0],OLDD[1]-1,1.6).then(()=>'old')]); inter=[];
+  place(CAR.x-2.2,CAR.z+1.5,Math.PI/2); setObj('ارجع عالبيت بسرعة!',[-6.3,11]);
+  const r=await Promise.race([reach(-6.3,11.2,1.7).then(()=>'home'), reach(OLDD[0],OLDD[1]-1.1,1.5).then(()=>'old')]);
   if(r==='old') return 'd7s_oldman'; }
-async function d7s_oldman(){ baseReset(); setT('night'); setLight('living',true); objs.oldLamp.material.opacity=.95; place(OLDD[0],6.4,Math.PI); SND.knock(); await sleep(1300); SND.knock(); await sleep(1200); SND.door();
+async function d7s_oldman(){ baseReset(); setT('night'); setLight('living',true); place(OLDD[0],6.4,Math.PI); SND.knock(); await sleep(1300); SND.knock(); await sleep(1200); SND.door();
   show(NPC.old,OLDD[0],7.4,P.x,P.z); P.frozen=true;
   try{ await say('الختيار','مين؟… إنت؟! شو بك مصفرّ هيك؟'); await say('إنت','تعا معي يا عم… بدّياك بشي مهم! هلّق!'); await say('الختيار','بهالليل؟… يلا يا ابني. الله يستر.'); } finally { P.frozen=false; }
   const stop=follow(NPC.old,1.7,2.7); doorOpen(true);
