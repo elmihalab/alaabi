@@ -215,7 +215,7 @@ function buildTown(){
   const road=plane(480,10,lam({map:T.asph}),165,.02,0); road.material.map.repeat.set(48,1);
   plane(480,3,lam({map:T.walk}),165,.04,6.5); plane(480,3,lam({map:T.walk}),165,.04,-6.5);
   // بيوت الجيران — شمال
-  const north=[[-62,-44],[-42,-28],[-27,-16],[4,16],[44,58],[60,76],[78,96],[98,118],[120,140]];
+  const north=[[-62,-44],[4,16],[44,58],[60,76],[78,96],[98,118],[120,140]];
   for(const [a,b] of north){ const h=rand(7,13); box(b-a,h,14,bldMat(),(a+b)/2,h/2,8+7+(SHOPB.includes(a)?0:rand(0,2))); }
   // جنوب (مع فتحة الزقاق -43..-37)
   const south=[[-64,-43],[-37,-20],[-18,-2],[0,14],[16,34],[36,54],[56,74],[76,96],[98,122],[124,146]];
@@ -772,7 +772,7 @@ function frame(ts){ requestAnimationFrame(frame); const t=ts/1000, dt=Math.min(.
   if(POL.on&&POL.g){ const b=POL.g.userData.bar, ph=Math.floor(t*5)%2; b[0].visible=!!ph; b[1].visible=!ph; xLight.color.setHex(ph?0xff2020:0x2050ff); }
   torch.intensity=P.inCar?(TIMES[TIME].night>.5?.8:0):((torchOn&&!P.hidden)?1.5:0);
   if(msgT>0){ msgT-=dt; if(msgT<=0) $('msg').classList.remove('on'); }
-  if(state!=='menu'){ renderer.render(scene,camera); mirrorTick(); }
+  if(state!=='menu'){ houseMirrors(); renderer.render(scene,camera); mirrorTick(); }
 }
 function hudTick(){ const it=dlgRes?null:nearestInter(), h=$('hint');
   if(P.inCar&&carExitOK&&Math.abs(CAR.v)<1.5){ h.textContent=(TOUCH?'✋ ':'E: ')+'انزل من السيارة'; h.classList.add('on'); }
@@ -824,7 +824,7 @@ const FOLK=[]; const BAKER0={shirt:0xf1ead8,pants:0x3a3328,skin:'#c99b78',hair:0
 function townLife(k){ const day=['morning','noon','asr'].includes(k), eve=k==='maghrib';
   shopsOpen(day||eve);
   if(bakerDead) for(const sh of objs.shops) if(sh.s.kind==='bakery'){ for(const m of sh.day) m.visible=false; for(const m of sh.night) m.visible=true; }
-  for(const p of FOLK){ p.active=p.zone==='mall'?k==='indoor':(day||(eve&&!!p.shop)||(p.shop==='grocery'&&k!=='indoor')); if(bakerDead&&p.shop==='bakery') p.active=false; if(p.kind==='stand'){ p.g.position.set(p.home[0],0,p.home[1]); faceTo(p,p.look[0],p.look[1]); } } folkTick(0); }
+  for(const p of FOLK){ p.active=p.zone==='mall'?k==='indoor':(day||(eve&&!!p.shop)); if(bakerDead&&p.shop==='bakery') p.active=false; if(p.kind==='stand'){ p.g.position.set(p.home[0],0,p.home[1]); faceTo(p,p.look[0],p.look[1]); } } folkTick(0); }
 function folkTick(dt){ const cx=camera.position.x, cz=camera.position.z;
   for(const p of FOLK){ if(!p.active){ p.g.visible=false; p.moving=false; continue; } p.g.visible=Math.hypot(p.g.position.x-cx,p.g.position.z-cz)<55;
     if(p.kind==='walk'&&dt){ if(p.pause>0){ p.pause-=dt; p.moving=false; continue; } const tg=p.to?p.b:p.a; if(moveNPC(p,tg[0],tg[1],p.sp,dt)){ p.to=1-p.to; p.pause=rand(.5,3); } } } }
@@ -1451,7 +1451,7 @@ const SEG=[
    await say('أبو جمال','الملثّم كان شريكي… هو يصوّر، وأنا اختار. صاحب الفرن شافني… وصاحب السوبر ماركت كمان. والسيارة؟ أنا خرّبتلك ياها.'); await say('أبو جمال','وإنت شفت أكتر من اللازم.');
    SND.hit(); shake=.6; $('flashW').style.opacity=.9; await sleep(120); $('flashW').style.opacity=0; P.frozen=false; },
  async function d7_tied(){ baseReset(); setT('night'); scene.fog.density=.09; hemi.intensity=.25; torchOn=false; xLight.color.setHex(0xffc070); xLight.position.set(LAIR.x,2.4,LAIR.z); xLight.intensity=1.1; xLight.distance=12;
-   place(LAIR.x,LAIR.z+.3,-Math.PI/2); P.tied=true; strug=0; await card('…','',1800); msg('وين أنا؟!… إيديّ مربوطين!',3); setObj('فكّ الحبل!',null);
+   place(LAIR.x,LAIR.z+.3,-Math.PI/2); P.tied=true; strug=0; await card('…','',1800); msg('وين أنا؟!… بقبو بيت أبو جمال؟! إيديّ مربوطين!',3); setObj('فكّ الحبل!',null);
    const fl=setInterval(()=>{ xLight.intensity=Math.random()<.15?.2:1.1; },180); try{ await until(()=>strug>=1); } finally { clearInterval(fl); xLight.intensity=1.1; }
    P.tied=false; SND.ok(); msg('انفكّ الحبل!',2); setObj('خود السكين عن الطاولة',[LAIR.x+2.8,LAIR.z-3.1]); await interact('خود السكين',LAIR.x+2.8,LAIR.z-2.3,1.8); objs.knife.visible=false; knifeView.visible=true; SND.ok(); },
  async function d7_search(){ baseReset(); setT('night'); scene.fog.density=.07; hemi.intensity=.22; torchOn=true; objs.knife.visible=false; knifeView.visible=true; xLight.color.setHex(0xffc070); xLight.position.set(LAIR.x,2.4,LAIR.z); xLight.intensity=1; xLight.distance=12;
@@ -1472,14 +1472,395 @@ const SEG=[
 ];
 
 
+
+/* ================= إضافات: محلات بأبواب، مرايات، طبخ ووصفات، بيت أبو جمال، نهايات ================= */
+// ——— أغراض جديدة بالمحلات (مكوّنات الوصفات) ———
+WARES.grocery.push(['بيض',7000],['طحين',5000],['سكر',4000],['زبدة',12000],['شوكولا',9000],['رز',8000],['زيت',15000],['برغل',6000],['لحمة مفرومة',40000]);
+WARES.veg.push(['بصل',3000],['بطاطا',4000]);
+NOEAT.push('زبدة','رز','زيت','برغل','لحمة مفرومة','بصل','بطاطا'); KIND_OF=null;
+FRIDGE.push('بيض','بيض','طحين','سكر','حليب','كيلو بندورة','إندومي','مي');
+const hashC=s=>{ let h=0; for(const ch of s) h=(h*31+ch.charCodeAt(0))>>>0; return h; };
+const PCOL=[0xe8b30f,0xb3242b,0x3b7fb0,0xf4efe2,0x2a6a3a,0xe8c66a,0x6b1f2a,0xd96f45,0x8a5a2a,0x1d7a4a];
+
+// ——— لوحة اختيار (قرار) ———
+function choose(title,sub,opts){ return new Promise(res=>{ shopOpen=true; P.frozen=true; shopUI.innerHTML=''; const box=document.createElement('div');
+  box.style.cssText='background:#edebe0;color:#3d3a3b;border:2px solid #988561;border-radius:16px;padding:16px 20px;min-width:290px;max-width:92vw;max-height:88vh;overflow:auto;text-align:center';
+  box.innerHTML=`<div style="font-weight:900;font-size:22px;color:#054239">${title}</div><div style="font-size:16px;color:#4a151e;margin:6px 0 12px;line-height:1.7">${sub||''}</div>`;
+  opts.forEach((t,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.style.cssText='display:block;width:100%;margin:7px 0;padding:12px 14px;font:700 18px var(--font);border-radius:12px;cursor:pointer;border:1px solid #b9a779;'+(i===0?'background:#054239;color:#fff':'background:#fff;color:#3d3a3b');
+    b.addEventListener('click',e=>{ e.stopPropagation(); shopUI.style.display='none'; shopOpen=false; P.frozen=false; lockPointer(); SND.click(); res(i); }); box.appendChild(b); });
+  shopUI.appendChild(box); shopUI.style.display='flex'; if(document.exitPointerLock) document.exitPointerLock(); }); }
+
+// ——— المحلات: كل محل إله باب وبتفوت لجوّا ———
+const SHOPIN=[]; let inShop=null;
+const cart=[];
+function cartHUD(){ const L=$('list'); if(!inShop){ L.style.display='none'; return; } const tot=cart.reduce((s,c)=>s+c[1],0);
+  L.innerHTML='🛒 '+inShop.sh.s.name+'<br>'+(cart.length?cart.map(c=>'▪ '+c[0]).join('<br>')+'<br>المجموع: '+money(tot):'نقّي أغراض من الرفوف')+'<br><small>معك: '+money(wallet)+'</small>'; L.style.display='block'; }
+objs.shops.forEach((sh,i)=>{ const X=3000+i*40, H=3.2, s=sh.s, wares=WARES[s.kind];
+  plane(12,10,MM.tiles,X,.02,0); plane(12,10,lam({color:0xf1ead8}),X,H-.01,0,Math.PI/2);
+  wallZ(-5,5,X-6,H,MM.plaster,[[-.8,.8]]); wallZ(-5,5,X+6,H,MM.plaster); wallX(X-6,X+6,-5,H,MM.plaster); wallX(X-6,X+6,5,H,MM.plaster);
+  const glass=box(.08,2.3,1.6,mat({color:0x9fc4dc,transparent:true,opacity:.35,shininess:90}),X-6,1.15,0,{col:false}); glass.visible=true;
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(5,.9),new THREE.MeshBasicMaterial({map:textTex(s.name,{w:768,h:140,font:72,bg:s.bg,fg:'#fff',border:'#b9a779'})})); sg.position.set(X+5.85,2.6,0); sg.rotation.y=-Math.PI/2; world.add(sg);
+  for(const lx of [X-3,X+2]) glow(lx,3.05,0,1.2,0xfff2d0).material.opacity=.9;
+  // الكاونتر والبيّاع
+  box(1.8,1,.8,lam({color:new THREE.Color(s.bg)}),X-4,.5,3.4,{}); box(1.9,.06,.9,MM.wood,X-4,1.03,3.4,{col:false});
+  const kp=person(s.kind==='bakery'?BAKER0:{shirt:pick([0x3b4f6b,0x2e5a3a,0x7a2e2e,0x55504a]),pants:0x222222,skin:pick(['#c99b78','#b98a6a','#d1a582']),hair:0x1a120c,beard:Math.random()<.6});
+  kp.g.position.set(X-4,0,4.35); faceTo(kp,X-4,0);
+  // الرفوف: الحيط الورّاني + الجنب
+  const slots=[]; for(let k=0;k<6;k++) slots.push([X+5.45,-3.6+k*1.44,-Math.PI/2]); for(let k=0;k<5;k++) slots.push([X-4+k*1.8,-4.45,0]); for(let k=0;k<4;k++) slots.push([X-1+k*1.6,4.45,Math.PI]);
+  const items=[];
+  wares.forEach(([n,p],j)=>{ const sl=slots[j]; if(!sl) return; const [sx,sz,ry]=sl; if(Math.abs(ry)>1&&Math.abs(ry)<2) addCol(sx-.26,sz-.68,sx+.26,sz+.68); else addCol(sx-.68,sz-.26,sx+.68,sz+.26);
+    const u=new THREE.Group(); u.position.set(sx,0,sz); u.rotation.y=ry===-Math.PI/2?-Math.PI/2:ry===Math.PI?Math.PI:0; world.add(u);
+    if(s.kind==='barber'){ box(.7,.5,.7,lamC(0xb3242b),0,.5,.6,{col:false,parent:u}); box(.7,.7,.12,lamC(0xb3242b),0,1,.25,{col:false,parent:u}); box(.9,1.1,.05,mat({color:0xb8d0e0,shininess:100,specular:0xffffff}),0,1.6,-.02,{col:false,parent:u}); }
+    else { box(1.3,1.7,.45,MM.wood,0,.85,.0,{col:false,parent:u}); for(const by of [.45,.95,1.45]) box(1.32,.04,.5,lamC(0xc9ccd0),0,by,.02,{col:false,parent:u});
+      const c=PCOL[hashC(n)%PCOL.length], c2=PCOL[(hashC(n)>>3)%PCOL.length];
+      const geo=s.kind==='veg'?G('pv',()=>new THREE.SphereGeometry(.09,10,8)):s.kind==='bakery'?G('pb',()=>new THREE.CylinderGeometry(.14,.14,.04,14)):s.kind==='sweets'?G('ps',()=>new THREE.BoxGeometry(.16,.07,.16)):s.kind==='clothes'?G('pc',()=>new THREE.BoxGeometry(.32,.1,.26)):G('pg',()=>new THREE.BoxGeometry(.16,.24,.12));
+      const im=new THREE.InstancedMesh(geo,lamC(c),12), mm=new THREE.Matrix4(); let q=0; for(const by of [.47,.97,1.47]) for(let k=0;k<4;k++){ mm.makeTranslation(-.45+k*.3,by+(s.kind==='veg'?.09:s.kind==='bakery'?.03:s.kind==='clothes'?.05:.12),.08); im.setMatrixAt(q++,mm); } u.add(im);
+      const strip=box(1.3,.08,.02,lamC(c2),0,.4,.26,{col:false,parent:u}); }
+    const lb=new THREE.Mesh(new THREE.PlaneGeometry(1.25,.42),new THREE.MeshBasicMaterial({map:textTex([n,money(p)],{w:512,h:170,font:54,bg:'#edebe0',fg:'#3d3a3b',border:'#988561'})})); lb.position.set(0,2.05,.24); u.add(lb);
+    const ix=sx+(ry===-Math.PI/2?-1.1:0), iz=sz+(ry===0?1.1:ry===Math.PI?-1.1:0);
+    items.push({n,p,x:ix,z:iz});
+    persist.push({label:()=>s.kind==='barber'?('✂️ '+n+' — '+money(p)):('🛒 خود '+n+' ('+money(p)+')'),x:ix,z:iz,r:1.05,cond:()=>inShop&&inShop.i===i,fn:()=>{
+      if(s.kind==='barber'){ if(wallet<p){ msg('ما معك مصاري كفاية',1.6); return; } wallet-=p; SND.bell(); msg('حلقت: '+n+' ✂️ — صرت متل القمر',2.4); cartHUD(); return; }
+      const tot=cart.reduce((a,c)=>a+c[1],0); if(tot+p>wallet){ msg('ما معك مصاري كفاية',1.6); return; } cart.push([n,p]); SND.scan(); msg('حطّيت '+n+' بالسلّة 🛒',1.4); cartHUD(); }}); });
+  SHOPIN.push({sh,X,items,kp});
+  persist.push({label:()=>cart.length?'💳 ادفع ('+money(cart.reduce((a,c)=>a+c[1],0))+')':'💬 احكي مع البيّاع',x:X-4,z:2.4,r:1.3,cond:()=>inShop&&inShop.i===i,fn:()=>{
+      if(!cart.length){ msg(s.kind==='barber'?'البيّاع: اقعد عالكرسي وأنا جاهز ✂️':'البيّاع: أهلين! نقّي اللي بدّك من الرفوف 🙂',2.6); return; }
+      const tot=cart.reduce((a,c)=>a+c[1],0); if(tot>wallet){ msg('ما معك مصاري كفاية',1.6); return; } wallet-=tot; for(const c of cart) bag.push(c[0]); cart.length=0; bagHUD(); SND.ok(); msg('دفعت ✅ — حطّيت الأغراض بالكيس 🛍️',2.4); cartHUD(); }},
+    {label:'🚪 اطلع من المحل',x:X-5.4,z:0,r:1.1,cond:()=>inShop&&inShop.i===i,fn:()=>exitShop()});
+});
+async function enterShop(i){ if(inShop||shopOpen||P.inCar) return; const S=SHOPIN[i]; SND.bell(); const prev=TIME, out=[P.x,P.z];
+  await blackIn(async()=>{ inShop={i,prev,out,sh:S.sh}; cart.length=0; setTime('indoor'); hemi.intensity=1.1; place(S.X-5.1,0,-Math.PI/2); cartHUD(); },400);
+  msg('أهلين بـ'+S.sh.s.name+' 🛍️ — نقّي أغراض وادفع عالكاونتر',3); }
+async function exitShop(instant){ if(!inShop) return; const st=inShop; const go=()=>{ inShop=null; if(cart.length){ cart.length=0; msg('ما دفعت… رجّعت الأغراض عالرفوف',2.4); } cartHUD(); setTime(st.prev); setAmb(); const s=st.sh.s; place(st.out[0],st.out[1],s.side>0?0:Math.PI); };
+  if(instant){ go(); return; } SND.door(); await blackIn(async()=>go(),350); }
+// المحلات بتسكّر بالليل (كلها، حتى البقالة اللي قدّام البيت)
+shopsOpen=function(on){ shopsAreOpen=on; for(const sh of objs.shops){ for(const m of sh.day) m.visible=on; for(const m of sh.night) m.visible=!on; } };
+// باب زجاج بنص كل محل
+for(const sh of objs.shops){ const s=sh.s, zf=s.side*8, n=-s.side, ry=s.side>0?Math.PI:0;
+  const d=new THREE.Mesh(new THREE.PlaneGeometry(1.5,2.3),mat({color:0x9fc4dc,transparent:true,opacity:.55,shininess:90})); d.position.set(s.x,1.15,zf+n*.08); d.rotation.y=ry; world.add(d); sh.day.push(d);
+  const fr=new THREE.Mesh(new THREE.PlaneGeometry(1.7,2.45),lamC(0x2a2522)); fr.position.set(s.x,1.2,zf+n*.07); fr.rotation.y=ry; world.add(fr); sh.day.push(fr);
+  const hd=box(.06,.5,.06,MM.metal,s.x+.55,1.1,zf+n*.14,{col:false}); sh.day.push(hd); }
+persist.forEach(it=>{ const sh=objs.shops.find(o=>it.label==='ادخل '+o.s.name+' 🛍️'); if(!sh) return; const i=objs.shops.indexOf(sh);
+  it.label='🚪 ادخل '+sh.s.name; it.cond=()=>shopsAreOpen&&!(bakerDead&&sh.s.kind==='bakery'); it.fn=()=>enterShop(i);
+  persist.push({label:'🔒 '+sh.s.name+' مسكّر',x:it.x,z:it.z,r:1.4,cond:()=>!shopsAreOpen||(bakerDead&&sh.s.kind==='bakery'),fn:()=>msg(bakerDead&&sh.s.kind==='bakery'?'الفرن مسكّر… من يوم اللي صار':'المحل مسكّر بالليل… بيفتح الصبح 🌅',2.4)}); });
+
+// ——— مرايات حقيقية بالبيت ———
+const MIRRORS=[];
+function mkMirror(x,y,z,w,h,nx,nz,room){ const rt=new THREE.WebGLRenderTarget(512,512); const tm=new THREE.Matrix4();
+  const m=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:rt.texture},textureMatrix:{value:tm},tint:{value:new THREE.Color(0xdde8ec)}},
+    vertexShader:'uniform mat4 textureMatrix; varying vec4 vUv; void main(){ vUv=textureMatrix*vec4(position,1.0); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:'uniform sampler2D tDiffuse; uniform vec3 tint; varying vec4 vUv; void main(){ vec4 b=texture2DProj(tDiffuse,vUv); gl_FragColor=vec4(b.rgb*tint,1.0); }'});
+  const me=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); me.position.set(x,y,z); me.rotation.y=Math.atan2(nx,nz); world.add(me);
+  const fr=new THREE.Mesh(new THREE.PlaneGeometry(w+.12,h+.12),lamC(0x2a2522)); fr.position.set(x-nx*.01,y,z-nz*.01); fr.rotation.y=me.rotation.y; world.add(fr);
+  MIRRORS.push({me,rt,tm,n:new THREE.Vector3(nx,0,nz),p:new THREE.Vector3(x,y,z),room,cam:new THREE.PerspectiveCamera(70,1,.05,60)}); return me; }
+mkMirror(-5.86,1.55,19.4,.5,.62,1,0,'bath');            // مراية المغسلة بالحمّام
+mkMirror(1.86,1.1,20.9,.8,1.8,-1,0,'bed');              // مراية طويلة بغرفتك
+mkMirror(-13.86,1.5,12,.9,1.2,1,0,'living');            // مراية بالصالون
+const _mv=new THREE.Vector3(), _mc=new THREE.Vector3(), _ml=new THREE.Vector3(), _mr=new THREE.Matrix4(), _mt=new THREE.Vector3(), _mp=new THREE.Plane();
+function houseMirrors(){ if(state!=='play'&&state!=='pause') return; const room=roomAt(P.x,P.z); if(!room||P.inCar) return;
+  for(const M of MIRRORS){ const rr=M.room==='bed'?(room==='bed'):(room===M.room); if(!rr) continue; if(Math.hypot(P.x-M.p.x,P.z-M.p.z)>6.5) continue;
+    camera.updateMatrixWorld(); _mc.setFromMatrixPosition(camera.matrixWorld); _mv.subVectors(M.p,_mc); if(_mv.dot(M.n)>0) continue;
+    _mv.reflect(M.n).negate().add(M.p); _mr.extractRotation(camera.matrixWorld); _ml.set(0,0,-1).applyMatrix4(_mr).add(_mc);
+    _mt.subVectors(M.p,_ml).reflect(M.n).negate().add(M.p); const vc=M.cam; vc.position.copy(_mv); vc.up.set(0,1,0).applyMatrix4(_mr).reflect(M.n); vc.lookAt(_mt);
+    vc.far=camera.far; vc.updateMatrixWorld(); vc.projectionMatrix.copy(camera.projectionMatrix);
+    M.tm.set(.5,0,0,.5, 0,.5,0,.5, 0,0,.5,.5, 0,0,0,1); M.tm.multiply(vc.projectionMatrix); M.tm.multiply(vc.matrixWorldInverse); M.me.updateMatrixWorld(); M.tm.multiply(M.me.matrixWorld);
+    // جسمك بالمراية
+    const g=ME.g, wasV=g.visible, sit=P.sit||P.tied; if(!wasV){ g.visible=true; g.rotation.set(0,P.yaw+Math.PI,0,'XYZ'); g.position.set(P.x,sit?-.05:0,P.z); g.scale.setScalar(.9); for(const l of ME.legs) l.rotation.x=sit?-1.5:0; for(const a of ME.arms) a.rotation.x=0; for(const q of [...ME.legs,...ME.arms]) q.visible=true; ME.head.rotation.set(-P.pitch*.6,0,0); }
+    _mp.setFromNormalAndCoplanarPoint(M.n,M.p); _mp.constant-=.01; renderer.clippingPlanes=[_mp]; M.me.visible=false;
+    renderer.setRenderTarget(M.rt); renderer.clear(); renderer.render(scene,vc); renderer.setRenderTarget(null);
+    renderer.clippingPlanes=[]; M.me.visible=true; if(!wasV){ g.visible=false; g.scale.setScalar(1); ME.head.rotation.set(0,0,0); } }
+}
+
+// ——— الطبخ: دفتر وصفات، فرن، صحون إلها شكل، وتاكل قدّام التلفزيون ———
+const RECIPES=[
+ {id:'cake',n:'كيك بالكريما',ic:'🎂',need:['بيض','طحين','سكر','حليب'],where:'oven',t:14,c:'صينية'},
+ {id:'kibbeh',n:'كبّة بالصينية',ic:'🥘',need:['برغل','لحمة مفرومة','بصل'],where:'oven',t:16,c:'صينية'},
+ {id:'pizza',n:'بيتزا',ic:'🍕',need:['طحين','جبنة','كيلو بندورة'],where:'oven',t:12,c:'صينية'},
+ {id:'cookies',n:'كوكيز بالشوكولا',ic:'🍪',need:['طحين','زبدة','شوكولا','سكر'],where:'oven',t:10,c:'صينية'},
+ {id:'eggs',n:'بيض بالبندورة',ic:'🍳',need:['بيض','كيلو بندورة'],where:'gas',t:8,c:'مقلاية'},
+ {id:'noodles',n:'إندومي',ic:'🍜',need:['إندومي','مي'],where:'gas',t:7,c:'طنجرة'},
+ {id:'rice',n:'رز مفلفل',ic:'🍚',need:['رز','زيت','مي'],where:'gas',t:10,c:'طنجرة'},
+ {id:'fries',n:'بطاطا مقلية',ic:'🍟',need:['بطاطا','زيت'],where:'gas',t:8,c:'مقلاية'}];
+const topTex={}; function foodTop(id,cooked){ const k=id+(cooked?1:0); return topTex[k]||(topTex[k]=mkTex(128,128,(x,w,h)=>{ const c=w/2;
+  const disc=(col)=>{ x.fillStyle=col; x.beginPath(); x.arc(c,c,62,0,6.3); x.fill(); };
+  if(id==='cake'){ disc(cooked?'#f4ead8':'#e9d49a'); if(cooked){ x.strokeStyle='#e8c66a'; x.lineWidth=4; for(let a=0;a<6.28;a+=.52){ x.beginPath(); x.arc(c+Math.cos(a)*44,c+Math.sin(a)*44,8,0,6.3); x.stroke(); } } }
+  else if(id==='kibbeh'){ disc(cooked?'#7a4a26':'#b87a62'); x.strokeStyle=cooked?'#4a2a12':'#8a5040'; x.lineWidth=3; for(let k=-120;k<240;k+=22){ x.beginPath(); x.moveTo(k,0); x.lineTo(k+128,128); x.stroke(); x.beginPath(); x.moveTo(k+128,0); x.lineTo(k,128); x.stroke(); } x.globalCompositeOperation='destination-in'; disc('#000'); x.globalCompositeOperation='source-over'; }
+  else if(id==='pizza'){ disc(cooked?'#c9782a':'#e9d49a'); x.fillStyle=cooked?'#b8321e':'#d0503a'; x.beginPath(); x.arc(c,c,52,0,6.3); x.fill(); for(let k=0;k<26;k++){ x.fillStyle=cooked?'#f2c24a':'#fff2c0'; x.beginPath(); x.arc(c+rand(-40,40),c+rand(-40,40),rand(5,10),0,6.3); x.fill(); } if(cooked) for(let k=0;k<8;k++){ x.fillStyle='#2e5a2e'; x.fillRect(c+rand(-40,40),c+rand(-40,40),5,3); } }
+  else if(id==='eggs'){ disc(cooked?'#c0381e':'#e0503a'); for(const [ex,ey] of [[-22,-14],[20,-18],[0,22]]){ x.fillStyle='#fff'; x.beginPath(); x.ellipse(c+ex,c+ey,20,16,0,0,6.3); x.fill(); x.fillStyle=cooked?'#ffb300':'#ffd84a'; x.beginPath(); x.arc(c+ex,c+ey,8,0,6.3); x.fill(); } }
+  else if(id==='noodles'){ disc(cooked?'#e8b04a':'#f2d070'); x.strokeStyle=cooked?'#f7d77a':'#e8c060'; x.lineWidth=4; for(let k=0;k<16;k++){ x.beginPath(); for(let i=0;i<=14;i++){ const px=10+i*8, py=20+k*6+Math.sin(i*.9+k)*5; i?x.lineTo(px,py):x.moveTo(px,py); } x.stroke(); } x.globalCompositeOperation='destination-in'; disc('#000'); x.globalCompositeOperation='source-over'; if(cooked){ x.fillStyle='#2e8a2e'; for(let k=0;k<10;k++) x.fillRect(c+rand(-40,40),c+rand(-40,40),6,3); } }
+  else if(id==='rice'){ disc(cooked?'#fbf8ef':'#e8e2d0'); for(let k=0;k<140;k++){ x.save(); x.translate(c+rand(-55,55),c+rand(-55,55)); x.rotate(rand(0,3)); x.fillStyle=cooked?'#ffffff':'#d8d0bc'; x.beginPath(); x.ellipse(0,0,5,2,0,0,6.3); x.fill(); x.restore(); } x.globalCompositeOperation='destination-in'; disc('#000'); x.globalCompositeOperation='source-over'; }
+  else disc('#ccc'); })); }
+function dishMesh(r,cooked){ const g=new THREE.Group(), id=r.id;
+  const pan=r.c==='صينية'?new THREE.Mesh(G('dTray',()=>new THREE.CylinderGeometry(.3,.28,.06,24)),MM.metal):r.c==='مقلاية'?new THREE.Mesh(G('dPan',()=>new THREE.CylinderGeometry(.22,.18,.06,20)),lamC(0x222222)):new THREE.Mesh(G('dPot',()=>new THREE.CylinderGeometry(.2,.17,.16,20)),MM.metal);
+  pan.position.y=r.c==='طنجرة'?.08:.03; g.add(pan);
+  const top=(rad,y,h=.03)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,h,24),[lamC(id==='cake'?(cooked?0x8a5a2a:0xe0c88a):id==='kibbeh'?(cooked?0x6a3a1a:0xa86a52):0xd9a560),lam({map:foodTop(id,cooked)}),lamC(0x6a4a2a)]); m.position.y=y; g.add(m); return m; };
+  if(id==='cake'){ const c=top(.25,cooked?.12:.07,cooked?.16:.04); if(cooked){ for(let k=0;k<6;k++){ const ch=new THREE.Mesh(G('cherry',()=>new THREE.SphereGeometry(.025,8,6)),lamC(0xc81e1e)); ch.position.set(Math.cos(k*1.05)*.17,.215,Math.sin(k*1.05)*.17); g.add(ch); } } }
+  else if(id==='kibbeh') top(.27,.07,.05);
+  else if(id==='pizza') top(.26,.07,cooked?.035:.02);
+  else if(id==='cookies'){ for(let k=0;k<7;k++){ const a=k*.9, rr=k?.16:0; const ck=new THREE.Mesh(G('cookie',()=>new THREE.CylinderGeometry(.06,.06,.025,14)),lamC(cooked?0xb07030:0xe8d49a)); ck.position.set(Math.cos(a)*rr,.075,Math.sin(a)*rr); g.add(ck);
+      if(cooked) for(let j=0;j<3;j++){ const dch=new THREE.Mesh(G('chip',()=>new THREE.BoxGeometry(.015,.012,.015)),lamC(0x2a1408)); dch.position.set(ck.position.x+rand(-.03,.03),.09,ck.position.z+rand(-.03,.03)); g.add(dch); } } }
+  else if(id==='eggs') top(.19,.07,.02);
+  else if(id==='noodles'||id==='rice'){ const m=top(.18,cooked?.15:.12,.02); if(id==='rice'&&cooked){ const d=new THREE.Mesh(G('riceD',()=>new THREE.SphereGeometry(.16,16,8,0,6.3,0,Math.PI/2)),lamC(0xfbf8ef)); d.scale.y=.55; d.position.y=.16; g.add(d); } }
+  else if(id==='fries'){ for(let k=0;k<26;k++){ const f=new THREE.Mesh(G('fry',()=>new THREE.BoxGeometry(.02,.02,.14)),lamC(cooked?0xf2b83a:0xf2e6b0)); f.position.set(rand(-.11,.11),.07+k*.004,rand(-.08,.08)); f.rotation.y=rand(0,3); g.add(f); } }
+  g.userData.food=g.children.slice(1); return g; }
+// الفرن تحت الغاز + دفتر الوصفات عالطاولة
+const ovenWin=new THREE.Mesh(new THREE.PlaneGeometry(.62,.34),new THREE.MeshBasicMaterial({color:0x151515})); ovenWin.position.set(-12.4,.45,22.99); ovenWin.rotation.y=Math.PI; world.add(ovenWin);
+const ovenFr=new THREE.Mesh(new THREE.PlaneGeometry(.74,.46),lamC(0x3a3a3a)); ovenFr.position.set(-12.4,.45,22.995); ovenFr.rotation.y=Math.PI; world.add(ovenFr);
+const ovenH=box(.5,.03,.03,MM.metal,-12.4,.7,22.96,{col:false});
+const flame=new THREE.Mesh(new THREE.TorusGeometry(.12,.02,6,20),new THREE.MeshBasicMaterial({color:0x3a7aff})); flame.rotation.x=Math.PI/2; flame.position.set(-12.4,.97,23.3); flame.visible=false; world.add(flame);
+const book=new THREE.Group(); { const cv=box(.34,.04,.26,lamC(0x6b1f2a),0,0,0,{col:false,parent:book}); const pg=box(.32,.03,.24,lamC(0xf4efe2),0,.02,0,{col:false,parent:book});
+  const lbl=new THREE.Mesh(new THREE.PlaneGeometry(.3,.12),new THREE.MeshBasicMaterial({map:textTex('📒 وصفات',{w:256,h:100,font:40,bg:'#6b1f2a',fg:'#e8c66a',border:''})})); lbl.rotation.x=-Math.PI/2; lbl.position.y=.023; book.add(lbl); }
+book.position.set(-9.55,.78,19.25); book.rotation.y=.3; world.add(book);
+const cookH=document.createElement('div'); cookH.style.cssText='position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(56px + env(safe-area-inset-top,0px));z-index:7;display:none;font-family:var(--font);font-size:15px;color:#fff;background:rgba(74,21,30,.88);border:1px solid #988561;border-radius:12px;padding:5px 12px;max-width:60vw;pointer-events:none'; document.body.appendChild(cookH);
+const COOK={tok:0,on:false,parts:[]};
+function cookStep(t){ cookH.textContent=t?('🍳 '+t):''; cookH.style.display=t?'block':'none'; }
+function cookCancel(){ COOK.tok++; COOK.on=false; for(const m of COOK.parts){ if(m.parent) m.parent.remove(m); } COOK.parts=[]; flame.visible=false; ovenWin.material.color.setHex(0x151515); cookStep(''); inter=inter.filter(i=>!i.cook); }
+async function cInter(label,x,z,r){ const tok=COOK.tok, it={label,x,z,r,done:false,cook:true}; inter.push(it); try{ await until(()=>it.done||tok!==COOK.tok); } finally { inter=inter.filter(i=>i!==it); } if(tok!==COOK.tok) throw 'cancel'; }
+async function cSleep(ms){ const tok=COOK.tok, t=performance.now()+ms; await until(()=>performance.now()>=t||tok!==COOK.tok); if(tok!==COOK.tok) throw 'cancel'; }
+function have(n){ return FRIDGE.filter(x=>x===n).length+bag.filter(x=>x===n).length; }
+function canCook(r){ const cnt={}; for(const n of r.need) cnt[n]=(cnt[n]||0)+1; return Object.keys(cnt).every(n=>have(n)>=cnt[n]); }
+function takeIng(n){ let i=FRIDGE.indexOf(n); if(i>=0){ FRIDGE.splice(i,1); return; } i=bag.indexOf(n); if(i>=0){ bag.splice(i,1); bagHUD(); } }
+function recipePanel(){ shopUI.innerHTML=''; const box=document.createElement('div'); box.style.cssText='background:#edebe0;color:#3d3a3b;border:2px solid #988561;border-radius:16px;padding:14px 18px;min-width:300px;max-width:94vw;max-height:88vh;overflow:auto';
+  box.innerHTML='<div style="font-weight:900;font-size:22px;color:#054239">📒 دفتر الوصفات</div><div style="font-size:15px;color:#4a151e;margin:4px 0 10px">نقّي شو بدك تطبخ… لازم تكون كل المكوّنات عندك بالبراد</div>';
+  for(const r of RECIPES){ const ok=canCook(r), row=document.createElement('button'); row.type='button'; row.style.cssText='display:block;width:100%;text-align:right;margin:6px 0;padding:10px 12px;font:700 17px var(--font);border-radius:12px;cursor:pointer;border:1px solid #b9a779;'+(ok?'background:#fff;color:#3d3a3b':'background:#e2ddd0;color:#7a7470');
+    row.innerHTML=`<div>${r.ic} ${r.n} <small style="color:#988561;font-size:13px">${r.where==='oven'?'• بالفرن':'• عالغاز'}</small></div><div style="font-size:14px;font-weight:500;margin-top:3px">${r.need.map(n=>(have(n)?'✅ ':'❌ ')+n).join(' ▪ ')}</div>`;
+    row.addEventListener('click',e=>{ e.stopPropagation(); if(!ok){ const miss=r.need.filter(n=>!have(n)); msg('ناقصك: '+miss.join('، ')+' — اشتريهن من المحلات 🛒',3); return; } closePanel(); startCook(r); }); box.appendChild(row); }
+  const c=document.createElement('button'); c.type='button'; c.className='btn'; c.textContent='سكّر'; c.style.marginTop='10px'; c.addEventListener('click',e=>{ e.stopPropagation(); closePanel(); }); box.appendChild(c); shopUI.appendChild(box); }
+function openRecipes(){ if(state!=='play'||shopOpen||dlgRes||COOK.on) return; panelMode='recipe'; shopOpen=true; P.frozen=true; recipePanel(); shopUI.style.display='flex'; if(document.exitPointerLock) document.exitPointerLock(); }
+persist.push({label:'📒 افتح دفتر الوصفات واطبخ',x:-9.7,z:18.6,r:1.2,cond:()=>!COOK.on&&!DREAM,fn:openRecipes});
+const handPos=(g)=>{ g.position.set(0,-.4,-.78); g.rotation.set(.5,0,0); g.scale.setScalar(.7); camera.add(g); };
+async function startCook(r){ cookCancel(); COOK.on=true; const tok=COOK.tok;
+  try{ for(const n of r.need) takeIng(n); SND.click();
+    // ١) التحضير عالطاولة
+    const bowl=new THREE.Mesh(G('cBowl',()=>new THREE.CylinderGeometry(.2,.12,.14,16,1,true)),new THREE.MeshLambertMaterial({color:0xe8e2d4,side:THREE.DoubleSide})); bowl.position.set(-10.2,.83,19.6); world.add(bowl); COOK.parts.push(bowl);
+    const mix=new THREE.Mesh(G('cMix',()=>new THREE.CircleGeometry(.18,16)),lamC(r.id==='kibbeh'?0xb87a62:r.id==='eggs'?0xf0c040:0xe9d49a)); mix.rotation.x=-Math.PI/2; mix.position.set(-10.2,.86,19.6); world.add(mix); COOK.parts.push(mix);
+    cookStep(r.ic+' '+r.n+': اخلط المكوّنات عالطاولة'); msg('طلّعت المكوّنات: '+r.need.join('، '),2.6);
+    await cInter('🥣 اخلط مكوّنات ال'+r.n,-10.2,18.9,1.5); P.frozen=true; try{ for(let k=0;k<10;k++){ noiseHit({dur:.18,peak:.08,freq:2600,type:'bandpass',q:1.5}); mix.rotation.z+=.6; await cSleep(240); } } finally { P.frozen=false; }
+    bowl.visible=mix.visible=false; const raw=dishMesh(r,false); raw.position.set(-10.2,.76,19.6); world.add(raw); COOK.parts.push(raw); SND.ok(); msg('حطّيت الخليط بال'+r.c+' ✨',2);
+    cookStep(r.ic+' شيل ال'+r.c); await cInter('🫳 شيل ال'+r.c,-10.2,18.9,1.6); world.remove(raw); handPos(raw); SND.click();
+    // ٢) الفرن أو الغاز
+    const oven=r.where==='oven'; cookStep(r.ic+(oven?' حطّ ال'+r.c+' بالفرن 🔥':' حطّ ال'+r.c+' عالغاز 🔥'));
+    await cInter(oven?'🔥 حطّها بالفرن':'🔥 حطّها عالغاز',-12.4,22.3,1.6); camera.remove(raw); raw.scale.setScalar(1); SND.door();
+    if(oven){ ovenWin.material.color.setHex(0xff8a30); } else { flame.visible=true; raw.position.set(-12.4,.98,23.3); raw.rotation.set(0,0,0); world.add(raw); }
+    for(let s=r.t;s>0;s--){ cookStep(r.ic+' '+r.n+(oven?' بالفرن… ':' عالنار… ')+'⏳ '+AR(s)+' ثانية'); if(s%3===0) tone({f:oven?120:180,dur:.6,peak:.02,type:'sawtooth'}); await cSleep(1000); }
+    SND.bell(); setTimeout(()=>SND.bell(),400); msg(r.ic+' ال'+r.n+' استوى! ريحته طالعة 😋',2.8);
+    if(!oven){ world.remove(raw); }
+    cookStep(r.ic+' طلّع ال'+r.n+(oven?' من الفرن':' عن النار')); await cInter(oven?'🧤 طلّعها من الفرن':'🧤 شيلها عن النار',-12.4,22.3,1.6);
+    ovenWin.material.color.setHex(0x151515); flame.visible=false; const done=dishMesh(r,true); handPos(done); COOK.parts.push(done); SND.door();
+    // ٣) قدّام التلفزيون وكول
+    cookStep(r.ic+' حطّ ال'+r.n+' عالطاولة قدّام التلفزيون 📺'); await cInter('🍽️ حطّها عالطاولة',-3.5,12,1.8); camera.remove(done); done.scale.setScalar(1); done.position.set(-2.6,.52,12.2); done.rotation.set(0,0,0); world.add(done); SND.click();
+    cookStep(r.ic+' اقعد كول وإنت عم تتفرّج'); await cInter('🛋️ اقعد كول وتفرّج',-4.3,12,1.6);
+    if(!tvOn&&!storyTV) tvFree(); P.sit=true; place(-5.1,12,-Math.PI/2); P.pitch=-.18; P.frozen=true;
+    try{ const parts=done.userData.food; for(let k=1;k<=5;k++){ await cSleep(1300); for(const m of parts) m.scale.set(1-k*.19,1,1-k*.19); if(k===5) for(const m of parts) m.visible=false; noiseHit({dur:.12,peak:.1,freq:900,type:'bandpass',q:1}); msg(['😋 لقمة…','طيّبة كتير!','😋 كمان لقمة','الله يسلّم إيدي 😄','خلصت!'][k-1],1.1); } }
+    finally { P.frozen=false; }
+    P.stam=1; P.pitch=0; await cSleep(500); standFree(); world.remove(done); COOK.parts=[]; cookStep(''); COOK.on=false; await card(r.ic+' '+r.n,'طبختها بإيدك وأكلتها وإنت عم تتفرّج 😋',2200);
+  } catch(e){ if(e!=='cancel'&&e!=='fail') console.error(e); if(tok===COOK.tok) cookCancel(); } }
+
+// ——— بيت أبو جمال (طابقين + قبو) وبيت الختيار بالحارة ———
+const AJX=2600, AJU=2700, AJD=[-21.5,8], OLDD=[-35,8];
+const AJ={mode:null};
+(function(){ // البرّاني
+  const H1=box(11,7.6,14,bldMat(),-21.5,3.8,15); box(11.3,.22,.7,MM.stone,-21.5,3.7,7.75,{col:false});
+  for(const wx of [-24.5,-18.5]){ box(1.3,1.2,.08,mat({color:0x0a1420,transparent:true,opacity:.8}),wx,5.4,7.95,{col:false}); box(1.3,1.2,.08,mat({color:0x0a1420,transparent:true,opacity:.8}),wx,1.8,7.95,{col:false}); }
+  box(1.3,2.3,.1,lam({map:T.wood,color:0x5a3a24}),-21.5,1.15,7.94,{col:false});
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.36),new THREE.MeshBasicMaterial({map:textTex('بيت أبو جمال',{w:384,h:86,font:44,bg:'#2a2522',fg:'#e8c66a',border:'#988561'})})); pl.position.set(-21.5,2.6,7.88); pl.rotation.y=Math.PI; world.add(pl);
+  box(14,8.4,14,bldMat(),-35,4.2,15); box(1.3,2.3,.1,lam({map:T.wood,color:0x6b452c}),-35,1.15,7.94,{col:false});
+  objs.oldLamp=glow(-35,2.7,7.5,1.6,0xffd080);
+  // تحت: صالون عربي، مطبخ، حمّام، درج لفوق، باب القبو
+  const X=AJX, H=3;
+  plane(16,12,MM.tiles,X,.02,0); plane(16,12,MM.ceil,X,H,0,Math.PI/2); plane(7,4.5,MM.carpet,X-4.2,.03,3.4);
+  wallZ(-6,6,X-8,H,MM.plaster,[[-.8,.8]]); wallZ(-6,6,X+8,H,MM.plaster); wallX(X-8,X+8,-6,H,MM.plaster,[[X-4.7,X-3.3]]); wallX(X-8,X+8,6,H,MM.plaster);
+  wallX(X+4,X+8,-2,H,MM.plaster); wallZ(-6,-2,X+4,H,MM.plaster,[[-4.6,-3.4]]); objs.ajBathDoor=box(.08,2.25,1.2,lam({map:T.wood,color:0xc09a70}),X+4,1.12,-4,{});
+  objs.ajBaseDoor=box(1.4,2.25,.1,lam({map:T.wood,color:0x3a2416}),X-4,1.12,-6,{});
+  const bs=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.3),new THREE.MeshBasicMaterial({map:textTex('ممنوع الدخول',{w:384,h:96,font:46,bg:'#4a151e',fg:'#fff',border:''})})); bs.position.set(X-4,2.45,-5.93); world.add(bs);
+  box(.9,1.6,.08,MM.wood,X-8+.05,.8,0,{col:false}).visible=false;
+  // القعدة العربية
+  box(5,.45,.9,lamC(0x6b1f2a),X-4.5,.22,5.4,{}); box(5,.5,.25,lamC(0x4a151e),X-4.5,.7,5.8,{col:false});
+  box(.9,.45,3.4,lamC(0x6b1f2a),X-7.4,.22,3.1,{}); box(.25,.5,3.4,lamC(0x4a151e),X-7.8,.7,3.1,{col:false});
+  box(1.3,.45,.8,MM.wood,X-4.6,.22,3.1,{}); const dal=new THREE.Mesh(new THREE.CylinderGeometry(.06,.1,.22,12),lamC(0xb9a779)); dal.position.set(X-4.9,.56,3.1); world.add(dal);
+  for(const cx of [-.25,.05,.3]){ const cup=new THREE.Mesh(G('cup',()=>new THREE.CylinderGeometry(.03,.025,.05,10)),MM.white); cup.position.set(X-4.6+cx,.475,3.25); world.add(cup); }
+  box(.5,.6,2.4,MM.dark,X-.6,.3,5.6,{}); const tv=new THREE.Mesh(new THREE.PlaneGeometry(1.6,.9),lamC(0x0a0a0a)); tv.position.set(X-.6,1.2,5.38); tv.rotation.y=Math.PI; world.add(tv);
+  const fr=new THREE.Mesh(new THREE.PlaneGeometry(.6,.75),lam({map:mkTex(64,80,(x,w,h)=>{ x.fillStyle='#b9a779'; x.fillRect(0,0,w,h); x.fillStyle='#2e2e33'; x.fillRect(6,6,w-12,h-12); x.fillStyle='#c08a68'; x.beginPath(); x.arc(w/2,32,12,0,6.3); x.fill(); x.fillStyle='#1a120c'; x.fillRect(w/2-12,36,24,10); })})); fr.position.set(X-7.86,1.8,3.1); fr.rotation.y=Math.PI/2; world.add(fr);
+  box(3.6,.9,.65,lamC(0xd9d1c0),X+1.8,.45,-5.6,{}); box(.9,1.9,.65,lamC(0xe8e8e8),X-.6,.95,-5.6,{});
+  // الدرج لفوق
+  for(let k=0;k<8;k++) box(.55,.36*(k+1),1.3,MM.wood,X+3.3+k*.55,.18*(k+1),5.25,{col:k>0});
+  box(4.6,.06,.06,MM.dark,X+5.2,1.9,4.55,{col:false}).rotation.z=.55;
+  // خيط دم لعند باب القبو (بيبيّن بالنهاية التانية)
+  const dropT=mkTex(64,64,(c,w,h)=>{ c.clearRect(0,0,w,h); blots(c,w,h,5,'rgba(90,4,8,.9)',4,14); }); objs.ajBlood=[];
+  for(const [bx,bz,s] of [[X-.6,-2.4,.5],[X-1.6,-3.2,.6],[X-2.6,-3.9,.55],[X-3.4,-4.6,.7],[X-4,-5.4,1]]){ const m=plane(s,s,new THREE.MeshLambertMaterial({map:dropT,transparent:true,depthWrite:false}),bx,.035,bz); m.visible=false; objs.ajBlood.push(m); }
+  // فوق: غرفة نوم وغرفة الصور
+  const U=AJU; plane(16,12,lam({map:T.wood,color:0xb08a60}),U,.02,0); plane(16,12,MM.ceil,U,H,0,Math.PI/2);
+  wallZ(-6,6,U-8,H,MM.plaster); wallZ(-6,6,U+8,H,MM.plaster); wallX(U-8,U+8,-6,H,MM.plaster); wallX(U-8,U+8,6,H,MM.plaster); wallZ(-6,6,U,H,MM.plaster,[[1.6,3]]);
+  plane(4.6,1.4,MM.dark,U+5.2,.04,5.25); box(4.6,.9,.06,MM.wood,U+5.2,.45,4.55,{});
+  box(2,.55,2.4,lamC(0x4a3a2a),U-5,.28,-3.6,{}); box(1.9,.15,2.3,lamC(0xd8d0c0),U-5,.62,-3.6,{col:false}); box(.8,2.1,1.6,MM.wood,U-7.5,1.05,2.5,{});
+  // غرفة الصور: صورك كلها عالحيط
+  objs.ajPhotos=[]; ['tv','bath','trash','door','sleep','tv','bath','door'].forEach((k,i)=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(.5,.45),new THREE.MeshLambertMaterial({map:photoTex(k)})); m.position.set(U+1.2+(i%4)*1.2,1.3+Math.floor(i/4)*.65,-5.86); m.rotation.z=rand(-.12,.12); world.add(m); objs.ajPhotos.push(m); });
+  const str=new THREE.Mesh(new THREE.PlaneGeometry(4.6,.02),lamC(0xb3242b)); str.position.set(U+3,1.6,-5.85); str.rotation.z=.08; world.add(str);
+  box(1.6,.8,.7,MM.wood,U+3,.4,-4.9,{}); const mask=new THREE.Mesh(new THREE.SphereGeometry(.13,12,10),MM.black); mask.scale.set(1,1.15,.8); mask.position.set(U+2.6,.92,-4.9); world.add(mask);
+  const cam=box(.22,.14,.1,MM.black,U+3.4,.87,-4.9,{col:false}); const lens=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.08,10),MM.metal); lens.rotation.x=Math.PI/2; lens.position.set(U+3.4,.87,-4.82); world.add(lens);
+  // درج القبو (بالقبو)
+  for(let k=0;k<6;k++) box(.6,.4*(k+1),1.1,MM.conc,LAIR.x+13.6+k*.6,.2*(k+1),LAIR.z+5.4,{col:true});
+})();
+// التنقّل بين الطوابق
+persist.push(
+  {label:'⬆️ اطلع عالطابق التاني',x:AJX+2.6,z:4.9,r:1.2,cond:()=>AJ.mode==='visit',fn:async()=>{ SND.step(); await blackIn(async()=>place(AJU+2.4,3.8,Math.PI/2),300); msg('الطابق التاني…',1.6); }},
+  {label:'⬇️ انزل عالطابق الأرضي',x:AJU+2.4,z:4.6,r:1.3,cond:()=>AJ.mode==='visit',fn:async()=>{ SND.step(); await blackIn(async()=>place(AJX+2.2,3.6,Math.PI/2),300); }},
+  {label:'🚪 دقّ باب أبو جمال',x:AJD[0],z:AJD[1]-1,r:1.4,cond:()=>!AJ.mode,fn:()=>{ SND.knock(); msg('…ما حدا فتح',2); }},
+  {label:'🚪 دقّ باب الختيار',x:OLDD[0],z:OLDD[1]-1,r:1.4,cond:()=>!AJ.mode,fn:()=>{ SND.knock(); msg('الختيار من ورا الباب: «مين؟… روح يا ابني، الوقت مو مناسب»',3); }});
+// غرفة السجن وساحة التنفيذ
+const JX=3400, EX=3600;
+(function(){ const H=3; plane(8,8,MM.conc,JX,.02,0); plane(8,8,MM.dark,JX,H,0,Math.PI/2); wallX(JX-4,JX+4,-4,H,MM.dirty); wallX(JX-4,JX+4,4,H,MM.dirty); wallZ(-4,4,JX-4,H,MM.dirty); wallZ(-4,4,JX+4,H,MM.dirty);
+  for(let k=0;k<12;k++) box(.06,H,.06,MM.metal,JX+1,H/2,-3.6+k*.65,{col:false}); addCol(JX+.9,-4,JX+1.1,4);
+  box(.8,.45,2,lamC(0x55504a),JX-3.4,.22,-2,{}); box(.8,.45,2,lamC(0x55504a),JX-3.4,.22,2,{}); glow(JX-1,2.6,0,1.2,0xfff2c0).material.opacity=.8;
+  plane(30,30,lam({map:T.concrete}),EX,.02,0); wallX(EX-15,EX+15,-15,6,MM.dirty); wallX(EX-15,EX+15,15,6,MM.dirty); wallZ(-15,15,EX-15,6,MM.dirty); wallZ(-15,15,EX+15,6,MM.dirty);
+  box(3,.4,2,MM.conc,EX,.2,0,{col:false}); })();
+const hood=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),MM.black); hood.scale.set(1,1.2,1.05); hood.visible=false; NPC.salim.head.add(hood);
+const vid=document.createElement('div'); vid.style.cssText='position:fixed;inset:0;z-index:11;pointer-events:none;display:none;font-family:var(--font)';
+vid.innerHTML='<div style="position:absolute;left:0;right:0;top:0;height:12%;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:12%;background:#000"></div><div style="position:absolute;top:calc(12% + 10px);left:18px;color:#ff3030;font:700 18px monospace">● REC</div><div id="vidT" style="position:absolute;top:calc(12% + 10px);right:18px;color:#fff;font:700 16px monospace;opacity:.8"></div><div style="position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,rgba(0,0,0,0) 2px 4px)"></div>';
+document.body.appendChild(vid);
+function follow(p,dist=1.8,sp=2.6){ let on=true; const tk=setInterval(()=>{ if(!on) return; if(state!=='play'){ p.moving=false; return; } const d=Math.hypot(p.g.position.x-P.x,p.g.position.z-P.z); if(d>dist) moveNPC(p,P.x,P.z,d>6?sp*1.6:sp,.05); else p.moving=false; },50); return ()=>{ on=false; clearInterval(tk); p.moving=false; }; }
+function walkT(p,x,z,sp=1.4,ms){ ms=ms||Math.hypot(p.g.position.x-x,p.g.position.z-z)/sp*1000+2500; return Promise.race([walkTo(p,x,z,sp),sleep(ms)]).then(()=>{ p.g.position.set(x,0,z); p.moving=false; }); }
+function sitNPC(p,x,z,fx,fz){ show(p,x,z,fx,fz); p.g.position.y=-.42; p.pose='sit'; for(const l of p.legs) l.rotation.x=-1.5; for(const a of p.arms) a.rotation.x=-.4; return p; }
+function unsit(p){ p.pose=null; p.g.position.y=0; for(const l of p.legs) l.rotation.x=0; for(const a of p.arms) a.rotation.x=0; }
+function ajIndoor(dim){ setTime('indoor'); hemi.intensity=dim?.55:.85; scene.fog.density=.02; torchOn=false; }
+
+// غيّر baseReset ليصفّي الإضافات كمان
+const _baseReset=baseReset; baseReset=function(){ cookCancel(); if(inShop) exitShop(true); AJ.mode=null; for(const m of objs.ajBlood) m.visible=false; hood.visible=false; vid.style.display='none'; P.sit=false; for(const p of [NPC.salim,NPC.salimK,NPC.old]) unsit(p); objs.oldLamp.material.opacity=0; _baseReset(); };
+
+// ——— القصة: الاختيار باليوم السابع، والنهايتين الجداد ———
+async function d7_choice(){ baseReset(); setT('morning'); atMosqDoor(); WALK.on=true; show(NPC.walker,-10,6.6);
+  show(NPC.salim,26,4.8,P.x,P.z); P.frozen=true; P.yaw=yawTo(26,4.8);
+  try{ await say('أبو جمال','صباح الخير يا جار… شكلك ما نمت منيح.'); await say('أبو جمال','تعال لعندي اشرب فنجان قهوة. بيتي جنبك، وبنتسلّى شوي… هالأيام صعبة عالكل.'); } finally { P.frozen=false; }
+  const c=await choose('☕ عزيمة أبو جمال','بتروح معه لبيته هلّق؟',['☕ روح معه','🙅 لا شكرًا… عندي شغل']);
+  if(c===0){ await say('إنت','ماشي… يلا.'); return 'd7v_visit'; }
+  await say('إنت','تسلم… بس عندي شغل اليوم.'); await say('أبو جمال','…ماشي. براحتك يا جار.'); walkTo(NPC.salim,-21.5,6.4,1.4).then(()=>NPC.salim.g.visible=false);
+  await card('مرّ النهار…','قلبك مو مرتاح… وقرّرت تهرب من الحارة الليلة',3000); }
+async function d7v_visit(){ baseReset(); setT('morning'); WALK.on=true; show(NPC.walker,0,6.6); await card('بيت أبو جمال','مشيت معه… بيته جنب بيتك بكم بيت',2200);
+  place(-21.5,3.4,Math.PI); show(NPC.salim,-21.5,6.6,P.x,P.z); P.yaw=yawTo(-21.5,6.6); setObj(''); await say('أبو جمال','تفضّل يا جار… البيت بيتك.'); SND.door();
+  await blackIn(async()=>{ AJ.mode='visit'; ajIndoor(); place(AJX-7,0,-Math.PI/2); show(NPC.salim,AJX-6,1.2,AJX-4.5,3); },500);
+  setObj('اقعد عالقعدة',[AJX-4.5,4.7]); await interact('🛋️ اقعد',AJX-4.5,4.6,1.5); sitNPC(NPC.salim,AJX-6.75,3.1,AJX-4.5,4.8); P.sit=true; place(AJX-4.5,4.85); P.yaw=yawTo(AJX-6.75,3.1); P.frozen=true; setObj('');
+  try{ await say('أبو جمال','☕ صبّيتلك قهوة… اشرب قبل ما تبرد.'); SND.click(); msg('☕ شربت القهوة… مُرّة كتير',2);
+    await say('أبو جمال','الحارة صارت تخوّف، صح؟ الشرطة دوّرت بكل مكان… وما لقيت شي. مساكين.'); await say('إنت','…وإيدك؟ سمعت إنها انجرحت.');
+    await say('أبو جمال','إيدي؟ انجرحت بالمطبخ… السكاكين عندي حادّة كتير.'); await say('أبو جمال','بتعرف؟ إنت جاري المفضّل… بشوفك كل يوم من شبّاكي. كل يوم.');
+    await say('أبو جمال','دقيقة يا جار… رايح عالحمّام. خليك مرتاح، البيت بيتك.'); } finally { P.frozen=false; }
+  unsit(NPC.salim); NPC.salim.g.position.set(AJX-6.2,0,2.2); P.sit=false; place(AJX-4.5,4.2); await walkT(NPC.salim,AJX+3.4,-4,1.5); NPC.salim.g.visible=false; SND.door(); SND.lock();
+  const wt=setInterval(()=>{ if(state==='play'&&AJ.mode==='visit') SND.water(1.6); },4200);
+  try{ for(const m of objs.ajBlood) m.visible=true; setObj('اتمشّى بالبيت… شوف شو فيه 👀',null); msg('صوت المي بالحمّام… عندك شوي وقت',3);
+    let sawB=false, sawP=false; const tB=until(()=>Math.hypot(P.x-(AJX-2),P.z+3.6)<3).then(()=>{ sawB=true; SND.sting(); msg('شو هاد؟!… نقط دم… رايحة لعند باب القبو!',3.6); });
+    const tP=interact('📷 شو هالصور عالحيط؟',AJU+3,-4.6,1.8).then(async()=>{ sawP=true; await showPhoto('صور إلك… كلها إلك!','نفس الصور اللي كانت حوالين الملثّم… أبو جمال كان شريكه!',4200,'tv'); });
+    tB.catch(()=>{}); tP.catch(()=>{});
+    await sleep(9000); if(!sawB&&!sawP) msg('…في شي غلط بهالبيت. دوّر منيح (فوق وتحت)',3.2);
+    await until(()=>sawB); setObj('افتح باب القبو',[AJX-4,-5.3]); await interact('🚪 افتح باب القبو',AJX-4,-5.2,1.4); inter=[];
+  } finally { clearInterval(wt); }
+  SND.door(); await blackIn(async()=>{ AJ.mode='base'; setT('night'); scene.fog.density=.07; hemi.intensity=.3; torchOn=true; objs.lairDoor.visible=false; objs.lairCol.on=false; showHangers(); seatVictim(false);
+    xLight.color.setHex(0xff7050); xLight.position.set(LAIR.x+11,2.4,LAIR.z); xLight.distance=22; xLight.intensity=1.4; place(LAIR.x+13.2,LAIR.z+3.4,Math.PI/2); },600);
+  msg('نزلت عالقبو…',2); await sleep(1500); P.yaw=yawTo(LAIR.x+10,LAIR.z); SND.sting(); shake=.5; msg('جثث معلّقة!!… ووجوهن مشوّهة',4); if(amb.chase) amb.chase.gain.setTargetAtTime(.15,now(),.3); await sleep(2200);
+  setObj('اتصل بالشرطة بصوت واطي 📞',null); await waitPhone(); if(amb.chase) amb.chase.gain.setTargetAtTime(0,now(),.5);
+  await say('إنت (همس)','أنا ببيت أبو جمال… لقيت جثث بالقبو! هو القاتل!'); await say('الشرطة','اطلع من البيت فورًا. الدورية بالطريق.');
+  setObj('اطلع من القبو بسرعة',[LAIR.x+14,LAIR.z+5]); await interact('⬆️ اطلع الدرج',LAIR.x+13.4,LAIR.z+4.4,1.4);
+  await blackIn(async()=>{ AJ.mode='visit'; ajIndoor(true); place(AJX-4,-4.6,Math.PI); show(NPC.salimK,AJX+3.2,-3.6,AJX-4,-4.6); },300);
+  P.frozen=true; P.yaw=yawTo(AJX+3.2,-3.6); SND.sting(); try{ await say('أبو جمال','…نزلت عالقبو يا جار؟ مو قلتلك… البيت بيتك؟'); } finally { P.frozen=false; }
+  SND.roar(0); chaser.p=NPC.salimK; chaser.speed=3.1; chaser.on=true; if(amb.chase) amb.chase.gain.setTargetAtTime(.22,now(),.2); msg('اهرب لبرّا!!',2);
+  setObj('اهرب من الباب!!',[AJX-8,0]); await reach(AJX-7.4,0,1.1); chaser.on=false; if(amb.chase) amb.chase.gain.setTargetAtTime(0,now(),.5);
+  return 'd7v_arrest'; }
+async function d7v_arrest(){ baseReset(); setT('morning'); place(-21.5,4.6,Math.PI); siren(true); SND.door();
+  show(NPC.salimK,-21.5,7.4,-21.5,0); POL.g.visible=true; POL.g.position.set(-16,0,-1.6); POL.g.rotation.y=-Math.PI/2; POL.on=true; xLight.position.set(-16,2.5,-1.6); xLight.intensity=1.2; xLight.distance=18;
+  show(NPC.officer,-17.5,2.2,-21.5,7); show(NPC.officer2,-25,2.6,-21.5,7); P.frozen=true; P.yaw=yawTo(-21.5,7.4);
+  try{ await say('الشرطي محمود','وقّف مكانك يا أبو جمال!! نزّل السكين وإيديك لفوق!!'); siren(false);
+    NPC.salimK.arms[0].rotation.x=NPC.salimK.arms[1].rotation.x=-2.9; NPC.salimK.pose='x'; await say('أبو جمال','…خلص. لعبتها صح يا جار.');
+    NPC.salimK.g.visible=false; show(NPC.salim,-21.5,7.4,-16,-1.6); NPC.salim.arms[0].rotation.x=NPC.salim.arms[1].rotation.x=.5; NPC.salim.pose='x'; SND.lock(); msg('🔗 كلبشوه',2);
+    walkTo(NPC.officer2,-17.2,-.2,1.3); await walkT(NPC.salim,-16.6,0,1.3); NPC.salim.g.visible=false; NPC.officer2.g.visible=false; SND.door();
+    faceTo(NPC.officer,P.x,P.z); await walkT(NPC.officer,-20.2,3.3,1.4); faceTo(NPC.officer,P.x,P.z);
+    await say('الشرطي محمود','لقينا بالقبو خمس جثث… وكل صورك كانت عنده فوق. لولاك ما كنا عرفنا.'); await say('إنت','…الحمد لله. خلص الكابوس.');
+  } finally { P.frozen=false; }
+  SND.win(); await card('📺 أخبار الحارة','«القبض على قاتل الحارة ببيته… بعد ما اكتشف جاره القبو»',3800);
+  return 'end2'; }
+// النهاية السرية: السيارة خربت ← دقّ باب الختيار
+async function d7_escape2(){ baseReset(); setT('night'); setLight('bed',true); setLight('living',true); place(-1,19,Math.PI/2); await card('الليل','ما عاد فيك تتحمّل… لازم تهرب من الحارة الليلة',3000);
+  setObj('جمّع أغراضك بالشنتة 🎒',[.45,18.4]); await interact('جمّع أغراضك',.45,18.4,1.6); SND.door(); await sleep(700); msg('جمّعت أغراضك… يلا!',2);
+  setObj('اطلع عالسيارة 🚗',[CAR.x,CAR.z]); await until(()=>roomAt(P.x,P.z)!=='bed'); await hallucScare(NPC.shade); await interact('اركب السيارة',CAR.x,CAR.z,3); SND.door();
+  P.frozen=true; place(CAR.x,CAR.z,CAR.yaw); P.dy=-.45;
+  try{ for(let k=0;k<3;k++){ setObj('شغّل السيارة 🔑',null); msg(k?'مرة كمان!':'شغّل…',1.4); await sleep(500); SND.crank(); await sleep(1800); }
+    SND.sting(); shake=.4; msg('السيارة ما عم تدور!!… حدا خرّبها!',4); await sleep(1600); } finally { P.frozen=false; P.dy=0; }
+  place(CAR.x-2.2,CAR.z+1.5,Math.PI/2); setObj('ارجع عالبيت بسرعة!',[-6.3,11]); objs.oldLamp.material.opacity=.95;
+  setTimeout(()=>{ if(state==='play') msg('…ضو بيت الختيار لسا شاعل',2.6); },3500);
+  const r=await Promise.race([reach(-6.3,11.2,1.7).then(()=>'home'), interact('🚪 دقّ باب الختيار',OLDD[0],OLDD[1]-1,1.6).then(()=>'old')]); inter=[];
+  if(r==='old') return 'd7s_oldman'; }
+async function d7s_oldman(){ baseReset(); setT('night'); setLight('living',true); objs.oldLamp.material.opacity=.95; place(OLDD[0],6.4,Math.PI); SND.knock(); await sleep(1300); SND.knock(); await sleep(1200); SND.door();
+  show(NPC.old,OLDD[0],7.4,P.x,P.z); P.frozen=true;
+  try{ await say('الختيار','مين؟… إنت؟! شو بك مصفرّ هيك؟'); await say('إنت','تعا معي يا عم… بدّياك بشي مهم! هلّق!'); await say('الختيار','بهالليل؟… يلا يا ابني. الله يستر.'); } finally { P.frozen=false; }
+  const stop=follow(NPC.old,1.7,2.7); doorOpen(true);
+  try{ setObj('ارجع عالبيت والختيار معك',[-6.3,10]); await reach(-6.3,10.4,1.5);
+    show(NPC.salimK,-10.5,13.4,P.x,P.z); SND.sting(); shake=.3; P.frozen=true; P.yaw=yawTo(-10.5,13.4);
+    try{ await say('أبو جمال','…أهلين يا جار. جبت معك ضيف؟'); await say('أبو جمال','مو مشكلة… صاروا اتنين.'); } finally { P.frozen=false; }
+    walkTo(NPC.salimK,-7.6,12.2,.9); setObj('اضربه قبل ما يوصلك!! ✋',null); await interact('👊 اضربه!',-7.9,12.2,2.4);
+    SND.hit(); shake=.6; $('flashW').style.opacity=.5; setTimeout(()=>$('flashW').style.opacity=0,90); NPC.salimK.moving=false; lieDown(NPC.salimK); bloodUnder(NPC.salimK,0,.55); msg('وقع… أغمي عليه!!',2.5);
+    stop(); await sleep(900); faceTo(NPC.old,-7.9,12.2); P.frozen=true;
+    try{ await say('الختيار','يا ساتر!… هاد أبو جمال؟!'); await say('الختيار','يلا نشيله ونوديه عالشرطة قبل ما يصحى!'); } finally { P.frozen=false; }
+    setObj('شيله مع الختيار',null); await interact('🫳 شيله',-7.9,12.2,1.8); siren(true); SND.door();
+    POL.g.visible=true; POL.g.position.set(-4,0,-1.8); POL.g.rotation.y=-Math.PI/2; POL.on=true; xLight.position.set(-4,2.5,-1.8); xLight.intensity=1.2; xLight.distance=18;
+    show(NPC.officer,-6.3,9.4,P.x,P.z); P.frozen=true; P.yaw=yawTo(-6.3,9.4);
+    try{ await say('الشرطي','وقّفوا مكانكن!! إيديكن لفوق!!'); siren(false); await say('إنت','لا لا!! هو القاتل… نحنا…');
+      await say('الشرطي','واحد مغمى عليه ودمّه عالأرض… وإنتو عم تشيلوه؟! هيك مسكناكن بالجرم المشهود.'); await say('الختيار','يا ابني والله ما عملنا شي!'); await say('الشرطي','بالحبس الإتنين. وهو عالمستشفى.'); } finally { P.frozen=false; }
+  } finally { stop(); }
+  await blackIn(async()=>{ SND.lock(); await sleep(400); },600); }
+async function d7s_jail(){ baseReset(); setTime('indoor'); hemi.intensity=.45; scene.fog.density=.05; place(JX-1.5,0,-Math.PI/2); sitNPC(NPC.old,JX-3.4,2.1,JX,2);
+  await card('🔒 السجن','أسبوع كامل… والكل مفكّرك إنت القاتل',3200);
+  setObj('احكي مع الختيار',[JX-3,2]); await interact('💬 احكي مع الختيار',JX-2.6,2,1.6); P.frozen=true;
+  try{ await say('الختيار','ما تزعل يا ابني… الحق ما بيضيع.'); await say('إنت','بس أبو جمال برّا… حر.'); await say('الختيار','إذا صار فيك شي… أنا رح اشتكي عليه. وعد.'); } finally { P.frozen=false; }
+  setObj('نام عالتخت',[JX-3.4,-2]); await interact('🛏️ نام',JX-2.8,-2,1.6);
+  const days=['اليوم الأول بالحبس… أكل بارد وبرد','اليوم التاني… ما حدا صدّقك','اليوم التالت… الختيار عم يقرا قرآن طول الليل','اليوم الرابع… حقّقوا معك ساعتين','اليوم الخامس… ما في أي دليل عليكن','اليوم السادس… قالوا رح تطلعوا بكرا','اليوم السابع… انفتح الباب'];
+  for(let d=0;d<7;d++){ SND.lock(); await card('🗓️ '+AR(d+1)+'/٧',days[d],1700); }
+  show(NPC.officer,JX+2,0,JX,0); P.frozen=true; try{ await say('الشرطي','طلعت براءتكن… ما في دليل. يلا روحوا.'); } finally { P.frozen=false; }
+  await card('طلعت من السجن','رجعت عالبيت… أخيرًا',2600); }
+async function d7s_home(){ baseReset(); setT('night'); setLight('living',true); place(-6.3,10.5,Math.PI); doorOpen(false); msg('البيت… متل ما تركته. ريحة غريبة بالهوا',3);
+  setObj('روح على غرفتك ارتاح',[-1,19.5]); await until(()=>roomAt(P.x,P.z)==='bed');
+  SND.whisper(.3); await sleep(900); await faceScare(NPC.salimH,true); P.frozen=true;
+  try{ await say('أبو جمال','اشتقتلك يا جار…'); } finally { P.frozen=false; NPC.salimH.g.visible=false; NPC.salimH.pose=null; }
+  SND.hit(); shake=.6; $('flashW').style.background='#000'; $('flashW').style.opacity=1; await sleep(500); $('flashW').style.opacity=0; $('flashW').style.background='#fff';
+  await blackIn(async()=>{ setT('night'); scene.fog.density=.09; hemi.intensity=.25; torchOn=false; xLight.color.setHex(0xffc070); xLight.position.set(LAIR.x,2.4,LAIR.z); xLight.intensity=1.1; xLight.distance=12;
+    place(LAIR.x,LAIR.z+.3,-Math.PI/2); P.tied=true; strug=0; show(NPC.salimK,LAIR.x+3.6,LAIR.z+.3,LAIR.x,LAIR.z+.3); },1200);
+  msg('…قبو أبو جمال!! إيديّ مربوطين!',3); setObj('فكّ الحبل!',null); await sleep(2600);
+  P.frozen=true; P.yaw=yawTo(LAIR.x+3.6,LAIR.z+.3);
+  try{ await say('أبو جمال','قلتلك من أول يوم… انتبه.'); await say('أبو جمال','الختيار ما رح يقدر يساعدك هالمرة.'); await say('أبو جمال','إنت السادس… والأخير.'); } finally { P.frozen=false; }
+  setObj(''); await walkT(NPC.salimK,LAIR.x+.8,LAIR.z+.3,1); NPC.salimK.arms[1].rotation.x=-2.5; NPC.salimK.pose='x'; await sleep(700);
+  $('flashW').style.background='#000'; $('flashW').style.opacity=1; SND.hit(); setTimeout(()=>SND.scream(),80); await sleep(1800);
+  await card('💀','قطع راسك…',3200); $('flashW').style.opacity=0; $('flashW').style.background='#fff'; P.tied=false; NPC.salimK.pose=null; }
+async function d7s_video(){ baseReset(); setT('morning'); vid.style.display='block'; setObj(''); P.frozen=true; let tk=0;
+  const clk=setInterval(()=>{ tk++; $('vidT').textContent='CAM 02  •  ٠٨:'+AR(String(14+Math.floor(tk/60)).padStart(2,'0'))+':'+AR(String(tk%60).padStart(2,'0')); },1000);
+  try{ await card('📼','بعد يومين… الختيار اشتكى عليه',2600);
+    place(-13,3.2,0); P.yaw=yawTo(-21.5,7); P.pitch=-.05; siren(true);
+    POL.g.visible=true; POL.g.position.set(-17,0,-1.8); POL.g.rotation.y=-Math.PI/2; POL.on=true; xLight.position.set(-17,2.5,-1.8); xLight.intensity=1.2; xLight.distance=18;
+    show(NPC.old,-27,4.6,-21.5,7); show(NPC.officer2,-19,4.4,-21.5,7.4); await sleep(1400); SND.door();
+    show(NPC.salim,-21.5,7.4,-17,-1.6); show(NPC.officer,-22.2,7.2,-17,-1.6); NPC.salim.arms[0].rotation.x=NPC.salim.arms[1].rotation.x=.5; NPC.salim.pose='x';
+    msg('الشرطة طلّعت أبو جمال من بيته مكلبش 🔗',3.5); await sleep(1500);
+    walkTo(NPC.officer,-17.8,.4,1.2); await walkT(NPC.salim,-17.2,0,1.2); siren(false); NPC.salim.g.visible=false; SND.door();
+    faceTo(NPC.old,P.x,P.z); msg('الختيار: «أنا اللي اشتكيت عليه… الله يرحمك يا ابني»',4); await sleep(4200);
+    await blackIn(async()=>{ POL.g.visible=false; POL.on=false; xLight.intensity=0; NPC.old.g.visible=false; NPC.officer.g.visible=false; NPC.officer2.g.visible=false; },500);
+    await card('⚖️ المحكمة','حكمت المحكمة على «أبو جمال» بالإعدام… بجرايم قتل سبعة أشخاص',4000);
+    setT('fajr'); scene.fog.density=.02; place(EX-8,0,-Math.PI/2); P.yaw=yawTo(EX,0); P.pitch=-.02;
+    show(NPC.salim,EX,0,EX-8,0); NPC.salim.arms[0].rotation.x=NPC.salim.arms[1].rotation.x=.5; NPC.salim.pose='x'; hood.visible=true; show(NPC.officer,EX-1,1.6,EX,0); show(NPC.officer2,EX-1,-1.6,EX,0);
+    msg('فجر يوم التنفيذ…',3); for(let k=0;k<10;k++){ tone({f:70,f2:50,dur:.25,peak:.25,at:k*.35}); } await sleep(4200);
+    SND.bang(); $('flashW').style.background='#000'; $('flashW').style.opacity=1; await sleep(1500);
+    await card('نُفّذ حكم الإعدام','بقاتل الحارة «أبو جمال»',3600); $('flashW').style.opacity=0; $('flashW').style.background='#fff';
+  } finally { clearInterval(clk); vid.style.display='none'; P.frozen=false; hood.visible=false; NPC.salim.pose=null; NPC.salim.arms[0].rotation.x=NPC.salim.arms[1].rotation.x=0; siren(false); }
+  await card('الختيار وفى بوعده','بس الحقيقة انكشفت… بعد فوات الأوان',3400);
+  return 'end3'; }
+{ const iF=SEG.findIndex(f=>f.name==='d7_fajr'); SEG.splice(iF+1,0,d7_choice);
+  const iE=SEG.findIndex(f=>f.name==='d7_escape'); SEG[iE]=Object.defineProperty(d7_escape2,'name',{value:'d7_escape'});
+  const iX=SEG.findIndex(f=>f.name==='d7_fight'), f0=SEG[iX]; SEG[iX]=async function d7_fight(){ await f0(); return 'end1'; };
+  SEG.push(d7v_visit,d7v_arrest,d7s_oldman,d7s_jail,d7s_home,d7s_video); }
+const ENDS={end1:['النهاية الأولى','قاتلته بإيدك بقبو بيته… ونجيت من سبع ليالي مرعبة.'],end2:['النهاية التانية: فنجان القهوة','اكتشفت القبو… والشرطة مسكت أبو جمال ببيته.'],end3:['النهاية السرية: الختيار','الختيار وفى بوعده… والقاتل انعدم. بس بعد فوات الأوان.']};
+function endsGot(){ return (LS.get('qissa8.ends')||'').split(',').filter(Boolean); }
+
 /* ================= التشغيل ================= */
 let segIdx=0, playStart=0;
 const saved=+(LS.get('qissa8.seg')||0); if(saved>0&&saved<SEG.length){ $('cont').classList.remove('hide'); $('cont').textContent='كمّل من وين وقفت ('+AR(saved+1)+'/'+AR(SEG.length)+')'; }
-async function runStory(){ const DB=SEG.findIndex(f=>f.name==='d6_body'); while(segIdx<SEG.length){ bakerDead=segIdx>DB; try{ await SEG[segIdx](); segIdx++; LS.set('qissa8.seg',segIdx); }
+async function runStory(){ const DB=SEG.findIndex(f=>f.name==='d6_body'); while(segIdx<SEG.length){ bakerDead=segIdx>DB; try{ const r=await SEG[segIdx](); if(typeof r==='string'&&r.startsWith('end')){ finished(r); return; } segIdx=typeof r==='string'?SEG.findIndex(f=>f.name===r):segIdx+1; LS.set('qissa8.seg',segIdx); }
     catch(e){ if(e!=='fail') { console.error(e); throw e; } await until(()=>state==='play').catch(()=>{}); } }
   finished(); }
-function finished(){ LS.set('qissa8.seg',0); state='end'; document.body.classList.remove('playing'); $('touch').classList.remove('on'); $('top').classList.remove('on'); setObj('');
-  const m=$('menu'); m.querySelector('h1').textContent='النهاية'; m.querySelectorAll('p')[0].textContent='نجيت من سبع ليالي مرعبة… وانكشف القاتل.'; $('start').textContent='العبها من جديد'; $('cont').classList.add('hide'); m.classList.remove('hide'); }
+function finished(code){ code=ENDS[code]?code:'end1'; LS.set('qissa8.seg',0); const got=endsGot(); if(!got.includes(code)){ got.push(code); LS.set('qissa8.ends',got.join(',')); } state='end'; document.body.classList.remove('playing'); $('touch').classList.remove('on'); $('top').classList.remove('on'); setObj('');
+  const m=$('menu'); m.querySelector('h1').textContent=ENDS[code][0]; m.querySelectorAll('p')[0].textContent=ENDS[code][1]+' — كشفت '+AR(got.length)+' من ٣ نهايات'+(got.length<3?'. جرّب تختار غير شي باليوم السابع…':' 🏆'); $('start').textContent='العبها من جديد'; $('cont').classList.add('hide'); m.classList.remove('hide'); }
 function begin(from){ setTimeout(bagHUD,50); audioInit(); $('menu').classList.add('hide'); segIdx=from; state='play'; document.body.classList.add('playing'); if(TOUCH) $('touch').classList.add('on'); lockPointer(); playStart=performance.now(); runStory(); }
 $('start').addEventListener('click',()=>{ if(state==='end') location.reload(); else begin(0); });
 $('cont').addEventListener('click',()=>begin(saved));
