@@ -1620,9 +1620,9 @@ function cookStep(t){ cookH.textContent=t?('🍳 '+t):''; cookH.style.display=t?
 function cookCancel(){ COOK.tok++; COOK.on=false; for(const m of COOK.parts){ if(m.parent) m.parent.remove(m); } COOK.parts=[]; flame.visible=false; ovenWin.material.color.setHex(0x151515); cookStep(''); inter=inter.filter(i=>!i.cook); }
 async function cInter(label,x,z,r){ const tok=COOK.tok, it={label,x,z,r,done:false,cook:true}; inter.push(it); try{ await until(()=>it.done||tok!==COOK.tok); } finally { inter=inter.filter(i=>i!==it); } if(tok!==COOK.tok) throw 'cancel'; }
 async function cSleep(ms){ const tok=COOK.tok, t=performance.now()+ms; await until(()=>performance.now()>=t||tok!==COOK.tok); if(tok!==COOK.tok) throw 'cancel'; }
-function have(n){ return FRIDGE.filter(x=>x===n).length+PANTRY.filter(x=>x===n).length+bag.filter(x=>x===n).length; }
+function have(n){ return HAND.filter(x=>x===n).length+FRIDGE.filter(x=>x===n).length+PANTRY.filter(x=>x===n).length+bag.filter(x=>x===n).length; }
 function canCook(r){ const cnt={}; for(const n of r.need) cnt[n]=(cnt[n]||0)+1; return Object.keys(cnt).every(n=>have(n)>=cnt[n]); }
-function takeIng(n){ let i=FRIDGE.indexOf(n); if(i>=0){ FRIDGE.splice(i,1); return; } i=PANTRY.indexOf(n); if(i>=0){ PANTRY.splice(i,1); return; } i=bag.indexOf(n); if(i>=0){ bag.splice(i,1); bagHUD(); } }
+function takeIng(n){ let i=HAND.indexOf(n); if(i>=0){ HAND.splice(i,1); return; } i=FRIDGE.indexOf(n); if(i>=0){ FRIDGE.splice(i,1); return; } i=PANTRY.indexOf(n); if(i>=0){ PANTRY.splice(i,1); return; } i=bag.indexOf(n); if(i>=0){ bag.splice(i,1); bagHUD(); } }
 function recipePanel(){ shopUI.innerHTML=''; const box=document.createElement('div'); box.style.cssText='background:#edebe0;color:#3d3a3b;border:2px solid #988561;border-radius:16px;padding:14px 18px;min-width:300px;max-width:94vw;max-height:88vh;overflow:auto';
   box.innerHTML='<div style="font-weight:900;font-size:22px;color:#054239">📒 دفتر الوصفات</div><div style="font-size:15px;color:#4a151e;margin:4px 0 10px">نقّي شو بدك تطبخ… لازم تكون كل المكوّنات عندك بالبراد</div>';
   for(const r of RECIPES){ const ok=canCook(r), row=document.createElement('button'); row.type='button'; row.style.cssText='display:block;width:100%;text-align:right;margin:6px 0;padding:10px 12px;font:700 17px var(--font);border-radius:12px;cursor:pointer;border:1px solid #b9a779;'+(ok?'background:#fff;color:#3d3a3b':'background:#e2ddd0;color:#7a7470');
@@ -1663,18 +1663,18 @@ async function startCook(r){ cookCancel(); COOK.on=true; const tok=COOK.tok;
 // ——— التخزين: البراد للأشياء اللي بدها براد، والنملية لغيرها؛ والبرّاني بيخرب ———
 const COLD=['حليب','جبنة','لحمة مفرومة','زبدة','بيض','لبنة'];
 const isCold=n=>COLD.includes(n), SPOILED=' (خربان 🤢)', SPOIL_S=150;
-const SP={bag:[],pantry:[]}; let spClock=0;
+const SP={bag:[],pantry:[],hand:[]}; const HAND=[]; let spClock=0;
 function spSync(k,list){ const want=list.filter(isCold).length, r=SP[k]; while(r.length<want) r.push(spClock); while(r.length>want) r.pop(); r.sort((a,b)=>a-b); }
-setInterval(()=>{ if(state!=='play'||DREAM) return; spClock++; spSync('bag',bag); spSync('pantry',PANTRY);
-  for(const [k,list] of [['bag',bag],['pantry',PANTRY]]){ const r=SP[k]; while(r.length&&spClock-r[0]>=SPOIL_S){ r.shift(); const i=list.findIndex(isCold); if(i<0) break; const n=list[i]; list[i]=n+SPOILED; msg('🤢 ال'+n+' خرب لأنه ضلّ برّا البراد! كبّه بالزبالة 🗑️',3.6); } } bagHUD(); },1000);
-const anySpoiled=()=>[bag,FRIDGE,PANTRY].some(l=>l.some(n=>n.includes('خربان')));
-function binSpoiled(){ let c=0; for(const l of [bag,FRIDGE,PANTRY]) for(let i=l.length-1;i>=0;i--) if(l[i].includes('خربان')){ l.splice(i,1); c++; } bagHUD(); noiseHit({dur:.4,peak:.25,freq:500,type:'bandpass',q:1}); msg('كبّيت '+AR(c)+' أغراض خربانة بالزبالة 🗑️',2.4); }
+setInterval(()=>{ if(state!=='play'||DREAM) return; spClock++; spSync('bag',bag); spSync('pantry',PANTRY); spSync('hand',HAND);
+  for(const [k,list] of [['bag',bag],['pantry',PANTRY],['hand',HAND]]){ const r=SP[k]; while(r.length&&spClock-r[0]>=SPOIL_S){ r.shift(); const i=list.findIndex(isCold); if(i<0) break; const n=list[i]; list[i]=n+SPOILED; msg('🤢 ال'+n+' خرب لأنه ضلّ برّا البراد! كبّه بالزبالة 🗑️',3.6); } } bagHUD(); handHUD(); },1000);
+const anySpoiled=()=>[bag,FRIDGE,PANTRY,HAND].some(l=>l.some(n=>n.includes('خربان')));
+function binSpoiled(){ let c=0; for(const l of [bag,FRIDGE,PANTRY,HAND]) for(let i=l.length-1;i>=0;i--) if(l[i].includes('خربان')){ l.splice(i,1); c++; } bagHUD(); handHUD(); noiseHit({dur:.4,peak:.25,freq:500,type:'bandpass',q:1}); msg('كبّيت '+AR(c)+' أغراض خربانة بالزبالة 🗑️',2.4); }
 persist.push({label:'🗑️ كبّ الأغراض الخربانة بالزبالة',x:-13.3,z:17.6,r:1.4,cond:()=>anySpoiled()&&objs.trash.visible,fn:binSpoiled});
 const toFridge=i=>{ FRIDGE.push(bag.splice(i,1)[0]); SND.click(); bagHUD(); }, toPantry=i=>{ PANTRY.push(bag.splice(i,1)[0]); SND.click(); bagHUD(); };
 function stowBest(i){ const n=bag[i]; if(kindOf(n)!=='food'||n.includes('خربان')){ if(n.includes('خربان')){ bag.splice(i,1); bagHUD(); return; } return stowOne(i); } return isCold(n)?toFridge(i):toPantry(i); }
-bagPanel=function(mode){ const list=mode==='fridge'?FRIDGE:mode==='pantry'?PANTRY:bag, stow=mode==='stow'||mode==='stowP'; shopUI.innerHTML=''; const box=document.createElement('div'); box.style.cssText='background:#edebe0;color:#3d3a3b;border:2px solid #988561;border-radius:16px;padding:14px 18px;min-width:300px;max-width:94vw;max-height:88vh;overflow:auto';
-  const title=mode==='fridge'?'🧊 البراد':mode==='pantry'?'🗄️ النملية':'🛍️ الكيس';
-  const sub=stow?'حطّ كل غرض بمكانه: اللي بدّه براد بالبراد (حليب، جبنة، لحمة، زبدة، بيض)… والباقي وين ما بدك':mode==='eat'?'الأغراض لسا بالكيس… رتّبها لما توصل عالبيت':'شو بدك؟ طلّع شي، أو كول واشرب';
+bagPanel=function(mode){ const list=mode==='fridge'?FRIDGE:mode==='pantry'?PANTRY:mode==='hand'?HAND:bag, stow=mode==='stow'||mode==='stowP'; shopUI.innerHTML=''; const box=document.createElement('div'); box.style.cssText='background:#edebe0;color:#3d3a3b;border:2px solid #988561;border-radius:16px;padding:14px 18px;min-width:300px;max-width:94vw;max-height:88vh;overflow:auto';
+  const title=mode==='fridge'?'🧊 البراد':mode==='pantry'?'🗄️ النملية':mode==='hand'?'✋ بإيدك':'🛍️ الكيس';
+  const sub=mode==='hand'?'شو بدك تعمل فيه؟':stow?'حطّ كل غرض بمكانه: اللي بدّه براد بالبراد (حليب، جبنة، لحمة، زبدة، بيض)… والباقي وين ما بدك':mode==='eat'?'الأغراض لسا بالكيس… رتّبها لما توصل عالبيت':'شو بدك؟ طلّع شي، أو كول واشرب';
   box.innerHTML=`<div style="font-weight:900;font-size:22px;color:#054239">${title}</div><div style="font-size:15px;color:#4a151e;margin:4px 0 10px;line-height:1.6">${sub}</div>`;
   const btn=(t,f,main)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.style.cssText='font:700 15px var(--font);padding:7px 10px;border-radius:10px;cursor:pointer;border:1px solid #b9a779;'+(main?'background:#054239;color:#fff':'background:#fff;color:#3d3a3b'); b.addEventListener('click',e=>{ e.stopPropagation(); f(); }); return b; };
   const again=()=>{ if(!list.length&&stow){ msg('رتّبت كل الأغراض ✨',2); closePanel(); } else bagPanel(mode); };
@@ -1685,8 +1685,11 @@ bagPanel=function(mode){ const list=mode==='fridge'?FRIDGE:mode==='pantry'?PANTR
     if(bad) bs.appendChild(btn('🗑️ لازم ينكب بالزبالة',()=>msg('روح عالزبالة بالمطبخ وكبّه 🗑️',2)));
     else if(stow){ if(kindOf(n)==='food'){ bs.appendChild(btn('🧊 بالبراد',()=>{ toFridge(i); again(); },isCold(n))); bs.appendChild(btn(isCold(n)?'🗄️ بالنملية (بيخرب!)':'🗄️ بالنملية',()=>{ toPantry(i); again(); },!isCold(n))); }
       else bs.appendChild(btn(placeOf(n),()=>{ stowOne(i); again(); },true)); }
-    else if(mode==='fridge'||mode==='pantry') bs.appendChild(btn('📤 طلّعه',()=>{ bag.push(list.splice(i,1)[0]); SND.click(); bagHUD(); msg('طلّعت '+n+' — صار بإيدك 🛍️',1.8); bagPanel(mode); }));
-    if(!bad&&canEat(n)) bs.appendChild(btn(DRINK.includes(n)?'🥤 اشرب':'😋 كول',()=>{ eatFrom(list,i); if(!list.length&&mode==='eat') closePanel(); else again(); }));
+    else if(mode==='fridge'||mode==='pantry') bs.appendChild(btn('✋ طلّعه بإيدك',()=>{ const it=list.splice(i,1)[0]; if(HAND.length) list.push(HAND.pop()); HAND.push(it); SND.click(); handHUD(); closePanel(); msg('صار '+it+' بإيدك ✋',1.8); }));
+    else if(mode==='hand'){ if(nearFridge()) bs.appendChild(btn('🧊 رجّعه عالبراد',()=>{ FRIDGE.push(HAND.pop()); SND.click(); handHUD(); closePanel(); },true));
+      if(nearPantry()) bs.appendChild(btn('🗄️ رجّعه عالنملية',()=>{ PANTRY.push(HAND.pop()); SND.click(); handHUD(); closePanel(); },true));
+      bs.appendChild(btn('🛍️ حطّه بالكيس',()=>{ bag.push(HAND.pop()); SND.click(); bagHUD(); handHUD(); closePanel(); })); }
+    if(!bad&&canEat(n)) bs.appendChild(btn(DRINK.includes(n)?'🥤 اشرب':'😋 كول',()=>{ eatFrom(list,i); handHUD(); if(!list.length&&(mode==='eat'||mode==='hand')) closePanel(); else again(); }));
     else if(!bad&&kindOf(n)==='food'&&!stow&&NOEAT.includes(n)){ const h=document.createElement('small'); h.textContent='بدّه طبخ 🍳'; h.style.cssText='color:#988561;align-self:center'; bs.appendChild(h); }
     row.appendChild(bs); box.appendChild(row); });
   const foot=document.createElement('div'); foot.style.cssText='display:flex;gap:8px;margin-top:10px;flex-wrap:wrap';
@@ -1694,6 +1697,21 @@ bagPanel=function(mode){ const list=mode==='fridge'?FRIDGE:mode==='pantry'?PANTR
   foot.appendChild(btn('سكّر',closePanel)); box.appendChild(foot); shopUI.appendChild(box); };
 for(const it of persist){ if(it.label==='فضّي الكيس وحطّ الأغراض بالبراد 🛍️🧊') it.label='🛍️ فضّي الكيس (براد أو نملية)';
   if(it.label==='افتح البراد وكول شي 🍽️'){ it.label='🧊 افتح البراد'; it.cond=()=>!bag.length&&FRIDGE.length>0; } }
+const nearPantry=()=>Math.hypot(P.x+12.5,P.z-20.4)<1.6;
+const handH=document.createElement('button'); handH.type='button'; handH.style.cssText='position:fixed;left:calc(12px + env(safe-area-inset-left,0px));top:calc(100px + env(safe-area-inset-top,0px));z-index:7;display:none;font-family:var(--font);font-size:16px;color:#fff;background:rgba(74,21,30,.9);border:1px solid #988561;border-radius:14px;padding:7px 13px;cursor:pointer'; document.body.appendChild(handH);
+const handView=new THREE.Group(); handView.position.set(.27,-.3,-.5); handView.rotation.set(.2,-.35,.05); handView.visible=false; camera.add(handView);
+const fingers=new THREE.Mesh(new THREE.BoxGeometry(.1,.05,.05),lamC(0xc99b78)); fingers.position.set(-.04,-.06,.03); handView.add(fingers);
+let handItem=null;
+function handHUD(){ const n=HAND[0]; handH.style.display=(n&&(state==='play'||state==='pause'))?'block':'none'; if(n) handH.textContent='✋ بإيدك: '+n+(TOUCH?'':' (H)');
+  if(n!==handItem){ handItem=n; for(let k=handView.children.length-1;k>=0;k--) if(handView.children[k]!==fingers) handView.remove(handView.children[k]);
+    if(n){ const bottle=DRINK.includes(n.replace(SPOILED,'')), col='#'+(PCOL[hashC(n.replace(SPOILED,''))%PCOL.length]).toString(16).padStart(6,'0');
+      const tx=mkTex(128,160,(x,w,h)=>{ x.fillStyle=n.includes('خربان')?'#5a6a3a':col; x.fillRect(0,0,w,h); x.fillStyle='rgba(255,255,255,.85)'; x.fillRect(8,52,w-16,56); x.fillStyle='#222'; x.font='bold 22px Tahoma'; x.textAlign='center'; x.direction='rtl'; x.fillText(n.replace(SPOILED,'').slice(0,10),w/2,88); });
+      const m=bottle?new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.18,14),[lam({map:tx}),lamC(0xeeeeee),lamC(0xeeeeee)]):new THREE.Mesh(new THREE.BoxGeometry(.11,.14,.07),[lamC(0xdddddd),lamC(0xdddddd),lamC(0xdddddd),lamC(0xdddddd),lam({map:tx}),lam({map:tx})]);
+      m.position.y=.02; handView.add(m); } } }
+handH.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); openHand(); });
+function openHand(){ if(state!=='play'||shopOpen||dlgRes||!HAND.length) return; openPanel('hand'); }
+addEventListener('keydown',e=>{ if(e.code==='KeyH'&&state==='play') openHand(); });
+setInterval(()=>{ const on=HAND.length>0&&state==='play'&&!P.inCar&&!P.hidden&&!P.tied&&!knifeView.visible; if(handView.visible!==on) handView.visible=on; if(on) handView.position.y=-.3+(P.moving?Math.sin(P.bob*2)*.01:0); handHUD(); },60);
 persist.push({label:'🛍️ فضّي الكيس بالنملية',x:-12.5,z:20.4,r:1.1,cond:()=>bag.length>0,fn:()=>openPanel('stowP')},
   {label:'🗄️ افتح النملية',x:-12.5,z:20.4,r:1.1,cond:()=>!bag.length&&PANTRY.length>0,fn:()=>openPanel('pantry')});
 // ——— بيت أبو جمال (طابقين + قبو) وبيت الختيار بالحارة ———
