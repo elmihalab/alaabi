@@ -1866,9 +1866,32 @@ async function d7s_home(){ baseReset(); setT('night'); setLight('living',true); 
   msg('…قبو أبو جمال!! إيديّ مربوطين!',3); setObj('فكّ الحبل!',null); await sleep(2600);
   P.frozen=true; P.yaw=yawTo(LAIR.x+3.6,LAIR.z+.3);
   try{ await say('أبو جمال','قلتلك من أول يوم… انتبه.'); await say('أبو جمال','الختيار ما رح يقدر يساعدك هالمرة.'); await say('أبو جمال','إنت السادس… والأخير.'); } finally { P.frozen=false; }
-  setObj(''); await walkT(NPC.salimK,LAIR.x+.8,LAIR.z+.3,1); NPC.salimK.arms[1].rotation.x=-2.5; NPC.salimK.pose='x'; await sleep(700);
-  $('flashW').style.background='#000'; $('flashW').style.opacity=1; SND.hit(); setTimeout(()=>SND.scream(),80); await sleep(1800);
-  await card('💀','قطع راسك…',3200); $('flashW').style.opacity=0; $('flashW').style.background='#fff'; P.tied=false; NPC.salimK.pose=null; }
+  setObj(''); await beheadScene(); }
+async function beheadScene(){ const X=LAIR.x, Z=LAIR.z+.3, A=NPC.salimK, f=$('flashW'), extra=[];
+  // الكاميرا من برّا: إنت مربوط عالكرسي
+  await blackIn(async()=>{ P.tied=false; P.frozen=true; place(X+1.7,Z+2.1); P.yaw=yawTo(X,Z); P.pitch=-.3; scene.fog.density=.03; hemi.intensity=.6; xLight.position.set(X+.6,2.3,Z+.8); xLight.intensity=1.8; xLight.distance=9;
+    const g=ME.g; g.visible=true; g.scale.setScalar(1); g.rotation.set(0,Math.PI/2,0,'XYZ'); g.position.set(X,-.43,Z); for(const l of ME.legs) l.rotation.x=-1.5; for(const a of ME.arms) a.rotation.x=.55; ME.head.visible=true; ME.head.rotation.set(.25,0,0);
+    show(A,X+.25,Z-.7,X,Z); A.pose='x'; A.arms[1].rotation.x=-.2; },500);
+  try{ msg('…',1.5); await sleep(1500); faceTo(A,X,Z); A.arms[1].rotation.x=-2.7; SND.swing(); await sleep(1300); ME.head.rotation.set(-.3,0,0); await sleep(500);
+    A.arms[1].rotation.x=.4; SND.hit(); setTimeout(()=>SND.scream(),40); shake=.6; ME.head.visible=false;
+    const st=new THREE.Mesh(G('stump',()=>new THREE.CylinderGeometry(.06,.06,.04,10)),lamC(0x5a0408)); st.position.y=1.71; ME.g.add(st); extra.push(st);
+    const h=new THREE.Group(), sk=lamC(0xc99b78); const sk1=new THREE.Mesh(G('skull',()=>new THREE.SphereGeometry(.115,16,12)),sk); sk1.scale.set(.92,1.12,1); h.add(sk1);
+    const hr=new THREE.Mesh(G('hair',()=>new THREE.SphereGeometry(.121,14,8,0,Math.PI*2,0,Math.PI*.5)),lamC(0x1a120c)); hr.position.y=.015; h.add(hr);
+    const bd=new THREE.Mesh(G('beard',()=>new THREE.SphereGeometry(.113,12,8,0,Math.PI*2,Math.PI*.56,Math.PI*.44)),lamC(0x1a120c)); h.add(bd);
+    const nk=new THREE.Mesh(G('stump',()=>new THREE.CylinderGeometry(.06,.06,.04,10)),lamC(0x5a0408)); nk.position.y=-.13; h.add(nk);
+    h.position.set(X,1.37,Z); world.add(h); extra.push(h);
+    f.style.background='#900'; f.style.opacity=.55; setTimeout(()=>{ f.style.opacity=0; },140);
+    const drops=[]; for(let k=0;k<14;k++){ const d=new THREE.Mesh(G('drop',()=>new THREE.SphereGeometry(.022,6,4)),lamC(0x7a0008)); d.position.set(X,1.3,Z); d.userData.v=[rand(-.9,1.4),rand(.6,2.2),rand(-1,1)]; world.add(d); drops.push(d); extra.push(d); }
+    const t0=performance.now(); let vy=1.2, done=false;
+    while(performance.now()-t0<2600){ const dt=.033, t=(performance.now()-t0)/1000;
+      if(!done){ vy-=9.8*dt; h.position.y+=vy*dt; h.position.x+=.9*dt; h.position.z+=.35*dt; h.rotation.z-=5*dt; h.rotation.x+=2*dt; if(h.position.y<=.11){ h.position.y=.11; done=true; SND.heavy(0,.7); bloodUnder(ME,0,1.2); objs.blood[0].position.set(X+.25,.03,Z+.05); } }
+      else if(t<2){ h.position.x+=.25*dt*(2-t); h.rotation.z-=1.6*dt*(2-t); }
+      for(const d of drops){ const v=d.userData.v; if(d.position.y>.03){ v[1]-=9.8*dt; d.position.x+=v[0]*dt; d.position.y+=v[1]*dt; d.position.z+=v[2]*dt; } else d.position.y=.02; }
+      await sleep(33); }
+    await sleep(1200); f.style.background='#000'; f.style.opacity=1; await sleep(1400);
+    await card('💀','قطع راسك…',3200);
+  } finally { for(const m of extra) if(m.parent) m.parent.remove(m); ME.head.visible=true; ME.head.rotation.set(0,0,0); ME.g.visible=false; for(const l of ME.legs) l.rotation.x=0; for(const a of ME.arms) a.rotation.x=0;
+    f.style.opacity=0; f.style.background='#fff'; P.frozen=false; P.pitch=0; A.pose=null; A.arms[1].rotation.x=0; objs.blood[0].visible=false; } }
 async function d7s_video(){ baseReset(); setT('morning'); vid.style.display='block'; setObj(''); P.frozen=true; let tk=0;
   const clk=setInterval(()=>{ tk++; $('vidT').textContent='CAM 02  •  ٠٨:'+AR(String(14+Math.floor(tk/60)).padStart(2,'0'))+':'+AR(String(tk%60).padStart(2,'0')); },1000);
   try{ await card('📼','بعد يومين… الختيار اشتكى عليه',2600);
