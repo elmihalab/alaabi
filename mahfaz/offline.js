@@ -41,7 +41,7 @@ async function download(r,a,b,name,on){
       await c.put(key(r,k),new Response(x,{headers:{'content-type':'audio/mpeg','content-length':String(x.byteLength)}}));set(r).add(k);j.done++;
     }catch(e){if(e&&e.name==='QuotaExceededError'){j.full=j.stop=true}else{j.fail++;if(j.fail>=12&&j.fail>j.done)j.stop=j.net=true}}
     bar();if(on)on(j.done,j.n)}};
-  await Promise.all([1,2,3,4,5].map(work));job=null;
+  await Promise.all(Array.from({length:12},work));job=null;
   B.toast(j.full?'امتلأت مساحة الجهاز، فتوقّف التنزيل. ما نزل محفوظ.':j.net?'انقطع الإنترنت. ما نزل محفوظ، وتستطيع الإكمال لاحقًا.':j.stop?'أوقفتَ التنزيل. ما نزل محفوظ.':j.fail?`بقيت ${B.AR(j.fail)} آية لم تنزل، اضغط «إكمال»`:`حُفظت ${name} بصوت ${B.recName(r)} ✓`,4500);draw();
 }
 async function remove(r,a,b){const c=await caches.open(AC);for(let g=a;g<=b;g++){const k=ref(g);if(set(r).has(k)&&!(g===1&&b!==6236)){await c.delete(key(r,k));set(r).delete(k)}}draw()}
@@ -76,34 +76,47 @@ async function open(){
     if(b.dataset.off==='get')download(r,x,y,b.dataset.nm);else if(b.dataset.sure)remove(r,x,y);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}};
 }
 /* ===== التسميع على الجهاز ===== */
-const VF=[['m/asr.bin',23174019],['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=5',0],['asr-worker.js?v=5',0]],VT=VF.reduce((a,x)=>a+x[1],0);
+/* النموذج ستّ قطع: تنزل معًا، وما نزل لا يُعاد إذا انقطع الإنترنت */
+const PARTS=[0,1,2,3,4,5].map(i=>['m/asr1-'+i+'.bin',i<5?3900000:23174019-5*3900000]);
+const VF=[...PARTS,['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=6',0],['asr-worker.js?v=6',0]],VT=VF.reduce((a,x)=>a+x[1],0);
 let vjob=null,W=null,wait=null,vok=false;
 const vkey=p=>new URL(p,location.href).href;
-const vready=(async()=>{if(!HAS)return;try{caches.delete('mahfaz-voice-1');const c=await caches.open(VC);const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean);
+const vready=(async()=>{if(!HAS)return;try{caches.delete('mahfaz-voice-1');const c=await caches.open(VC);
+  // من نزّله قطعة واحدة في إصدار سابق لا ينزّله ثانية
+  {const u=vkey('m/asr.bin'),h=await c.match(u);if(h){const b=await h.blob();if(b.size===23174019)for(let i=0;i<6;i++)await c.put(vkey(PARTS[i][0]),new Response(b.slice(i*3900000,(i+1)*3900000)));await c.delete(u)}}
+  const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean);
   // نزل النموذج في نسخة سابقة: يكفي تحديث الملفين الصغيرين
-  if(!vok&&a.every((x,i)=>x||!VF[i][1])){for(const f of VF)if(!f[1]){const r=await fetch(f[0]);if(!r.ok)return;await c.put(vkey(f[0]),r)}vok=true}}catch(e){}})();
+  if(!vok&&a.every((x,i)=>x||!VF[i][1])){for(const f of VF)if(!f[1]){const r=await fetch(f[0]);if(!r.ok)return;await c.put(vkey(f[0]),r)}vok=true}
+  }catch(e){}})();
 function voiceUI(){const t=$('#offV');if(!t)return;const b=$('#offVBtn');$('#offVP').style.display=vjob?'':'none';
   if(vjob){t.textContent=`جارٍ التنزيل: ${B.AR(Math.min(99,Math.round(100*vjob.got/VT)))}٪`;$('#offVB').style.width=(100*vjob.got/VT)+'%';b.textContent='إيقاف';b.className='btn'}
   else if(vok){t.textContent='محفوظ على جهازك، ويعمل دون إنترنت ✓';b.textContent=b.dataset.sure?'تأكيد الحذف':'حذف';b.className='btn'}
   else{t.textContent='ينزل مرة واحدة: نحو '+mb(VT);b.textContent='تنزيل';b.className='btn pri'}
-  b.onclick=()=>{if(vjob){vjob.c.abort();return}if(!vok){voiceGet();return}if(!b.dataset.sure){b.dataset.sure=1;voiceUI();return}delete b.dataset.sure;caches.delete(VC).then(()=>{vok=false;if(W){W.terminate();W=null}voiceUI()})}}
-async function voiceGet(on){
+  b.onclick=()=>{if(vjob){vjob.c.abort();return}if(!vok){voiceGet();return}if(!b.dataset.sure){b.dataset.sure=1;voiceUI();return}delete b.dataset.sure;localStorage.setItem('mz-vno','1');caches.delete(VC).then(()=>{vok=false;if(W){W.terminate();W=null}voiceUI()})}}
+async function voiceGet(on,quiet){
+  if(!quiet)localStorage.removeItem('mz-vno');
   if(vok)return true;if(vjob)return vjob.p;
   if(navigator.onLine===false){B.toast('التنزيل يحتاج الإنترنت مرة واحدة');return false}
   const j=vjob={got:0,c:new AbortController()};voiceUI();
   j.p=(async()=>{try{const c=await caches.open(VC);
-    for(const[p,z]of VF){if(await c.match(vkey(p))){j.got+=z;continue}
-      const from=j.got;for(let i=1;;i++){try{j.got=from;const r=await fetch(p,{signal:j.c.signal});if(!r.ok)throw new Error(r.status);const rd=r.body.getReader(),a=[];let n=0;
-          for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;j.got=from+Math.min(n,z);voiceUI();if(on)on(j.got/VT)}
-          if(z&&n<z)throw new Error('size');await c.put(vkey(p),new Response(new Blob(a)));break}
-        catch(e){if(j.c.signal.aborted||i>=4||(e&&e.name==='QuotaExceededError'))throw e;await new Promise(r=>setTimeout(r,1000*i))}}}
+    const todo=[...VF],n={},sum=()=>{j.got=Object.values(n).reduce((a,x)=>a+x,0);voiceUI();if(on)on(j.got/VT)};
+    const work=async()=>{while(todo.length){const[p,z]=todo.shift();if(await c.match(vkey(p))){n[p]=z;continue}
+      for(let i=1;;i++){try{n[p]=0;const r=await fetch(p,{signal:j.c.signal});if(!r.ok)throw new Error(r.status);const rd=r.body.getReader(),a=[];let k=0;
+          for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);k+=value.length;n[p]=Math.min(k,z);sum()}
+          if(z&&k!==z)throw new Error('size');await c.put(vkey(p),new Response(new Blob(a)));break}
+        catch(e){if(j.c.signal.aborted||i>=4||(e&&e.name==='QuotaExceededError')){todo.length=0;throw e}await new Promise(r=>setTimeout(r,1000*i))}}}};
+    await Promise.all([work(),work(),work(),work()]);
     vok=true;try{navigator.storage.persist()}catch(e){}return true}
-  catch(e){B.toast(j.c.signal.aborted?'أُوقف التنزيل':e&&e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي':'انقطع التنزيل، تأكّد من الإنترنت وأعد المحاولة',4500);return false}
+  catch(e){if(j.c.signal.aborted)localStorage.setItem('mz-vno','1');if(!quiet||j.c.signal.aborted)B.toast(j.c.signal.aborted?'أُوقف التنزيل':e&&e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي':'انقطع التنزيل، تأكّد من الإنترنت وأعد المحاولة',4500);return false}
   finally{vjob=null;voiceUI()}})();return j.p}
+/* ينزل وحده في الخلفية، إلا إذا أوقفه صاحبه أو حذفه. وما انقطع يُكمل حين يعود الإنترنت */
+const voiceAuto=async()=>{await vready;if(HAS&&!vok&&!vjob&&!localStorage.getItem('mz-vno')&&navigator.onLine!==false){try{const q=await navigator.storage.estimate();if(q.quota&&q.quota-q.usage<6e7)return}catch(e){}await voiceGet(null,true)}};
+addEventListener('online',()=>setTimeout(voiceAuto,2000));
 function engine(){if(wait)return wait;return wait=(async()=>{
   const c=await caches.open(VC),g=async p=>{const r=await c.match(vkey(p));if(!r){vok=false;throw new Error('missing')}return r};
-  const js=[];for(const p of['m/ort.js','asr-core.js?v=5','asr-worker.js?v=5'])js.push(await(await g(p)).text(),'\n;\n');
-  const[asr,wasm]=await Promise.all(['m/asr.bin','m/ort.wasm'].map(async p=>(await g(p)).arrayBuffer()));
+  const js=[];for(const p of['m/ort.js','asr-core.js?v=6','asr-worker.js?v=6'])js.push(await(await g(p)).text(),'\n;\n');
+  const[wasm,...bs]=await Promise.all(['m/ort.wasm',...PARTS.map(x=>x[0])].map(async p=>(await g(p)).arrayBuffer()));
+  const all=new Uint8Array(23174019);{let o=0;for(const b of bs){all.set(new Uint8Array(b),o);o+=b.byteLength}if(o!==all.length)throw new Error('missing')}const asr=all.buffer;
   const w=new Worker(URL.createObjectURL(new Blob(js,{type:'text/javascript'})));
   await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('slow')),90000);w.onerror=e=>{clearTimeout(t);no(new Error(e.message))};w.onmessage=e=>{clearTimeout(t);e.data.t==='ready'?ok():no(new Error(e.data.m))};w.postMessage({t:'load',asr,wasm},[asr,wasm])});
   W=w;return w})().catch(e=>{wait=null;throw e})}
@@ -138,5 +151,5 @@ async function listen(cb){
   st.getAudioTracks()[0].onended=()=>{if(!me.off){me.stop();cb({t:'ended'})}};
   try{await plug();cb({t:'mic'});const w=await engine();if(me.off)return me;w.onerror=()=>{};w.onmessage=e=>{if(e.data.g===me.g)cb(e.data)};w.postMessage({t:'start',g:me.g});for(const a of pend)w.postMessage({t:'pcm',g:me.g,a},[a.buffer]);pend=null}catch(e){me.stop();throw e}
   return me}
-return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:on=>download(B.ST.reciter,1,6236,'القرآن كاملًا',on),stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async()=>{await ready;await prep();const r=B.ST.reciter;return{n:count(r,1,6236),size:mb(est(r,1,6236,B.ST.light!==false))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},get busy(){return !!job},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
+return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,voiceAuto,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:on=>download(B.ST.reciter,1,6236,'القرآن كاملًا',on),stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async()=>{await ready;await prep();const r=B.ST.reciter;return{n:count(r,1,6236),size:mb(est(r,1,6236,B.ST.light!==false))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},get busy(){return !!job},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
 })();
