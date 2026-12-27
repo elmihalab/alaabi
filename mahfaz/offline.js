@@ -34,6 +34,7 @@ async function download(r,a,b,name){
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   try{const s=await navigator.storage.estimate();if(s.quota&&s.quota-s.usage<est(r,a,b,light)*1.05){B.toast('المساحة الفارغة في جهازك لا تكفي',4500);return}}catch(e){}
   if(job)return;const j=job={r,name,n:todo.length,done:0,fail:0,stop:false,full:false};draw();
+  fetch('wt/'+r+'.json').catch(()=>{});   // توقيت الكلمات لإضاءتها دون إنترنت
   const c=await caches.open(AC);
   const work=async()=>{while(todo.length&&!j.stop){const g=todo.shift(),k=ref(g);try{
       const x=(light&&await pull(`${EA}${light}/${k}.mp3`))||await pull(`${EA}${r}/${k}.mp3`);if(!x)throw new Error('404');
@@ -75,10 +76,12 @@ async function open(){
     if(b.dataset.off==='get')download(r,x,y,b.dataset.nm);else if(b.dataset.sure)remove(r,x,y);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}};
 }
 /* ===== التسميع على الجهاز ===== */
-const VF=[['m/enc.bin',21581519],['m/cross.bin',3176398],['m/dec.bin',22987301],['m/ort.wasm',10551547],['m/ort.js',57828],['m/tok.json',5978],['asr-core.js?v=2',0],['asr-worker.js?v=2',0]],VT=VF.reduce((a,x)=>a+x[1],0);
+const VF=[['m/enc.bin',21581519],['m/cross.bin',3176398],['m/dec.bin',22987301],['m/ort.wasm',10551547],['m/ort.js',57828],['m/tok.json',5978],['asr-core.js?v=3',0],['asr-worker.js?v=3',0]],VT=VF.reduce((a,x)=>a+x[1],0);
 let vjob=null,W=null,wait=null,vok=false;
 const vkey=p=>new URL(p,location.href).href;
-const vready=(async()=>{if(!HAS)return;try{const c=await caches.open(VC);const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean)}catch(e){}})();
+const vready=(async()=>{if(!HAS)return;try{const c=await caches.open(VC);const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean);
+  // نزل النموذج في نسخة سابقة: يكفي تحديث الملفين الصغيرين
+  if(!vok&&a.every((x,i)=>x||!VF[i][1])){for(const f of VF)if(!f[1]){const r=await fetch(f[0]);if(!r.ok)return;await c.put(vkey(f[0]),r)}vok=true}}catch(e){}})();
 function voiceUI(){const t=$('#offV');if(!t)return;const b=$('#offVBtn');$('#offVP').style.display=vjob?'':'none';
   if(vjob){t.textContent=`جارٍ التنزيل: ${B.AR(Math.min(99,Math.round(100*vjob.got/VT)))}٪`;$('#offVB').style.width=(100*vjob.got/VT)+'%';b.textContent='إيقاف';b.className='btn'}
   else if(vok){t.textContent='محفوظ على جهازك، ويعمل دون إنترنت ✓';b.textContent=b.dataset.sure?'تأكيد الحذف':'حذف';b.className='btn'}
@@ -99,7 +102,7 @@ async function voiceGet(on){
   finally{vjob=null;voiceUI()}})();return j.p}
 function engine(){if(wait)return wait;return wait=(async()=>{
   const c=await caches.open(VC),g=async p=>{const r=await c.match(vkey(p));if(!r){vok=false;throw new Error('missing')}return r};
-  const js=[];for(const p of['m/ort.js','asr-core.js?v=2','asr-worker.js?v=2'])js.push(await(await g(p)).text(),'\n;\n');
+  const js=[];for(const p of['m/ort.js','asr-core.js?v=3','asr-worker.js?v=3'])js.push(await(await g(p)).text(),'\n;\n');
   const[enc,cross,dec,wasm]=await Promise.all(['m/enc.bin','m/cross.bin','m/dec.bin','m/ort.wasm'].map(async p=>(await g(p)).arrayBuffer())),tok=await(await g('m/tok.json')).json();
   const w=new Worker(URL.createObjectURL(new Blob(js,{type:'text/javascript'})));
   await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('slow')),90000);w.onerror=e=>{clearTimeout(t);no(new Error(e.message))};w.onmessage=e=>{clearTimeout(t);e.data.t==='ready'?ok():no(new Error(e.data.m))};w.postMessage({t:'load',enc,cross,dec,wasm,tok},[enc,cross,dec,wasm])});
@@ -117,7 +120,8 @@ async function listen(cb){
     const a=Float32Array.from(o);if(W&&pend===null)W.postMessage({t:'pcm',g:me.g,a},[a.buffer]);else if(pend)pend.push(a)};
   src.connect(lp);lp.connect(sp);sp.connect(ctx.destination);
   try{const w=await engine();if(me.off)return me;w.onerror=()=>{};w.onmessage=e=>{if(e.data.g===me.g)cb(e.data)};w.postMessage({t:'start',g:me.g});for(const a of pend)w.postMessage({t:'pcm',g:me.g,a},[a.buffer]);pend=null}catch(e){me.stop();throw e}
+  setTimeout(()=>{if(!me.off&&ctx.state==='suspended'){me.stop();cb({t:'silent'})}},1500);
   st.getAudioTracks()[0].onended=()=>{if(!me.off){me.stop();cb({t:'ended'})}};
   return me}
-return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,listen,HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
+return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,get:(a,b,n)=>download(B.ST.reciter,a,b,n),get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},listen,HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
 })();

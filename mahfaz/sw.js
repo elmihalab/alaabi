@@ -1,6 +1,6 @@
 // «المحفظ»: يفتح بلا نت، ويقرأ تلاوة الشيخ المحفوظة من الجهاز
-const C='mahfaz-app-2',A='mahfaz-audio';
-const V='?v=2',FILES=['./','offline.js'+V,'asr-core.js'+V,'icon.png','icon-192.png','icon-512.png','manifest.json'];
+const C='mahfaz-app-3',A='mahfaz-audio';
+const V='?v=3',FILES=['./','offline.js'+V,'session.js'+V,'icon.png','icon-192.png','icon-512.png','manifest.json'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('mahfaz-app-')||/^mahfaz-v\d+$/.test(k))&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 // الآيفون يطلب الصوت قطعًا، فلا بد من الرد بالقطعة المطلوبة
@@ -16,6 +16,7 @@ async function audio(req){
 self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET') return; const u=new URL(r.url), base=new URL('./',location.href).pathname;
   if(u.origin!==location.origin||!u.pathname.startsWith(base)) return; const p=u.pathname.slice(base.length);
   if(p.startsWith('a/')){ e.respondWith(audio(r)); return; }
+  if(p.startsWith('wt/')){ e.respondWith((async()=>{ const c=await caches.open(A), h=await c.match(r.url); if(h) return h; const x=await fetch(r); if(x.ok) await c.put(r.url,x.clone()); return x; })()); return; }
   if(p.startsWith('f/')||p.startsWith('m/')||p==='sw.js') return;
   const key=r.mode==='navigate'?new URL('./',location.href).href:r;
   // المحفوظ أولًا فيفتح فورًا، ثم يُحدَّث في الخلفية للمرة القادمة

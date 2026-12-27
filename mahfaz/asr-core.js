@@ -62,7 +62,7 @@ class Seg{
       if(!this.sp){if(this.e.length>15)this.drop(this.e.length-15);continue}
       if(this.sil>=28){if(this.sp>=14)out.push({pcm:this.buf.slice(0,this.n-F*14),cut:false});this.drop(this.e.length-10);this.sp=0;continue}
       if(this.e.length>=700){let b=560,m=9;for(let i=540;i<695;i++){const v=this.e[i-1]+this.e[i]+this.e[i+1<this.e.length?i+1:i];if(v<m){m=v;b=i}}
-        out.push({pcm:this.buf.slice(0,b*F),cut:true});this.drop(b-50);this.sp=20}
+        out.push({pcm:this.buf.slice(0,b*F),cut:true});this.drop(b-110);this.sp=20}
     }
     this.rest=a.slice(p);return out;
   }
