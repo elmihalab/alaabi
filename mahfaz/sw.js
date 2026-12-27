@@ -1,9 +1,26 @@
-// «المحفظ» داخل «ألعابي»: يحفظ صفحة التطبيق لتفتح بلا نت (خطوط صفحات المصحف يحفظها التطبيق بنفسه)
-const C='mahfaz-v1';
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','icon.png'])).then(()=>self.skipWaiting())); });
-self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mahfaz-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
-self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET') return; const u=new URL(r.url);
-  if(u.origin!==location.origin||u.pathname.includes('/f/')) return;
-  e.respondWith(fetch(r).then(res=>{ if(res&&res.ok){ const cp=res.clone(); caches.open(C).then(c=>c.put(r,cp)); } return res; })
-    .catch(()=>caches.match(r,{ignoreSearch:true}).then(m=>m||caches.match('index.html'))));
+// «المحفظ»: يفتح بلا نت، ويقرأ تلاوة الشيخ المحفوظة من الجهاز
+const C='mahfaz-app-2',A='mahfaz-audio';
+const V='?v=2',FILES=['./','offline.js'+V,'asr-core.js'+V,'icon.png','icon-192.png','icon-512.png','manifest.json'];
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
+self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('mahfaz-app-')||/^mahfaz-v\d+$/.test(k))&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
+// الآيفون يطلب الصوت قطعًا، فلا بد من الرد بالقطعة المطلوبة
+async function audio(req){
+  const hit=await (await caches.open(A)).match(req.url); if(!hit) return new Response(null,{status:404});
+  const b=await hit.arrayBuffer(), n=b.byteLength, h={'content-type':'audio/mpeg','accept-ranges':'bytes'};
+  const m=/^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range')||'');
+  if(!m||(!m[1]&&!m[2])) return new Response(b,{headers:{...h,'content-length':String(n)}});
+  let s=m[1]?+m[1]:Math.max(0,n-+m[2]), z=m[1]&&m[2]?Math.min(+m[2],n-1):n-1;
+  if(s>=n||s>z) return new Response(null,{status:416,headers:{'content-range':'bytes */'+n}});
+  return new Response(b.slice(s,z+1),{status:206,headers:{...h,'content-length':String(z-s+1),'content-range':`bytes ${s}-${z}/${n}`}});
+}
+self.addEventListener('fetch',e=>{ const r=e.request; if(r.method!=='GET') return; const u=new URL(r.url), base=new URL('./',location.href).pathname;
+  if(u.origin!==location.origin||!u.pathname.startsWith(base)) return; const p=u.pathname.slice(base.length);
+  if(p.startsWith('a/')){ e.respondWith(audio(r)); return; }
+  if(p.startsWith('f/')||p.startsWith('m/')||p==='sw.js') return;
+  const key=r.mode==='navigate'?new URL('./',location.href).href:r;
+  // المحفوظ أولًا فيفتح فورًا، ثم يُحدَّث في الخلفية للمرة القادمة
+  e.respondWith((async()=>{ const c=await caches.open(C), hit=await c.match(key);
+    const net=fetch(key,{cache:'no-cache'}).then(async x=>{ if(x&&x.ok&&!x.redirected) await c.put(key,x.clone()); return x; });
+    if(hit){ e.waitUntil(net.catch(()=>{})); return hit; }
+    return net; })());
 });
