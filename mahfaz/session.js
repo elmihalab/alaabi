@@ -26,11 +26,13 @@ function align(h,e,init,back){   // back(j): أيجوز أن يرجع القار
   return{ops:ops.reverse(),score:mx,from:j,to:end};
 }
 const gain=h=>[...h].reduce((s,c)=>s+wt(c),0);
+const SURE=24;
+const WRONG=k=>k==='bad'||k==='miss';
 class Session{
   constructor(ref,o={}){this.R=ref;this.pos=o.pos??null;this.near=o.near||0;this.hadr=!!o.hadr;this.read=!!o.read;this.marks=new Map();this.start=this.pos;this.hold='';this.seg=null;this.grace=-1;this.lost=0}
   /* ما يسبق التلاوة من الاستعاذة والبسملة لا يُحسب */
-  strip(h){let n=0;for(const[x,on]of[[this.R.audh,true],[this.R.basm,this.pos==null||(this.R.W[this.pos]!=='بسم'&&this.pos!==0)]]){if(!on)continue;const t=h.t.slice(n);if(t.length<x.length*.6)continue;const r=align(x,t.slice(0,x.length+8),j=>j<4?-.2*j:-1e6);if(r.score>gain(x)*.62)n+=r.to}
-    return n?{t:h.t.slice(n),p:h.p.slice(n),n}:h}
+  strip(h){let n=0;const b=this.seg?this.seg.base:this.pos;for(const[x,on]of[[this.R.audh,true],[this.R.basm,b==null||(this.R.W[b]!=='بسم'&&b!==0)]]){if(!on)continue;const t=h.t.slice(n);if(t.length<x.length*.6)continue;const r=align(x,t.slice(0,x.length+8),j=>j<4?-.2*j:-1e6);if(r.score>gain(x)*.7&&(x!==this.R.audh||/[ذضظدز]/.test(t.slice(0,6))&&/ش/.test(t.slice(0,16))))n+=r.to}
+    return n?{...h,t:h.t.slice(n),p:h.p.slice(n),f:h.f&&h.f.slice(n),n}:h}
   /* البحث في المصحف كله بمقاطع من ستة أحرف */
   locate(t){
     if(gain(t)<6)return null;const S=this.R.S,ix=this.R.index(),V=new Map();
@@ -43,7 +45,26 @@ class Session{
     if(res[1]&&res[1].k>res[0].k-.9&&t.length<60)return res[0].d>1500||res[1].d<1500?null:res[0];   // موضعان متشابهان: ننتظر كلمات أكثر
     return res[0]}
   /* h: {t,p}. final: سكت القارئ. cut: قُطع الصوت والقارئ مسترسل */
-  hear(h,{final=true,cut=false}={}){
+  /* الحكم بالخطأ لا يكون من سمعة واحدة: hear تعلّم الكلمة «غير واضحة» وتعيد r.doubt، ثم يوازن العامل (asr-worker) بين المتوقَّع والمسموع في الصوت نفسه بثلاث سرعات، ويثبته judge أو يتركه */
+  hear(h,o={}){
+    if(o.final===false||this.raw){const r=this.hear1(h,o);if(!this.raw)this.hush();return r}
+    const fix=new Set([...this.marks].filter(x=>WRONG(x[1])).map(x=>x[0])),r=this.hear1(h,o);
+    const d=[...this.marks].filter(([w,k])=>WRONG(k)&&!fix.has(w)).map(x=>x[0]);
+    if(d.length){r.doubt={words:new Map(d.map(w=>[w,this.marks.get(w)])),at:d.map(w=>this.where(w))};for(const w of d)this.set(w,'soft')}
+    return r}
+  /* أين تقع الكلمة في الصوت: الحروف المتوقعة e والمسموعة h مع ثلاثة أحرف سليمة من كل جهة، والإطاران a وb */
+  where(w){const A=this.al;if(!A||!A.f)return null;const O=A.ops,R=this.R,isW=z=>O[z][0]!=='i'&&O[z][0]!=='b'&&R.P[A.a+O[z][2]]===w;let y=O.length-1;while(y>=0&&!isW(y))y--;
+    // تجاوز كلمات عدة ثم قرأ بوضوح: ترك لا شك فيه
+    if(y<0){if(w<A.base||w>=A.first)return null;let u=w,v=w;while(u>A.base&&this.marks.get(u-1)==='miss')u--;while(v<A.first-1&&this.marks.get(v+1)==='miss')v++;return v===A.first-1&&gain(R.W.slice(u,v+1).join(''))>=8?{sure:true}:null}let x=y;while(x>0&&O[x-1][0]!=='b'&&(isW(x-1)||O[x-1][0]==='i'))x--;
+    for(let n=0;x>0&&n<3&&O[x-1][0]!=='b';x--)if(O[x-1][0]==='=')n++;for(let n=0;y<O.length-1&&n<3&&O[y+1][0]!=='b';y++)if(O[y+1][0]==='=')n++;
+    let e='',h='',i0=-1,i1=-1;for(let z=x;z<=y;z++){const[o,i,j]=O[z];if(o!=='i')e+=R.S[A.a+j];if(o!=='d'){h+=A.t[i];if(i0<0)i0=i;i1=i}}
+    if(i0<0)return null;return{e,h,a:x?Math.max(i0?A.f[i0-1]+1:0,A.f[i0]-3):0,b:i1+1<A.f.length?Math.min(A.f[i1+1],A.f[i1]+6):1e6}}
+  hush(){const old=this.seg&&this.seg.old;for(const[w,k]of this.marks)if(WRONG(k)&&this.seg&&this.seg.now&&this.seg.now.has(w)&&!(old&&WRONG(old.get(w))))this.set(w,'soft')}
+  /* s: لكل كلمة أقلُّ ما فاق به المسموعُ المتوقَّعَ في السمعات الثلاث (MZ.over). يثبت الخطأ من SURE فما فوق، وتُقبل الكلمة إن لم يفقه بشيء. تعيد ما ثبت */
+  judge(d,s){const keep=[];[...d.words].forEach(([w,k],i)=>{if(this.marks.get(w)!=='soft')return;const v=s[i],n=v==null?null:v>=SURE?k:v<=2?'ok':null;if(!n)return;
+      if(this.seg&&this.seg.old.has(w))this.seg.old.set(w,n);this.set(w,n);if(n===k)keep.push(w)});
+    return keep}
+  hear1(h,{final=true,cut=false}={}){
     const R=this.R,edge=!!this.cutPrev;let out={st:'ok'};
     if(final)this.cutPrev=cut;
     if(!edge)h=this.strip(h);
@@ -52,7 +73,7 @@ class Session{
       if(!l){if(final)this.hold=t;return{st:t.length<6?'none':'wait'}}
       let w=R.P[Math.min(l.f,R.P.length-1)];if(R.O[w]<l.f-1)w++;
       this.pos=this.start=w;this.grace=w+2;this.auto=true;this.seg={base:w,old:new Map()};
-      if(this.hold){const n=this.hold.length;h={t:this.hold+h.t,p:Array(n).fill(.9).concat(h.p)}; h={t:h.t.slice(-90),p:h.p.slice(-90)}}
+      if(this.hold){const n=this.hold.length;h={t:(this.hold+h.t).slice(-90),p:Array(n).fill(.9).concat(h.p).slice(-90)}}
       if(final)this.hold='';if(this.onLocate)this.onLocate(w);this.fresh=true;
     }
     if(!this.seg)this.seg={base:this.pos,old:new Map()};
@@ -66,32 +87,47 @@ class Session{
       if(!final)return{st:'unclear'};
       this.lost++;const t=(this.miss||'')+h.t;this.miss=t.slice(-90);
       const nr=this.near;this.near=this.pos;const l=this.locate(this.miss);this.near=nr;
-      if(l&&l.sc>gain(this.miss)*.7&&gain(this.miss)>9){let w=R.P[l.f];if(R.O[w]<l.f-1)w++;if(Math.abs(w-this.pos)>2){const from=this.pos;this.close();const redo=this.auto&&this.marks.size<16;if(redo){for(const w of[...this.marks.keys()])this.set(w)}this.pos=w;this.start=w;this.grace=w+1;const mt=this.miss;this.miss='';this.lost=0;if(redo){if(this.onLocate)this.onLocate(w)}else if(this.onJump)this.onJump(from,w);this.seg={base:w,old:new Map()};this.fresh=true;this.hear({t:mt,p:Array(mt.length).fill(.9)},{final:true,cut});return{st:'ok',jump:true}}}
+      if(l&&l.sc>gain(this.miss)*.7&&gain(this.miss)>9){let w=R.P[l.f];if(R.O[w]<l.f-1)w++;if(Math.abs(w-this.pos)>2){const from=this.pos;this.close();const redo=this.auto&&this.marks.size<16;if(redo){for(const w of[...this.marks.keys()])this.set(w)}this.pos=w;this.start=w;this.grace=w+1;const mt=this.miss;this.miss='';this.lost=0;if(redo){if(this.onLocate)this.onLocate(w)}else if(this.onJump)this.onJump(from,w);this.seg={base:w,old:new Map()};this.fresh=true;this.hear1({t:mt,p:Array(mt.length).fill(.9)},{final:true,cut});return{st:'ok',jump:true}}}
       this.unc=true;this.close();return{st:'unclear'}}
     this.miss='';this.lost=0;
+    this.al={ops:r.ops,a,t:h.t,f:h.f,base,first:R.P[Math.min(a+r.from,R.P.length-1)]};
     // جمع نتيجة كل كلمة
     let C=new Map();const passes=[C],first=Math.min(R.P[a+r.from],...r.ops.filter(o=>o[0]==='b').map(o=>R.P[a+o[2]])),get=w=>{let c=C.get(w);if(!c){c={ok:0,n:gain(R.W[w]),hard:0,soft:0,tail:0,ins:0};C.set(w,c)}return c};
     let lastW=first,lastOk=first-1;
+    // هل كاد الحرف المتوقَّع يُسمع في موضعه؟ عندئذ لا نجزم بالخطأ
+    const near2=(i,e,del)=>{if(!h.alt||!h.f)return 0;const a=del?(i?h.f[i-1]:-9):i>1?h.f[i-2]:-9,b=del?(i<h.f.length?h.f[i]:1e9):i+2<h.f.length?h.f[i+2]:1e9;let m=0;for(const[t,c,v]of h.alt)if(t>=a&&t<=b&&(c===e||near.has(c+e))&&v>m)m=v;return m},EV=.008;
     for(const[o,i,j]of r.ops){if(o==='b'){C=new Map();passes.push(C);lastW=Math.max(lastW,0);continue}const p=Math.min(a+j,R.P.length-1),w=o==='i'?(j&&a+j===R.O[R.P[p]]?R.P[p]-1:R.P[p]):R.P[p],c=get(Math.max(w,first));lastW=Math.max(lastW,w);
       const e=R.S[p],q=h.p[Math.min(i,h.p.length-1)],end=p===R.O[w+1]-1;
       if(o==='=') {c.ok+=wt(e);lastOk=w}
-      else if(o==='s'){if(LONG.includes(e)||LONG.includes(h.t[i])||e==='ء'||q<.8)c.soft++;else if(near.has(h.t[i]+e)){if(end&&(e==='ت'||e==='ن'||e==='م'))c.tail++;else if(q>.97)c.near=(c.near||0)+1;else c.soft++}else if(end)c.tail++;else c.hard++}
-      else if(o==='d'){if(wt(e)<1)c.soft+=.5;else if(end)c.tail++;else c.hard+=.8}
+      else if(o==='s'){if(LONG.includes(e)||LONG.includes(h.t[i])||e==='ء'||q<.8)c.soft++;else if(near.has(h.t[i]+e)){if(end&&(e==='ت'||e==='ن'||e==='م'))c.tail++;else if(q>.97)c.near=(c.near||0)+1;else c.soft++}else if(end)c.tail++;else if(near2(i,e)>EV)c.soft++,c.ev=(c.ev||0)+1;else if('عحهء'.includes(e))c.weak=(c.weak||0)+1;else c.hard++}
+      else if(o==='d'){if(wt(e)<1)c.soft+=.5;else if(end)c.tail++;else if(near2(i,e,1)>EV)c.soft++,c.ev=(c.ev||0)+1;else if('عحهء'.includes(e))c.weak=(c.weak||0)+1;else c.hard+=.8}
       else{const x=h.t[i];if(wt(x)<1||q<.85)c.soft+=.3;else c.ins++}}
     // كلمة أعادها: يُعتمد أصح مرّاتها
     const ends=passes.map(P=>Math.max(...P.keys())),endW=ends[ends.length-1];C=new Map();passes.forEach((P,z)=>P.forEach((c,w)=>{const o=C.get(w);if(!o||c.ok/Math.max(.5,c.n)-(c.hard+c.ins)*.1>o.ok/Math.max(.5,o.n)-(o.hard+o.ins)*.1)C.set(w,c);C.get(w).cutPass=z<passes.length-1&&w===ends[z]&&(!o||C.get(w)===c)}));
     // آخر المقطع: لا يُحكم على الكلمة حتى يُسمع ما بعدها
     const N=[...C.keys()].sort((x,y)=>x-y),stop=final&&!cut?lastW:lastW-(final?1:2),M=new Map();
+    // جودة ما سُمع في بقية المقطع: إن كان السمع كله مشوشًا فالكلمة «غير واضحة» لا «خطأ»
+    let gs=0,go=0;for(const[w,c]of C){if(!c.n||w>=lastW)continue;gs+=c.n;go+=Math.min(c.ok,c.n)}
+    let gk=0,bk=0;for(const[w,k]of this.marks)if(w<base)k==='ok'||k==='fix'?gk++:bk++;
+    const trust=gk>=8&&bk<=gk*.15;   // قارئ يُسمع بوضوح من أول الجلسة
+    const clear=c=>{const n=gs-c.n,o=go-Math.min(c.ok,c.n);return n>=(trust?2:7)&&o/n>=.86};
     for(const w of N){if(w>stop)break;const c=C.get(w);if(!R.W[w])continue;const rt=c.ok/Math.max(.5,c.n);let k;
       const E1=w===first&&(edge||!this.fresh&&w<base),last=w===lastW||w===endW||c.cutPass;
       if(!c.n)k='ok';else if(c.ok===0||rt<.2)k=c.n<1.1&&(w===lastW||!c.hard)?'soft':(c.hard+c.near+c.ins>0&&c.ins>1?'bad':'miss');
-      else{const bad=c.hard+(c.near||0)*.35+(c.ins>=2?1:c.ins*.4)+(c.tail&&!last?.35:0);
+      else{const bad=c.hard+(c.weak||0)*(rt<.6?.8:.4)+(c.near||0)*.35+(c.ins>=2?1:c.ins*.4)+(c.tail&&!last?.35:0);
         k=bad>=1.7||(bad>=.75&&rt<.86&&c.n>=1.6)?'bad':bad>=.75||rt<.55?'soft':'ok'}
+      if(k==='miss'&&((c.ev||0)>=c.n*.5||c.n<1.6))k='soft';
+      if(k==='bad'&&!clear(c)||w===this.start&&k!=='ok')k='soft';
       if((E1||this.unc&&w<=base+1)&&k!=='ok')k='soft';
       if(final&&!cut&&last&&k!=='ok'&&rt<.75&&c.n>1.5&&k!=='bad')k='soft';
       if(w<this.grace&&k!=='ok')k='soft';
       if(this.hadr&&k==='bad'&&rt>=.4)k='soft';
       M.set(w,k)}
+    // خطأ بجوار كلمة لم تُسمع بوضوح، أو في آخر كلمة: لا يُجزم به
+    const K=[...M.keys()],wrong=k=>k==='bad'||k==='miss';
+    for(let z=0;z<K.length;z++)if(wrong(M.get(K[z]))){let y=z;while(y+1<K.length&&wrong(M.get(K[y+1])))y++;
+      const a=z?M.get(K[z-1]):'ok',b=y+1<K.length?M.get(K[y+1]):'ok',tail=K[y]===lastW&&(C.get(lastW).ok<C.get(lastW).n*.5);
+      if(a==='soft'||b==='soft'||tail)for(let q=z;q<=y;q++)M.set(K[q],'soft');z=y}
     this.apply(M,base,Math.min(stop,lastOk)+1,first,final);out.fresh=this.fresh;
     if(final){this.fresh=false;this.unc=false;this.close()}
     return out}
@@ -114,5 +150,5 @@ class Session{
   hint(){if(this.pos==null||this.pos>=this.R.W.length)return null;const p=this.pos++;(this.hint0=this.hint0||new Set()).add(p);this.hintPos=this.pos;this.set(p,'hint');return p}
   stats(){const c={ok:0,bad:0,miss:0,soft:0,fix:0,hint:0};for(const k of this.marks.values())if(k in c)c[k]++;return c}
 }
-root.MZS={Session,Ref,align};
+root.MZS={SURE,Session,Ref,align};
 })(typeof self!=='undefined'?self:globalThis);

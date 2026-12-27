@@ -646,8 +646,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   };
 })();
 </script>
-<script src="offline.js?v=4"></script>
-<script src="session.js?v=4"></script>
+<script src="offline.js?v=5"></script>
+<script src="session.js?v=5"></script>
 <style>.off-n{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}:root{--ey:3px}
 .w.e1{box-shadow:inset 0 var(--ey) 0 #e58aa0}.w.e2{box-shadow:inset 0 var(--ey) 0 #c0263a}
 .ts-on .page .w:not(.rv):not([data-i="0"]){color:transparent!important;background:linear-gradient(transparent 34%,rgba(152,133,97,.22) 34% 70%,transparent 70%);border-radius:.3em;text-shadow:none}
@@ -668,13 +668,14 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
 .ts-ay,.er-ay{display:block;width:100%;text-align:right;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-bottom:8px}
 .ts-ay small,.er-ay small{color:var(--muted);font-size:12px}
 .ts-ay .amq,.er-ay .amq{display:block;font-family:"AmiriQ";font-size:22px;line-height:2.1}
-.amq i{font-style:normal;border-radius:7px;padding:0 4px}.m-bad,.m-miss{background:rgba(214,48,49,.2)}.m-soft,.m-hint,.m-fix{background:rgba(232,150,30,.24)}
+.amq i{font-style:normal;border-radius:7px;padding:0 4px}.m-bad,.m-miss{background:rgba(214,48,49,.2)}.m-soft{box-shadow:inset 0 -2px 0 rgba(152,133,97,.6)}.m-hint,.m-fix{background:rgba(232,150,30,.24)}
 .er-ay i{cursor:pointer}.ts-warn{font-size:12px;color:var(--muted);line-height:1.8;margin:8px 0}
 .er-tabs{display:flex;gap:6px;background:var(--chip);padding:4px;border-radius:12px;margin-bottom:10px}.er-tabs button{flex:1;padding:10px;border-radius:9px;font-weight:700;color:var(--muted)}.er-tabs .on{background:var(--sheet);color:var(--accent)}
 .acts.t3{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
 .nav-row .btn{min-height:44px}
 .pl-info{cursor:pointer}.pl-rec{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 #plRepeat{background:rgba(255,255,255,.14);border:0;color:inherit}
+.page .w.dim{box-shadow:inset 0 -2px 0 rgba(152,133,97,.45)}
 /* ===== الألوان وصفحة المصحف وشريط الأسفل على نسق «مصحف الشهباء» ===== */
 @font-face{font-family:"QHdr";src:url(hdr.woff2) format("woff2");font-display:block}
 @font-palette-values --hL{font-family:"QHdr";base-palette:0;override-colors:0 #054239,1 #988561,2 #B9A779,3 #054239,4 #988561,5 #988561,6 #054239,7 #054239,8 #428177,9 #4A151E,10 #428177,11 #988561,12 #EDEBE0,13 #054239,14 #161616,15 #B9A779,16 #988561,17 #054239,18 #EDEBE0,19 #FAF3E1}
@@ -1837,6 +1838,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     fonts: () => { if (EMB && EMB.remote) { embStatus(); $('#embBtn').onclick = embSaveAll; } },
   });
   $('#homeOff').onclick = openOff;
+  const VER = 5;   // يطابق رقم المخزن في sw.js
   // زر واحد ينزّل المصحف كاملًا: الصفحات والتسميع، وصوت الشيخ لمن أراد
   let full = null;
   async function fullUI() {
@@ -1890,10 +1892,21 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       <div class="set-g"><h3>التوقف التلقائي عند</h3>${opt('stopAt', [['none', 'لا يتوقف'], ['surah', 'نهاية السورة'], ['page', 'نهاية الصفحة'], ['juz', 'نهاية الجزء']])}</div>
       <div class="set-g"><div class="list">${swRow('basmala', 'قراءة البسملة قبل كل سورة (عدا التوبة)', ST.basmala)}</div></div>
       <div class="set-g"><h3>التفسير المفضّل</h3>${opt('tafsir', [['muyassar', 'التفسير الميسّر'], ['saadi', 'تفسير السعدي']])}</div>
+      <div class="set-g"><div class="list"><button class="row" id="verRow"><span class="mid"><div class="t1">الإصدار ${AR(VER)}</div><div class="t2" id="verMsg">اضغط للتحقق من وجود إصدار أحدث</div></span></button></div></div>
       <div class="set-g"><div class="list"><button class="row" data-about="1"><span class="mid"><div class="t1">عن التطبيق والمصادر</div><div class="t2">مصادر النص والخطوط والتلاوات والتفسير</div></span></button></div></div>`;
     openPanel('الإعدادات', h);
     if (!IS_NATIVE) { offlineStatus(); $('#offBtn').onclick = downloadAll; }
     fullUI();
+    $('#verRow').onclick = async () => {
+      const m = $('#verMsg'); m.textContent = 'أتحقق…';
+      try {
+        const t = await (await fetch('sw.js?x=' + Date.now(), { cache: 'no-store' })).text(), n = +(/mahfaz-app-(\d+)/.exec(t) || [])[1];
+        if (!n || n <= VER) { m.textContent = 'عندك أحدث إصدار ✓'; return; }
+        m.textContent = 'ينزل الإصدار الجديد…'; const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update();
+        for (const k of await caches.keys()) if (k.startsWith('mahfaz-app-')) await caches.delete(k);
+        location.reload();
+      } catch (e) { m.textContent = 'تعذّر الاتصال، تأكّد من الإنترنت'; }
+    };
     $('#recSel').addEventListener('change', (e) => { ST.reciter = e.target.value; save(); Player.ui(); toast('سيُستعمل هذا القارئ في التشغيل التالي'); });
   }
   function setOpt(k, v) {
@@ -2385,7 +2398,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     w.classList.toggle('e1', e === 1); w.classList.toggle('e2', e > 1);
     w.classList.toggle('rv', TS.on && TS.rv.has(k));
     w.classList.toggle('ok', m === 'ok' || m === 'fix'); w.classList.toggle('bad', m === 'bad' || m === 'miss');
-    w.classList.toggle('soft', m === 'soft' || m === 'hint'); w.classList.toggle('now', TS.on && TS.now === k);
+    w.classList.toggle('soft', m === 'hint'); w.classList.toggle('dim', m === 'soft'); w.classList.toggle('now', TS.on && TS.now === k);
   }
   const applyTS = (root) => $$('.w', root).forEach(paint);
   function paintKeys(ks) { for (const k of ks) { if (!k) continue; const [g, i] = k.split(':'); $$(`.w[data-g="${g}"][data-i="${i}"]`, reader).forEach(paint); } }
@@ -2448,24 +2461,29 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     $('#tsHeard').textContent = a.length ? a.join(' ') : '';
   }
   // نظرة كل ثانية أثناء القراءة (final=false)، ثم الحكم عند السكتة (final=true)
-  function tsHeard(h, o) {
+  function tsHeard(h, o, ask) {
     const S = TS.S; if (!S || !TS.on) return;
     if (!h.t) return;
     TS.heardAt = Date.now(); S.said = '';
-    const before = new Set(S.wrong), r = S.hear(h, o);
+    const r = S.hear(h, o);
     if (r.st === 'none') return;
     if (r.st === 'wait') { tsStatus(h.t.length < 14 ? 'أسمعك… تابع القراءة' : 'أسمعك، تابع حتى أعرف موضعك…'); return; }
-    // الخطأ يُنبَّه عليه بعد أن يثبت في نظرتين، أو عند السكتة
-    const fresh = S.mode === 'read' ? [] : [...S.wrong].filter((p) => !S.said1.has(p) && (o.final || before.has(p))).sort((a, b) => a - b);
-    fresh.forEach((p) => S.said1.add(p));
-    if (fresh.length) {
-      const p = fresh[0], k = Q.key(p).split(':'), w = tjWord(+k[0], +k[1]);
-      tsStatus(S.marks.get(p) === 'miss' ? `لم أسمع «${w}»` : `انتبه إلى «${w}»`, true); TS.badAt = Date.now(); tsAlert();
-    } else if (S.said) tsStatus(S.said);
-    else if (r.st === 'unclear') tsStatus('لم أتبيّن قراءتك هنا، أعد من الكلمة المظللة');
+    // كلمة مشكوك فيها: لا يُنبَّه عليها حتى يُعاد سماعها (tsJudged)
+    if (r.doubt && ask) ask(r.doubt);
+    if (S.said) tsStatus(S.said);
+    else if (r.st === 'unclear') { if (o.final) tsStatus('لم أتبيّن قراءتك هنا، أعد من الكلمة المظللة'); }
     else if (Date.now() - (TS.badAt || 0) > 2500) tsStatus(S.mode === 'read' ? 'أتابعك…' : 'أتابعك، أحسنت ✓');
-    if (S.pos != null) { const q = Math.min(S.pos, Q.N - 1); ST.ts.last = { p: q, g: Q.G[q] }; if (o.final) save(); tsTail(S.pos); tsFollow(fresh.length > 0); }
+    if (S.pos != null) { const q = Math.min(S.pos, Q.N - 1); ST.ts.last = { p: q, g: Q.G[q] }; if (o.final) save(); tsTail(S.pos); tsFollow(false); }
     if (S.pos >= Q.N && o.final) tsFinish();
+  }
+  // ثبت الخطأ بعد إعادة السماع
+  function tsJudged(S, d, s) {
+    const fresh = S.judge(d, s).filter((p) => !S.said1.has(p)).sort((a, b) => a - b);
+    if (TS.S === S && !TS.listening) tsCommit();
+    if (S.mode === 'read' || TS.S !== S || !TS.on || !fresh.length) return;
+    fresh.forEach((p) => S.said1.add(p));
+    const p = fresh[0], k = Q.key(p).split(':'), w = tjWord(+k[0], +k[1]);
+    tsStatus(S.marks.get(p) === 'miss' ? `لم أسمع «${w}»` : `انتبه إلى «${w}»`, true); TS.badAt = Date.now(); tsAlert(); tsFollow(true);
   }
   function tsHint() {
     const S = TS.S;
@@ -2531,7 +2549,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   function micLocal(prep) {
     tsStatus('جارٍ التحضير… أول مرة تأخذ بضع ثوانٍ');
     const rec = { stop() { this.off = true; if (this.m) this.m.stop(); } }; micOn(rec);
-    let ready = false; const lvl = $('#tsLvl');
+    let ready = false, fin = false; const wait = new Map(), lvl = $('#tsLvl');
+    const end = () => { if (fin && !wait.size && TS.done) TS.done(); };
     const p = MHOff.listen((e) => {
       if (!TS.on) return;
       if (e.t === 'lvl') {
@@ -2540,8 +2559,10 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
         if (e.quiet > 4 && Date.now() - (TS.heardAt || 0) > 4000) { tsStatus('لا يصلني صوت. تأكّد أن الميكروفون غير مكتوم وليس مشغولًا بتطبيق آخر', true); rec.mute = true; } else if (rec.mute && !e.quiet) { rec.mute = false; if (ready) tsReady(); }
       } else if (e.t === 'mic') { if (!ready && TS.rec === rec) tsStatus('الميكروفون يعمل، ابدأ القراءة…'); }
       else if (e.t === 'live') tsHeard(e.h, { final: false });
-      else if (e.t === 'heard') tsHeard(e.h, { final: true, cut: e.cut });
-      else if (e.t === 'done') { if (TS.done) TS.done(); }
+      else if (e.t === 'heard') {
+        const S = TS.S; tsHeard(e.h, { final: true, cut: e.cut }, (d) => { wait.set(e.id, [S, d]); p.then((m) => m.doubt(e.id, d.at, MZS.SURE)); });
+      } else if (e.t === 'judged') { const x = wait.get(e.id); wait.delete(e.id); if (x) tsJudged(x[0], x[1], e.s); end(); }
+      else if (e.t === 'done') { fin = true; end(); }
       else if (e.t === 'ended' && TS.rec === rec) { tsMicStop(); tsStatus('توقّف الميكروفون، اضغط «متابعة»', true); }
       else if (e.t === 'silent' && TS.rec === rec) { tsMicStop(); tsStatus('الميكروفون لا يرسل صوتًا، اضغط «متابعة» لنعيد فتحه', true); }
     });
@@ -2565,7 +2586,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   async function tsFinish() {
     if (TS.ending) return; TS.ending = true;
     if (TS.listening) {
-      const wait = new Promise((ok) => { TS.done = ok; setTimeout(ok, 6000); });
+      const wait = new Promise((ok) => { TS.done = ok; setTimeout(ok, 12000); });
       tsMicStop(); tsStatus('أحسب النتيجة…'); await wait; TS.done = null;
     }
     TS.ending = false; if (!TS.on) return;
@@ -2584,7 +2605,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       ${all && !wrong.length ? '<div class="empty-msg">قراءة صحيحة كلها، بارك الله فيك</div>' : ''}
       ${S.mode === 'ghayb' && !S.hadr && E + c.fix + c.hint ? '<div class="hint">حُفظت هذه المواضع في «أخطائي»، ويزول الخط عنها كلما قرأتها صحيحة.</div>' : ''}
       ${[...by].slice(0, 60).map(([g, ws]) => { const m = new Map(ws); return `<button class="ts-ay" data-ts="see" data-g="${g}"><small>${refT(g)}</small><span class="amq">${TJ.w[g - 1].map((d, i) => (m.has(i + 1) ? `<i class="m-${m.get(i + 1)}">${esc(d[0])}</i>` : esc(d[0]))).join(' ')}</span><small>${[...new Set(ws.map((x) => lab[x[1]]))].join('، ')}</small></button>`; }).join('')}
-      <div class="ts-warn">يقارن التسميعُ حروف الكلمات، ولا يحكم على الحركات والتجويد، وقد يخطئ في السمع. إن ظُلمت كلمة فالمسها ثم «لم أخطئ فيها».</div>
+      <div class="ts-warn">لا يُحسب عليك خطأ إلا ما سُمع بوضوح، وما لم يُسمع جيدًا يظهر «لم أسمعها بوضوح». يقارن التسميعُ حروف الكلمات، ولا يحكم على الحركات والتجويد، وقد يخطئ في السمع. إن ظُلمت كلمة فالمسها ثم «لم أخطئ فيها».</div>
       <div class="nav-row">${end ? '<button class="btn" data-ts="again">من جديد</button><button class="btn pri" data-ts="end">تم</button>' : '<button class="btn" data-ts="finish">إنهاء التسميع</button><button class="btn pri" data-ts="close">متابعة</button>'}</div>`);
   }
 
@@ -3013,8 +3034,16 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   function registerSW() {
     if (IS_DESKTOP || window.Capacitor || !('serviceWorker' in navigator) || location.protocol === 'file:') return;
     const had = MHOff.own();
+    let fresh = false, asked = Date.now();
+    const idle = () => !TS.on && !Player.g && !full && !embBusy && MHOff.getting == null && !MHOff.busy && !modalOpen();
+    const swap = () => { if (fresh && idle()) { fresh = false; location.reload(); } };
     navigator.serviceWorker.register('sw.js').catch(() => null);
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('حُدِّث التطبيق إلى الإصدار الجديد', 3500); });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; fresh = true; swap(); if (fresh) toast('نزل إصدار جديد من المحفظ، وسيظهر حين تنتهي', 3500); });
+    setInterval(swap, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      swap(); if (Date.now() - asked > 600000) { asked = Date.now(); navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => null); }
+    });
   }
 
   // ---------- البدء ----------

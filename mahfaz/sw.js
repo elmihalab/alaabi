@@ -1,8 +1,13 @@
 // «المحفظ»: يفتح بلا نت، ويقرأ تلاوة الشيخ المحفوظة من الجهاز
-const C='mahfaz-app-4',A='mahfaz-audio';
-const V='?v=4',FILES=['./','offline.js'+V,'session.js'+V,'hdr.woff2','icon.png','icon-192.png','icon-512.png','manifest.json'];
-self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
-self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('mahfaz-app-')||/^mahfaz-v\d+$/.test(k))&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
+const C='mahfaz-app-5',A='mahfaz-audio';
+const V='?v=5',FILES=['./','offline.js'+V,'session.js'+V,'hdr.woff2','icon.png','icon-192.png','icon-512.png','manifest.json'];
+self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())); });
+// نسخة جديدة: تُحذف القديمة، وتُفتح الصفحات المفتوحة من جديد لأن تطبيق الآيفون يبقى على القديمة أيامًا. الصفحات الأحدث تحدّث نفسها (app-5 وما بعدها)
+self.addEventListener('activate',e=>{ e.waitUntil((async()=>{
+  const old=(await caches.keys()).filter(k=>(k.startsWith('mahfaz-app-')||/^mahfaz-v\d+$/.test(k))&&k!==C), stale=old.some(k=>!/^mahfaz-app-([5-9]|\d\d)/.test(k));
+  await Promise.all(old.map(k=>caches.delete(k))); await self.clients.claim();
+  if(stale) for(const c of await self.clients.matchAll({type:'window'})) c.navigate(c.url.split('#')[0]).catch(()=>{});   // بلا انتظار، وإلا توقّف كلٌّ ينتظر الآخر
+})()); });
 // الآيفون يطلب الصوت قطعًا، فلا بد من الرد بالقطعة المطلوبة
 async function audio(req){
   const hit=await (await caches.open(A)).match(req.url); if(!hit) return new Response(null,{status:404});

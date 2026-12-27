@@ -76,7 +76,7 @@ async function open(){
     if(b.dataset.off==='get')download(r,x,y,b.dataset.nm);else if(b.dataset.sure)remove(r,x,y);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}};
 }
 /* ===== التسميع على الجهاز ===== */
-const VF=[['m/asr.bin',23174019],['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=4',0],['asr-worker.js?v=4',0]],VT=VF.reduce((a,x)=>a+x[1],0);
+const VF=[['m/asr.bin',23174019],['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=5',0],['asr-worker.js?v=5',0]],VT=VF.reduce((a,x)=>a+x[1],0);
 let vjob=null,W=null,wait=null,vok=false;
 const vkey=p=>new URL(p,location.href).href;
 const vready=(async()=>{if(!HAS)return;try{caches.delete('mahfaz-voice-1');const c=await caches.open(VC);const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean);
@@ -102,7 +102,7 @@ async function voiceGet(on){
   finally{vjob=null;voiceUI()}})();return j.p}
 function engine(){if(wait)return wait;return wait=(async()=>{
   const c=await caches.open(VC),g=async p=>{const r=await c.match(vkey(p));if(!r){vok=false;throw new Error('missing')}return r};
-  const js=[];for(const p of['m/ort.js','asr-core.js?v=4','asr-worker.js?v=4'])js.push(await(await g(p)).text(),'\n;\n');
+  const js=[];for(const p of['m/ort.js','asr-core.js?v=5','asr-worker.js?v=5'])js.push(await(await g(p)).text(),'\n;\n');
   const[asr,wasm]=await Promise.all(['m/asr.bin','m/ort.wasm'].map(async p=>(await g(p)).arrayBuffer()));
   const w=new Worker(URL.createObjectURL(new Blob(js,{type:'text/javascript'})));
   await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('slow')),90000);w.onerror=e=>{clearTimeout(t);no(new Error(e.message))};w.onmessage=e=>{clearTimeout(t);e.data.t==='ready'?ok():no(new Error(e.data.m))};w.postMessage({t:'load',asr,wasm},[asr,wasm])});
@@ -117,8 +117,8 @@ async function listen(cb){
   // الصوت والإذن داخل اللمسة نفسها، لأن الآيفون يشترط ذلك
   const X=window.AudioContext||window.webkitAudioContext,mk=()=>{let c;try{c=new X({sampleRate:16000})}catch(e){c=new X()}try{const p=c.resume();if(p)p.catch(()=>{})}catch(e){}return c};
   let ctx=mk(),st;
-  try{try{st=await D.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(e&&e.name==='OverconstrainedError')st=await D.getUserMedia({audio:true});else throw e}}catch(e){ctx.close().catch(()=>{});throw e}
-  const me={g:++gen,got:0,stop(){if(this.off)return;this.off=true;clearInterval(dog);unplug();st.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});if(W)W.postMessage({t:'stop',g:this.g});if(mic===me)mic=null}};
+  try{try{st=await D.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(e&&/NotAllowed|Security|NotFound/.test(e.name))throw e;st=await D.getUserMedia({audio:true})}}catch(e){ctx.close().catch(()=>{});throw e}
+  const me={g:++gen,got:0,doubt(id,at,min){if(W)W.postMessage({t:'doubt',g:this.g,id,at,min})},stop(){if(this.off)return;this.off=true;clearInterval(dog);unplug();st.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});if(W)W.postMessage({t:'stop',g:this.g});if(mic===me)mic=null}};
   mic=me;let nodes=[],pend=[],pos=0,last=0,quiet=0,since=Date.now(),old=false,tries=0;
   const unplug=()=>{nodes.forEach(n=>{try{if(n.port)n.port.onmessage=null;n.onaudioprocess=null;n.disconnect()}catch(e){}});nodes=[]};
   const send=a=>{if(W&&pend===null)W.postMessage({t:'pcm',g:me.g,a},[a.buffer]);else if(pend){pend.push(a);if(pend.length>400)pend.shift()}};
@@ -138,5 +138,5 @@ async function listen(cb){
   st.getAudioTracks()[0].onended=()=>{if(!me.off){me.stop();cb({t:'ended'})}};
   try{await plug();cb({t:'mic'});const w=await engine();if(me.off)return me;w.onerror=()=>{};w.onmessage=e=>{if(e.data.g===me.g)cb(e.data)};w.postMessage({t:'start',g:me.g});for(const a of pend)w.postMessage({t:'pcm',g:me.g,a},[a.buffer]);pend=null}catch(e){me.stop();throw e}
   return me}
-return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:on=>download(B.ST.reciter,1,6236,'القرآن كاملًا',on),stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async()=>{await ready;await prep();const r=B.ST.reciter;return{n:count(r,1,6236),size:mb(est(r,1,6236,B.ST.light!==false))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
+return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:on=>download(B.ST.reciter,1,6236,'القرآن كاملًا',on),stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async()=>{await ready;await prep();const r=B.ST.reciter;return{n:count(r,1,6236),size:mb(est(r,1,6236,B.ST.light!==false))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},get busy(){return !!job},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
 })();
