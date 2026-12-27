@@ -1,6 +1,6 @@
 // «المحفظ»: يفتح بلا نت، ويقرأ تلاوة الشيخ المحفوظة من الجهاز
-const C='mahfaz-app-3',A='mahfaz-audio';
-const V='?v=3',FILES=['./','offline.js'+V,'session.js'+V,'icon.png','icon-192.png','icon-512.png','manifest.json'];
+const C='mahfaz-app-4',A='mahfaz-audio';
+const V='?v=4',FILES=['./','offline.js'+V,'session.js'+V,'hdr.woff2','icon.png','icon-192.png','icon-512.png','manifest.json'];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('mahfaz-app-')||/^mahfaz-v\d+$/.test(k))&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 // الآيفون يطلب الصوت قطعًا، فلا بد من الرد بالقطعة المطلوبة

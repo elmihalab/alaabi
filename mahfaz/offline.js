@@ -1,7 +1,7 @@
 /* «المحفظ» بلا إنترنت: تنزيل التلاوات والاستماع إليها من الجهاز، والتسميع بالصوت على الجهاز نفسه */
 window.MHOff=(()=>{
 'use strict';
-const AC='mahfaz-audio',VC='mahfaz-voice-1',$=s=>document.querySelector(s),pad3=n=>String(n).padStart(3,'0');
+const AC='mahfaz-audio',VC='mahfaz-voice-2',$=s=>document.querySelector(s),pad3=n=>String(n).padStart(3,'0');
 const HAS='caches' in window&&'serviceWorker' in navigator&&window.isSecureContext;
 const EA='https://everyayah.com/data/';
 /* كل قارئ: [مجلد النسخة الأصغر، بايت لكل حرف في الأصل، وفي الأصغر] — الأحجام تقديرية قيست على ٤٥ آية */
@@ -24,7 +24,7 @@ const est=(r,a,b,light)=>{const q=REC[r]||[0,4000];let n=0;for(let g=a;g<=b;g++)
 /* ===== تنزيل التلاوة ===== */
 let job=null;
 async function pull(u,tries=3){for(let i=1;;i++){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);try{const r=await fetch(u,{signal:c.signal});if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();if(b.byteLength<500)throw new Error('short');return b}finally{clearTimeout(t)}}catch(e){if(i>=tries)throw e;await new Promise(r=>setTimeout(r,800*i))}}}
-async function download(r,a,b,name){
+async function download(r,a,b,name,on){
   if(job){B.toast('انتظر حتى ينتهي التنزيل الحالي أو أوقفه');return}
   if(navigator.onLine===false){B.toast('التنزيل يحتاج الإنترنت، وبعده يعمل من غيره');return}
   const todo=[],light=B.ST.light!==false&&REC[r]&&REC[r][0];
@@ -40,7 +40,7 @@ async function download(r,a,b,name){
       const x=(light&&await pull(`${EA}${light}/${k}.mp3`))||await pull(`${EA}${r}/${k}.mp3`);if(!x)throw new Error('404');
       await c.put(key(r,k),new Response(x,{headers:{'content-type':'audio/mpeg','content-length':String(x.byteLength)}}));set(r).add(k);j.done++;
     }catch(e){if(e&&e.name==='QuotaExceededError'){j.full=j.stop=true}else{j.fail++;if(j.fail>=12&&j.fail>j.done)j.stop=j.net=true}}
-    bar()}};
+    bar();if(on)on(j.done,j.n)}};
   await Promise.all([1,2,3,4,5].map(work));job=null;
   B.toast(j.full?'امتلأت مساحة الجهاز، فتوقّف التنزيل. ما نزل محفوظ.':j.net?'انقطع الإنترنت. ما نزل محفوظ، وتستطيع الإكمال لاحقًا.':j.stop?'أوقفتَ التنزيل. ما نزل محفوظ.':j.fail?`بقيت ${B.AR(j.fail)} آية لم تنزل، اضغط «إكمال»`:`حُفظت ${name} بصوت ${B.recName(r)} ✓`,4500);draw();
 }
@@ -76,10 +76,10 @@ async function open(){
     if(b.dataset.off==='get')download(r,x,y,b.dataset.nm);else if(b.dataset.sure)remove(r,x,y);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}};
 }
 /* ===== التسميع على الجهاز ===== */
-const VF=[['m/enc.bin',21581519],['m/cross.bin',3176398],['m/dec.bin',22987301],['m/ort.wasm',10551547],['m/ort.js',57828],['m/tok.json',5978],['asr-core.js?v=3',0],['asr-worker.js?v=3',0]],VT=VF.reduce((a,x)=>a+x[1],0);
+const VF=[['m/asr.bin',23174019],['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=4',0],['asr-worker.js?v=4',0]],VT=VF.reduce((a,x)=>a+x[1],0);
 let vjob=null,W=null,wait=null,vok=false;
 const vkey=p=>new URL(p,location.href).href;
-const vready=(async()=>{if(!HAS)return;try{const c=await caches.open(VC);const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean);
+const vready=(async()=>{if(!HAS)return;try{caches.delete('mahfaz-voice-1');const c=await caches.open(VC);const a=await Promise.all(VF.map(f=>c.match(vkey(f[0]))));vok=a.every(Boolean);
   // نزل النموذج في نسخة سابقة: يكفي تحديث الملفين الصغيرين
   if(!vok&&a.every((x,i)=>x||!VF[i][1])){for(const f of VF)if(!f[1]){const r=await fetch(f[0]);if(!r.ok)return;await c.put(vkey(f[0]),r)}vok=true}}catch(e){}})();
 function voiceUI(){const t=$('#offV');if(!t)return;const b=$('#offVBtn');$('#offVP').style.display=vjob?'':'none';
@@ -95,33 +95,48 @@ async function voiceGet(on){
     for(const[p,z]of VF){if(await c.match(vkey(p))){j.got+=z;continue}
       const from=j.got;for(let i=1;;i++){try{j.got=from;const r=await fetch(p,{signal:j.c.signal});if(!r.ok)throw new Error(r.status);const rd=r.body.getReader(),a=[];let n=0;
           for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;j.got=from+Math.min(n,z);voiceUI();if(on)on(j.got/VT)}
-          if(z&&n!==z)throw new Error('size');await c.put(vkey(p),new Response(new Blob(a)));break}
+          if(z&&n<z)throw new Error('size');await c.put(vkey(p),new Response(new Blob(a)));break}
         catch(e){if(j.c.signal.aborted||i>=4||(e&&e.name==='QuotaExceededError'))throw e;await new Promise(r=>setTimeout(r,1000*i))}}}
     vok=true;try{navigator.storage.persist()}catch(e){}return true}
   catch(e){B.toast(j.c.signal.aborted?'أُوقف التنزيل':e&&e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي':'انقطع التنزيل، تأكّد من الإنترنت وأعد المحاولة',4500);return false}
   finally{vjob=null;voiceUI()}})();return j.p}
 function engine(){if(wait)return wait;return wait=(async()=>{
   const c=await caches.open(VC),g=async p=>{const r=await c.match(vkey(p));if(!r){vok=false;throw new Error('missing')}return r};
-  const js=[];for(const p of['m/ort.js','asr-core.js?v=3','asr-worker.js?v=3'])js.push(await(await g(p)).text(),'\n;\n');
-  const[enc,cross,dec,wasm]=await Promise.all(['m/enc.bin','m/cross.bin','m/dec.bin','m/ort.wasm'].map(async p=>(await g(p)).arrayBuffer())),tok=await(await g('m/tok.json')).json();
+  const js=[];for(const p of['m/ort.js','asr-core.js?v=4','asr-worker.js?v=4'])js.push(await(await g(p)).text(),'\n;\n');
+  const[asr,wasm]=await Promise.all(['m/asr.bin','m/ort.wasm'].map(async p=>(await g(p)).arrayBuffer()));
   const w=new Worker(URL.createObjectURL(new Blob(js,{type:'text/javascript'})));
-  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('slow')),90000);w.onerror=e=>{clearTimeout(t);no(new Error(e.message))};w.onmessage=e=>{clearTimeout(t);e.data.t==='ready'?ok():no(new Error(e.data.m))};w.postMessage({t:'load',enc,cross,dec,wasm,tok},[enc,cross,dec,wasm])});
+  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('slow')),90000);w.onerror=e=>{clearTimeout(t);no(new Error(e.message))};w.onmessage=e=>{clearTimeout(t);e.data.t==='ready'?ok():no(new Error(e.data.m))};w.postMessage({t:'load',asr,wasm},[asr,wasm])});
   W=w;return w})().catch(e=>{wait=null;throw e})}
-/* الميكروفون: 16 كيلوهرتز بعد ترشيح ما فوق ٧ كيلوهرتز */
+/* لفظ المصحف حرفًا حرفًا، للمقارنة: من الجهاز إن نزل، وإلا من الموقع */
+const refText=async()=>{const h=HAS&&await(await caches.open(VC)).match(vkey('m/ph-ref.json'));const r=h||await fetch('m/ph-ref.json');if(!r.ok)throw new Error(r.status);return r.json()};
+/* الميكروفون */
+const CAP="registerProcessor('mz-cap',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const x=i[0]&&i[0][0];if(x)for(let k=0;k<x.length;k++){this.b[this.n++]=x[k];if(this.n===1024){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(1024);this.n=0}}return true}})";
 let mic=null,gen=0;
 async function listen(cb){
-  // الإذن والصوت داخل اللمسة نفسها، لأن الآيفون يشترط ذلك
-  const X=window.AudioContext||window.webkitAudioContext,ctx=new X();ctx.resume&&ctx.resume();
-  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:true,autoGainControl:true}})}catch(e){ctx.close();throw e}
-  const me={g:++gen,stop(){if(this.off)return;this.off=true;try{sp.disconnect();src.disconnect();lp.disconnect()}catch(e){}st.getTracks().forEach(t=>t.stop());try{ctx.close()}catch(e){}if(W)W.postMessage({t:'stop',g:this.g});if(mic===me)mic=null}};
-  const src=ctx.createMediaStreamSource(st),lp=ctx.createBiquadFilter(),sp=ctx.createScriptProcessor(4096,1,1);lp.type='lowpass';lp.frequency.value=7000;
-  const k=ctx.sampleRate/16000;let pos=0,last=0,pend=[];mic=me;
-  sp.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),o=[];for(;pos<x.length;pos+=k){const i=Math.floor(pos),f=pos-i,a=i?x[i-1]:last;o.push(a+(x[i]-a)*f)}pos-=x.length;last=x[x.length-1];
-    const a=Float32Array.from(o);if(W&&pend===null)W.postMessage({t:'pcm',g:me.g,a},[a.buffer]);else if(pend)pend.push(a)};
-  src.connect(lp);lp.connect(sp);sp.connect(ctx.destination);
-  try{const w=await engine();if(me.off)return me;w.onerror=()=>{};w.onmessage=e=>{if(e.data.g===me.g)cb(e.data)};w.postMessage({t:'start',g:me.g});for(const a of pend)w.postMessage({t:'pcm',g:me.g,a},[a.buffer]);pend=null}catch(e){me.stop();throw e}
-  setTimeout(()=>{if(!me.off&&ctx.state==='suspended'){me.stop();cb({t:'silent'})}},1500);
+  const D=navigator.mediaDevices;if(!D||!D.getUserMedia)throw Object.assign(new Error('nomedia'),{name:'NoMedia'});
+  // الصوت والإذن داخل اللمسة نفسها، لأن الآيفون يشترط ذلك
+  const X=window.AudioContext||window.webkitAudioContext,mk=()=>{let c;try{c=new X({sampleRate:16000})}catch(e){c=new X()}try{const p=c.resume();if(p)p.catch(()=>{})}catch(e){}return c};
+  let ctx=mk(),st;
+  try{try{st=await D.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){if(e&&e.name==='OverconstrainedError')st=await D.getUserMedia({audio:true});else throw e}}catch(e){ctx.close().catch(()=>{});throw e}
+  const me={g:++gen,got:0,stop(){if(this.off)return;this.off=true;clearInterval(dog);unplug();st.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});if(W)W.postMessage({t:'stop',g:this.g});if(mic===me)mic=null}};
+  mic=me;let nodes=[],pend=[],pos=0,last=0,quiet=0,since=Date.now(),old=false,tries=0;
+  const unplug=()=>{nodes.forEach(n=>{try{if(n.port)n.port.onmessage=null;n.onaudioprocess=null;n.disconnect()}catch(e){}});nodes=[]};
+  const send=a=>{if(W&&pend===null)W.postMessage({t:'pcm',g:me.g,a},[a.buffer]);else if(pend){pend.push(a);if(pend.length>400)pend.shift()}};
+  const take=(x,rate)=>{if(me.off)return;me.got++;let r=0;for(let i=0;i<x.length;i++)r+=x[i]*x[i];r=Math.sqrt(r/x.length);
+    if(r>.0004)quiet=0;else quiet+=x.length/rate;cb({t:'lvl',v:Math.min(1,Math.max(0,(20*Math.log10(r+1e-6)+62)/46)),quiet});
+    if(rate===16000){send(new Float32Array(x));return}
+    const k=rate/16000,o=[];for(;pos<x.length;pos+=k){const i=Math.floor(pos),f=pos-i,a=i?x[i-1]:last;o.push(a+(x[i]-a)*f)}pos-=x.length;last=x[x.length-1];send(Float32Array.from(o))};
+  const plug=async()=>{unplug();const rate=ctx.sampleRate;let src;try{src=ctx.createMediaStreamSource(st)}catch(e){const o=ctx;ctx=new X();o.close().catch(()=>{});return plug()}
+    const lp=ctx.createBiquadFilter(),mute=ctx.createGain();lp.type='lowpass';lp.frequency.value=Math.min(7400,rate*.46);mute.gain.value=0;let n=null;
+    if(ctx.audioWorklet&&!old)try{const u=URL.createObjectURL(new Blob([CAP],{type:'text/javascript'}));await ctx.audioWorklet.addModule(u);URL.revokeObjectURL(u);n=new AudioWorkletNode(ctx,'mz-cap');n.port.onmessage=e=>take(e.data,rate)}catch(e){n=null}
+    if(!n){n=ctx.createScriptProcessor(2048,1,1);n.onaudioprocess=e=>take(e.inputBuffer.getChannelData(0),rate)}
+    if(rate>16000){src.connect(lp);lp.connect(n)}else src.connect(n);n.connect(mute);mute.connect(ctx.destination);nodes=[src,lp,n,mute]};
+  // إن لم يصل صوت أصلًا أعدنا التوصيل بطريقة أخرى قبل أن نقول «متوقف»
+  const dog=setInterval(async()=>{if(me.off)return;if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    if(me.got!==me.seen){me.seen=me.got;since=Date.now();return}if(Date.now()-since<1800)return;since=Date.now();
+    if(tries++<2){old=tries===2||old;const o=ctx;ctx=tries===1?mk():new X();o.close().catch(()=>{});try{await ctx.resume()}catch(e){}pos=0;await plug().catch(()=>{})}else{me.stop();cb({t:'silent'})}},600);
   st.getAudioTracks()[0].onended=()=>{if(!me.off){me.stop();cb({t:'ended'})}};
+  try{await plug();cb({t:'mic'});const w=await engine();if(me.off)return me;w.onerror=()=>{};w.onmessage=e=>{if(e.data.g===me.g)cb(e.data)};w.postMessage({t:'start',g:me.g});for(const a of pend)w.postMessage({t:'pcm',g:me.g,a},[a.buffer]);pend=null}catch(e){me.stop();throw e}
   return me}
-return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,get:(a,b,n)=>download(B.ST.reciter,a,b,n),get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},listen,HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
+return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:on=>download(B.ST.reciter,1,6236,'القرآن كاملًا',on),stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async()=>{await ready;await prep();const r=B.ST.reciter;return{n:count(r,1,6236),size:mb(est(r,1,6236,B.ST.light!==false))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
 })();

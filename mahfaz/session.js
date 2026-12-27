@@ -1,99 +1,118 @@
-/* جلسة التسميع: تتبع القارئ في المصحف كله كلمة كلمة، وتحكم على كل كلمة. لا واجهة هنا ولا صوت. */
+/* جلسة التسميع: تقارن ما نُطق حرفًا حرفًا بلفظ المصحف، وتحكم على كل كلمة. لا واجهة هنا ولا صوت. */
 (function(root){
 'use strict';
-const norm=s=>(s||'').replace(/[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed\u0640\u08d3-\u08ff]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[^\u0627-\u064a]/g,'').replace(/^([وفب]{0,2})اليل$/,'$1الليل');
-const words=t=>(t||'').split(/\s+/).map(norm).filter(Boolean);
-const soft=s=>s.replace(/(?!^)[اويء]/g,'');
-function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return m+n;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
-/* درجة التشابه: 1 مطابقة. ما اختلف بحرف مدّ في وسطه يُعدّ مطابقًا لأنه من رسم الكلمة (ولكن/ولاكن)،
-   إلا إن كان المسموع كلمة أخرى من كلمات المصحف (قل/قال) */
-const SC=new Map();let VOC=null;
-function sim(a,b){if(a===b)return 1;const k=a+'|'+b;let v=SC.get(k);if(v!==undefined)return v;
-  const x=soft(a),y=soft(b);v=x===y&&x.length>1&&a[0]===b[0]?(VOC&&VOC.has(a)?.8:.97):1-lev(a,b)/Math.max(a.length,b.length);if(SC.size>60000)SC.clear();SC.set(k,v);return v}
-const OK=.9,NEAR=.6;
-/* محاذاة المسموع H بالمنتظر E. البداية والنهاية في E حرّتان إن طُلب. تعيد العمليات والدرجة */
-function align(H,E,free){
-  const m=H.length,n=E.length,J=n+1,s=new Float64Array((m+1)*J),b=new Uint8Array((m+1)*J),G=.5,X=.45;
-  for(let j=1;j<=n;j++){s[j]=free?0:-G*j;b[j]=1}
-  for(let i=1;i<=m;i++){for(let j=0;j<=n;j++){let v=s[(i-1)*J+j]-X,k=2;
-    if(j){let t=s[i*J+j-1]-G;if(t>v){v=t;k=1}const q=sim(H[i-1],E[j-1]);t=s[(i-1)*J+j-1]+(q>=OK?1:q>=NEAR?q*.75:-.7);if(t>v){v=t;k=3}
-      if(j>1&&H[i-1]===E[j-2]+E[j-1]){t=s[(i-1)*J+j-2]+1.8;if(t>v){v=t;k=5}}
-      if(i>1&&H[i-2]+H[i-1]===E[j-1]){t=s[(i-2)*J+j-1]+1;if(t>v){v=t;k=6}}}
-    s[i*J+j]=v;b[i*J+j]=k}}
-  let e=0,mx=-1e9;for(let j=0;j<=n;j++)if(s[m*J+j]>mx+1e-9){mx=s[m*J+j];e=j}
-  const ops=[];let i=m,j=e;while(i>0||(j>0&&!free)){const k=i?b[i*J+j]:1;if(k===1){ops.push({t:'d',e:j-1});j--}else if(k===2){ops.push({t:'i',h:i-1});i--}else if(k===3){ops.push({t:'s',e:j-1,h:i-1,q:sim(H[i-1],E[j-1])});i--;j--}else if(k===5){ops.push({t:'s',e:j-1,h:i-1,q:1},{t:'s',e:j-2,h:i-1,q:1});i--;j-=2}else{ops.push({t:'s',e:j-1,h:i-1,q:1});i-=2;j--}}
-  ops.reverse();return{ops,score:mx,from:j,to:e}
+const LONG='ا\u06e6\u06e5',NEAR=['سص','صز','تط','طد','دض','ضظ','ذظ','ذز','زظ','ثس','ثذ','هح','ءع','قك','كت','غخ','حخ','ءه','نم','لن','رل','وم','جش','بم','فث','دت','ي\u06e6','و\u06e5','سش','ذد','جد','فو'];
+const near=new Set();for(const s of NEAR){near.add(s);near.add(s[1]+s[0])}
+const wt=c=>LONG.includes(c)?.5:c==='ء'?.6:1;
+/* المرجع: لفظ كل كلمة بلا حركات قصيرة، والمصحف كله حروف متتابعة */
+class Ref{
+  constructor(ayat,audh){this.W=ayat.flat();this.audh=audh;this.O=new Int32Array(this.W.length+1);let s=[],n=0;this.W.forEach((w,i)=>{this.O[i]=n;n+=w.length;s.push(w)});this.O[this.W.length]=n;this.S=s.join('');this.P=new Int32Array(n);this.W.forEach((w,i)=>this.P.fill(i,this.O[i],this.O[i+1]));this.basm=ayat[0].join('')}
+  index(){if(this.ix)return this.ix;const m=new Map(),K=6;for(let i=0;i+K<=this.S.length;i++){const k=this.S.substr(i,K),a=m.get(k);a?a.push(i):m.set(k,[i])}return this.ix=m}
 }
-const BASM=['بسم','الله','الرحمن','الرحيم'],AUDH=['اعوذ','بالله'];
+/* محاذاة المسموع h بالمرجع e. init(j): درجة البدء من الحرف j */
+function align(h,e,init,back){   // back(j): أيجوز أن يرجع القارئ إلى الحرف j ليعيد من عنده
+  const m=h.length,n=e.length,J=n+1,B=-1e6,M=new Float32Array((m+1)*J),D=new Float32Array((m+1)*J).fill(B),b=new Uint8Array((m+1)*J),d=new Uint8Array((m+1)*J),G=back?new Int32Array((m+1)*J):null;
+  for(let j=0;j<=n;j++)M[j]=init(j);
+  const wh=[...h].map(wt),we=[...e].map(wt);
+  for(let i=1;i<=m;i++){const r=i*J,q=r-J;for(let j=0;j<=n;j++){
+    let v=M[q+j]-.55*wh[i-1],k=2;
+    if(j){const o=M[r+j-1]-.35-.55*we[j-1],x=D[r+j-1]-.28*we[j-1];if(x>o){D[r+j]=x;d[r+j]=1}else D[r+j]=o;   // حذف متصل أرخص من حذف متفرق
+      if(D[r+j]>v){v=D[r+j];k=1}
+      const a=h[i-1],c=e[j-1],t=M[q+j-1]+(a===c?wh[i-1]:near.has(a+c)?-.15:-.9);if(t>=v){v=t;k=3}}
+    M[r+j]=v;b[r+j]=k}
+    if(back&&i>3){let bk=-1,bv=B;for(let j=n;j>=0;j--){const v=M[r+j];if(bk>=0&&back(j)&&bv-1.7>v&&bk-j>2){M[r+j]=bv-1.7;b[r+j]=4;G[r+j]=bk}else if(v>bv){bv=v;bk=j}}}}
+  let j=0,mx=B;for(let k=0;k<=n;k++)if(M[m*J+k]>mx+1e-6){mx=M[m*J+k];j=k}
+  const ops=[],end=j;let i=m;while(i>0){const r=i*J+j,k=b[r];if(k===3){ops.push([h[i-1]===e[j-1]?'=':'s',i-1,j-1]);i--;j--}else if(k===2){ops.push(['i',i-1,j]);i--}else if(k===4){ops.push(['b',i,j]);j=G[r]}else{let g=1;while(g){g=d[i*J+j];ops.push(['d',i,j-1]);j--}}}
+  return{ops:ops.reverse(),score:mx,from:j,to:end};
+}
+const gain=h=>[...h].reduce((s,c)=>s+wt(c),0);
 class Session{
-  /* W: كلمات المصحف كلها بعد norm. o.pos: موضع البداية أو null ليبحث عنه. o.near: موضع الصفحة المفتوحة */
-  constructor(W,o={}){this.W=W;if(Session.vw!==W){VOC=new Set(W);Session.vw=W;SC.clear()}this.pos=o.pos??null;this.near=o.near||0;this.hadr=!!o.hadr;this.read=!!o.read;this.marks=new Map();this.buf=[];this.lost=0;this.grace=0;this.tail=null;this.start=this.pos;this.at=null}
-  want(a,b){const r=[];for(let p=a;p<b&&p<this.W.length;p++)r.push(this.W[p]);return r}
-  strip(h,p){let k=h.findIndex((x,i)=>x===AUDH[0]&&h[i+1]===AUDH[1]);if(k===0)h=h.slice(Math.min(h.length,h[4]==='الرجيم'?5:h.indexOf('الرجيم')>0?h.indexOf('الرجيم')+1:2));
-    if(BASM.every((x,i)=>h[i]===x)&&(p==null||(this.W[p]!=='بسم'&&this.W[this.start]!=='بسم')))h=h.slice(4);return h}
-  /* البحث عن الموضع: في الجوار أولًا، ثم في المصحف كله بفهرس الكلمات الثنائية */
-  locate(h){
-    if(h.length<3)return null;
-    const tryAt=(a,b)=>{const r=align(h,this.want(a,b),true),n=r.ops.filter(o=>o.t==='s'&&o.q>=OK).length,first=r.ops.find(o=>o.t==='s'&&o.q>=OK);return first&&n>=Math.max(3,h.length*.6)?{p:a+first.e,n,sc:r.score,h:first.h}:null};
-    const nr=tryAt(Math.max(0,this.near-20),this.near+320);
-    if(nr&&nr.n>=h.length*.75)return nr;
-    if(!Session.ix||Session.ixW!==this.W){const ix=new Map();for(let p=0;p+1<this.W.length;p++){const k=this.W[p]+' '+this.W[p+1];const a=ix.get(k);a?a.push(p):ix.set(k,[p])}Session.ix=ix;Session.ixW=this.W}
-    const votes=new Map();for(let i=0;i+1<h.length;i++){const a=Session.ix.get(h[i]+' '+h[i+1]);if(a&&a.length<400)for(const p of a){const q=p-i>>2;votes.set(q,(votes.get(q)||0)+1/Math.sqrt(a.length));}}
-    const top=[...votes].sort((x,y)=>y[1]-x[1]).slice(0,8),res=[];for(const[q]of top){const r=tryAt(Math.max(0,q*4-8),q*4+h.length*2+12);if(r&&!res.some(x=>Math.abs(x.p-r.p)<12))res.push(r)}
-    if(nr&&!res.some(x=>Math.abs(x.p-nr.p)<12))res.push(nr);
-    res.sort((x,y)=>y.sc-x.sc||Math.abs(x.p-this.near)-Math.abs(y.p-this.near));
-    if(!res.length||res[0].n<h.length*.6)return null;
-    if(res[1]&&res[1].sc>res[0].sc-.6&&h.length<12&&!(Math.abs(res[0].p-this.near)<320))return null;   // موضعان متشابهان: ننتظر كلمات أكثر
-    return res[0]
-  }
-  set(p,k){const o=this.marks.get(p);if(o===k||(o==='hint'&&k))return;if(k==null)this.marks.delete(p);else this.marks.set(p,k);if(this.onMark)this.onMark(p,k)}
-  tailOnly(a,b){const x=a.replace(/[اوي]+$/,''),y=b.replace(/[اوي]+$/,'');return x.length>1&&x===y}
-  kind(p,q,conf,h,edge){                       // حكم كلمة سُمعت في موضعها
-    if(q>=OK)return'ok';
-    if(edge)return'soft';                 // عند موضع قصّ الصوت لا يُجزم بالخطأ
-    if(this.tailOnly(h,this.W[p]))return'soft';   // المدّ الأخير يسقط لفظًا قبل الساكن (ضلّوا السبيل)
-    if(this.hadr)return q>=.34||conf<.9?'soft':'bad';
-    return conf<.9||(q>=.75&&h.length>=6&&h[0]===this.W[p][0]&&h[h.length-1]===this.W[p][this.W[p].length-1])?'soft':'bad'
-  }
-  /* نص مقطع. cut: لم يسكت القارئ بعده، فآخر كلمة قد تكون ناقصة */
-  feed(text,{cut=false,conf=1}={}){
-    let h=words(text),fresh=false;const cutBefore=this.cutPrev;this.cutPrev=cut;if(!h.length)return{st:'none'};
-    if(this.pos==null){h=this.strip(this.buf.concat(h),null).slice(-40);this.buf=h;const r=this.locate(h);if(!r)return{st:'wait'};
-      this.buf=[];this.pos=this.start=r.p;h=h.slice(r.h);fresh=true;this.grace=r.p+5;if(this.onLocate)this.onLocate(r.p)}
-    else h=this.strip(h,this.pos);
-    if(!h.length)return{st:'ok'};
-    // يجوز أن يرجع القارئ إلى ما قبل موضعه ليعيده
-    const back=fresh?0:Math.min(40,this.pos-Math.max(0,this.start));let best=null;
-    for(let k=0;k<=back;k++){const a=this.pos-k,r=align(h,this.want(a,a+h.length*2+14),false),sc=r.score-(k?.35+k*.01:0);if(!best||sc>best.sc+1e-9)best={r,a,sc}}
-    const{r,a}=best,hit=r.ops.filter(o=>o.t==='s'&&o.q>=OK).length;
-    if(hit<Math.max(1,h.length*.4)){
-      this.lost++;this.buf=this.buf.concat(h).slice(-40);
-      // انتقل إلى موضع آخر من المصحف
-      if(this.buf.length>=5){const near=this.near;this.near=this.pos;const l=this.locate(this.buf);this.near=near;if(l&&l.n>=Math.max(4,this.buf.length*.7)&&Math.abs(l.p-this.pos)>2){const from=this.pos;this.buf=[];this.lost=0;const t=h;this.pos=l.p;this.start=Math.min(this.start,l.p);this.grace=l.p+3;if(this.onJump)this.onJump(from,l.p);const s0=this.start;this.start=l.p;const z=this.feed(t.join(' '),{cut,conf});this.start=Math.min(s0,l.p);return{...z,jump:true}}}
-      if(h.length<3||hit===0)return{st:'unclear'};
-    }else{this.lost=0;this.buf=[]}
-    // نهاية المقطع: لا يُحكم على ما بعد آخر كلمة سُمعت صحيحة إن كان الصوت مقطوعًا
-    let last=-1;r.ops.forEach((o,i)=>{if(o.t==='s'&&o.q>=OK)last=i});
-    let ops=r.ops;
-    if(cut){const l=ops.map(o=>o.t).lastIndexOf('s');if(l>=0&&!(ops[l].q>=OK&&ops[l].h===h.length-1&&h[h.length-1]===this.W[a+ops[l].e]))ops=ops.slice(0,Math.min(l,last+1))}
-    else if(last>=0){while(ops.length&&ops[ops.length-1].t==='d')ops=ops.slice(0,-1)}
-    let end=a-1;const gap=[],firstOk=ops.findIndex(o=>o.t==='s'&&o.q>=OK);let ix=-1;
-    for(const o of ops){ix++;if(o.t==='i')continue;const edge=cutBefore&&ix<firstOk;const p=a+o.e;end=Math.max(end,p);const old=this.marks.get(p);let k;
-      if(o.t==='d')k='miss';else k=this.kind(p,o.q,conf,h[o.h],edge);
-      if(p<this.pos){                       // أعاد كلمة مرّ بها
-        if(k==='ok'&&(old==='bad'||old==='miss'||old==='soft'))this.set(p,'fix');continue}
-      if(k==='miss'){if(edge&&p>=this.pos&&firstOk<=2){this.set(p,'soft');continue}gap.push(p);continue}
-      if(p<this.grace&&k!=='ok')k='ok';     // أول الكلمات لمعرفة الموضع فقط
-      this.set(p,k==='soft'&&this.read?'ok':k)}
-    // ترك آية كاملة أو أكثر في الحدر والقراءة لا يُحسب إلا مجتمعًا
-    for(const p of gap){if(p>=this.pos&&p<=end){if(p<this.grace)this.set(p,'soft');else if(this.hadr&&gap.length<2)this.set(p,'soft');else this.set(p,'miss')}}
-    if(end+1>this.pos)this.pos=end+1;
-    return{st:'ok',hit}
-  }
-  /* نظرة سريعة أثناء القراءة: الكلمات التي سُمعت صحيحة متتابعة من الموضع، بلا حكم */
-  peek(text){if(this.pos==null)return[];let h=this.strip(words(text),this.pos);h=h.slice(0,-1);if(!h.length)return[];const r=align(h,this.want(this.pos,this.pos+h.length+8),false),o=[];for(const x of r.ops){if(x.t==='s'&&x.q>=OK)o.push(this.pos+x.e);else if(x.t!=='i')break}return o}
-  hint(){if(this.pos==null||this.pos>=this.W.length)return null;const p=this.pos++;this.set(p,'hint');return p}
-  stats(){const c={ok:0,bad:0,miss:0,soft:0,fix:0,hint:0};for(const k of this.marks.values())c[k]++;return c}
+  constructor(ref,o={}){this.R=ref;this.pos=o.pos??null;this.near=o.near||0;this.hadr=!!o.hadr;this.read=!!o.read;this.marks=new Map();this.start=this.pos;this.hold='';this.seg=null;this.grace=-1;this.lost=0}
+  /* ما يسبق التلاوة من الاستعاذة والبسملة لا يُحسب */
+  strip(h){let n=0;for(const[x,on]of[[this.R.audh,true],[this.R.basm,this.pos==null||(this.R.W[this.pos]!=='بسم'&&this.pos!==0)]]){if(!on)continue;const t=h.t.slice(n);if(t.length<x.length*.6)continue;const r=align(x,t.slice(0,x.length+8),j=>j<4?-.2*j:-1e6);if(r.score>gain(x)*.62)n+=r.to}
+    return n?{t:h.t.slice(n),p:h.p.slice(n),n}:h}
+  /* البحث في المصحف كله بمقاطع من ستة أحرف */
+  locate(t){
+    if(gain(t)<6)return null;const S=this.R.S,ix=this.R.index(),V=new Map();
+    for(let i=0;i+6<=t.length;i++){const a=ix.get(t.substr(i,6));if(a&&a.length<900)for(const p of a){const k=p-i>>4,w=1/Math.sqrt(a.length);V.set(k,(V.get(k)||0)+w);V.set(k-1,(V.get(k-1)||0)+w*.5)}}
+    const c=[...V].sort((x,y)=>y[1]-x[1]).slice(0,10).map(x=>x[0]*16),nr=this.R.O[this.near]||0,res=[];
+    for(const a0 of c){const a=Math.max(0,a0-14),r=align(t,S.slice(a,a+t.length+44),()=>0);const f=a+r.from;if(!res.some(x=>Math.abs(x.f-f)<10))res.push({f,to:a+r.to,sc:r.score,d:Math.abs(f-nr)})}
+    {const a=Math.max(0,nr-60),r=align(t,S.slice(a,nr+1500),()=>0),f=a+r.from;if(!res.some(x=>Math.abs(x.f-f)<10))res.push({f,to:a+r.to,sc:r.score,d:0})}
+    const g=gain(t);for(const x of res)x.k=x.sc+(x.f>=nr-60&&x.f<nr+1500?1.6:0);res.sort((x,y)=>y.k-x.k||x.d-y.d);
+    if(!res.length||res[0].sc<g*.62)return null;
+    if(res[1]&&res[1].k>res[0].k-.9&&t.length<60)return res[0].d>1500||res[1].d<1500?null:res[0];   // موضعان متشابهان: ننتظر كلمات أكثر
+    return res[0]}
+  /* h: {t,p}. final: سكت القارئ. cut: قُطع الصوت والقارئ مسترسل */
+  hear(h,{final=true,cut=false}={}){
+    const R=this.R,edge=!!this.cutPrev;let out={st:'ok'};
+    if(final)this.cutPrev=cut;
+    if(!edge)h=this.strip(h);
+    if(this.pos==null){
+      const t=(this.hold+h.t).slice(-90),l=this.locate(t);
+      if(!l){if(final)this.hold=t;return{st:t.length<6?'none':'wait'}}
+      let w=R.P[Math.min(l.f,R.P.length-1)];if(R.O[w]<l.f-1)w++;
+      this.pos=this.start=w;this.grace=w+2;this.auto=true;this.seg={base:w,old:new Map()};
+      if(this.hold){const n=this.hold.length;h={t:this.hold+h.t,p:Array(n).fill(.9).concat(h.p)}; h={t:h.t.slice(-90),p:h.p.slice(-90)}}
+      if(final)this.hold='';if(this.onLocate)this.onLocate(w);this.fresh=true;
+    }
+    if(!this.seg)this.seg={base:this.pos,old:new Map()};
+    const base=this.seg.base;
+    if(!h.t.length||gain(h.t)<1.4){if(final)this.close();return{st:'none'}}
+    // نافذة من قبل الموضع (ليعيد ما قرأ) إلى ما بعده
+    const lo=Math.max(Math.min(this.start,base),base-45),a=R.O[lo],b0=R.O[base],E=R.S.slice(a,b0+Math.round(h.t.length*1.5)+240),k0=b0-a;
+    const r=align(h.t,E,j=>{const w=R.P[Math.min(a+j,R.P.length-1)],at=a+j===R.O[w]?0:-.45,x=j-k0;return at+(x===0?0:x<0?-(.9+Math.min(1.2,-x*.012)):-Math.min(7,.5+x*.24))},j=>j===0||R.P[a+j]!==R.P[a+j-1]);
+    const g=gain(h.t);
+    if(r.score<g*(this.fresh?.45:.42)){
+      if(!final)return{st:'unclear'};
+      this.lost++;const t=(this.miss||'')+h.t;this.miss=t.slice(-90);
+      const nr=this.near;this.near=this.pos;const l=this.locate(this.miss);this.near=nr;
+      if(l&&l.sc>gain(this.miss)*.7&&gain(this.miss)>9){let w=R.P[l.f];if(R.O[w]<l.f-1)w++;if(Math.abs(w-this.pos)>2){const from=this.pos;this.close();const redo=this.auto&&this.marks.size<16;if(redo){for(const w of[...this.marks.keys()])this.set(w)}this.pos=w;this.start=w;this.grace=w+1;const mt=this.miss;this.miss='';this.lost=0;if(redo){if(this.onLocate)this.onLocate(w)}else if(this.onJump)this.onJump(from,w);this.seg={base:w,old:new Map()};this.fresh=true;this.hear({t:mt,p:Array(mt.length).fill(.9)},{final:true,cut});return{st:'ok',jump:true}}}
+      this.unc=true;this.close();return{st:'unclear'}}
+    this.miss='';this.lost=0;
+    // جمع نتيجة كل كلمة
+    let C=new Map();const passes=[C],first=Math.min(R.P[a+r.from],...r.ops.filter(o=>o[0]==='b').map(o=>R.P[a+o[2]])),get=w=>{let c=C.get(w);if(!c){c={ok:0,n:gain(R.W[w]),hard:0,soft:0,tail:0,ins:0};C.set(w,c)}return c};
+    let lastW=first,lastOk=first-1;
+    for(const[o,i,j]of r.ops){if(o==='b'){C=new Map();passes.push(C);lastW=Math.max(lastW,0);continue}const p=Math.min(a+j,R.P.length-1),w=o==='i'?(j&&a+j===R.O[R.P[p]]?R.P[p]-1:R.P[p]):R.P[p],c=get(Math.max(w,first));lastW=Math.max(lastW,w);
+      const e=R.S[p],q=h.p[Math.min(i,h.p.length-1)],end=p===R.O[w+1]-1;
+      if(o==='=') {c.ok+=wt(e);lastOk=w}
+      else if(o==='s'){if(LONG.includes(e)||LONG.includes(h.t[i])||e==='ء'||q<.8)c.soft++;else if(near.has(h.t[i]+e)){if(end&&(e==='ت'||e==='ن'||e==='م'))c.tail++;else if(q>.97)c.near=(c.near||0)+1;else c.soft++}else if(end)c.tail++;else c.hard++}
+      else if(o==='d'){if(wt(e)<1)c.soft+=.5;else if(end)c.tail++;else c.hard+=.8}
+      else{const x=h.t[i];if(wt(x)<1||q<.85)c.soft+=.3;else c.ins++}}
+    // كلمة أعادها: يُعتمد أصح مرّاتها
+    const ends=passes.map(P=>Math.max(...P.keys())),endW=ends[ends.length-1];C=new Map();passes.forEach((P,z)=>P.forEach((c,w)=>{const o=C.get(w);if(!o||c.ok/Math.max(.5,c.n)-(c.hard+c.ins)*.1>o.ok/Math.max(.5,o.n)-(o.hard+o.ins)*.1)C.set(w,c);C.get(w).cutPass=z<passes.length-1&&w===ends[z]&&(!o||C.get(w)===c)}));
+    // آخر المقطع: لا يُحكم على الكلمة حتى يُسمع ما بعدها
+    const N=[...C.keys()].sort((x,y)=>x-y),stop=final&&!cut?lastW:lastW-(final?1:2),M=new Map();
+    for(const w of N){if(w>stop)break;const c=C.get(w);if(!R.W[w])continue;const rt=c.ok/Math.max(.5,c.n);let k;
+      const E1=w===first&&(edge||!this.fresh&&w<base),last=w===lastW||w===endW||c.cutPass;
+      if(!c.n)k='ok';else if(c.ok===0||rt<.2)k=c.n<1.1&&(w===lastW||!c.hard)?'soft':(c.hard+c.near+c.ins>0&&c.ins>1?'bad':'miss');
+      else{const bad=c.hard+(c.near||0)*.35+(c.ins>=2?1:c.ins*.4)+(c.tail&&!last?.35:0);
+        k=bad>=1.7||(bad>=.75&&rt<.86&&c.n>=1.6)?'bad':bad>=.75||rt<.55?'soft':'ok'}
+      if((E1||this.unc&&w<=base+1)&&k!=='ok')k='soft';
+      if(final&&!cut&&last&&k!=='ok'&&rt<.75&&c.n>1.5&&k!=='bad')k='soft';
+      if(w<this.grace&&k!=='ok')k='soft';
+      if(this.hadr&&k==='bad'&&rt>=.4)k='soft';
+      M.set(w,k)}
+    this.apply(M,base,Math.min(stop,lastOk)+1,first,final);out.fresh=this.fresh;
+    if(final){this.fresh=false;this.unc=false;this.close()}
+    return out}
+  apply(M,base,to,first,final){const S=this.seg;
+    // نبدأ من حال ما قبل المقطع كل مرة، فالنظرة الأخيرة أصدق
+    const T=new Map(S.old);
+    for(let w=base;w<Math.max(to,base);w++){if(!M.has(w)&&this.R.W[w])M.set(w,w<this.grace?'soft':'miss')}
+    for(const[w,k]of M){if(w>=Math.max(to,base)&&w>=base)continue;const was=S.old.has(w)?S.old.get(w):w<base?this.marks.get(w):undefined;
+      if(w<base){if(k==='ok'&&(was==='bad'||was==='miss'||was==='soft'))T.set(w,was==='soft'?'ok':'fix');continue}
+      if(this.hint0&&this.hint0.has(w)){T.set(w,'hint');continue}
+      T.set(w,this.read&&k==='soft'?'ok':k)}
+    for(const w of S.now||[])if(!T.has(w))this.set(w,S.old.get(w));
+    for(const[w,k]of T){if(w<base&&!S.old.has(w))S.old.set(w,this.marks.get(w));this.set(w,k)}
+    S.now=new Set([...T.keys()]);
+    this.pos=Math.max(base,to,this.hintPos||0)}
+  close(){this.seg=null;this.hintPos=0}
+  set(p,k){const o=this.marks.get(p);if(o===k)return;if(k==null)this.marks.delete(p);else this.marks.set(p,k);if(this.onMark)this.onMark(p,k)}
+  /* كلمة كشفها القارئ بيده */
+  tap(p){(this.hint0=this.hint0||new Set()).add(p);this.set(p,'hint')}
+  hint(){if(this.pos==null||this.pos>=this.R.W.length)return null;const p=this.pos++;(this.hint0=this.hint0||new Set()).add(p);this.hintPos=this.pos;this.set(p,'hint');return p}
+  stats(){const c={ok:0,bad:0,miss:0,soft:0,fix:0,hint:0};for(const k of this.marks.values())if(k in c)c[k]++;return c}
 }
-root.MZS={Session,norm,words,sim,align,OK};
+root.MZS={Session,Ref,align};
 })(typeof self!=='undefined'?self:globalThis);

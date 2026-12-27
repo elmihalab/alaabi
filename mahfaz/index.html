@@ -437,6 +437,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
 
   <div id="tsbar" class="bar tsbar hidden">
     <div class="ts-msg" id="tsMsg"></div>
+    <div class="tslvl" id="tsLvl" aria-hidden="true"><i></i></div>
     <div class="ts-heard" id="tsHeard"></div>
     <div class="ts-btns">
       <button class="tsb" id="tsMic"><svg viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="10.5" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3.5M9 20.5h6"/></svg><span>سمّع بصوتك</span></button>
@@ -456,6 +457,16 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     <div class="pl-info" id="plInfo"><div class="pl-ayah" id="plAyah">—</div><div class="pl-rec" id="plRec"></div></div>
     <button class="chip" id="plRepeat" aria-label="تكرار الآية">×١</button>
   </footer>
+
+  <nav id="botbar" aria-label="أقسام المصحف">
+    <button id="bbIndex"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span>الفهرس</span></button>
+    <button id="bbView"><svg viewBox="0 0 24 24"><path d="M12 5.5C10 4 7 3.6 4 4v14.5c3-.4 6 0 8 1.5 2-1.5 5-1.900 8-1.500V4c-3-.4-6 0-8 1.500zM12 5.500V20"/></svg><span>العرض</span></button>
+    <button id="bbErr"><svg viewBox="0 0 24 24"><path d="M5 4.500h14M7 9.500h10M7 14h6"/><path d="M15.500 15.500l4.500 4.500M20 15.500L15.500 20"/></svg><span>أخطائي</span></button>
+    <button id="bbVoice" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="9" y="3.500" width="6" height="10.500" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><path d="M12 17v3.500M9 20.500h6"/></svg><span>اقرأ وسمّع</span></button>
+    <button id="bbListen"><svg viewBox="0 0 24 24"><path d="M4.500 15v-3a7.500 7.500 0 0 1 15 0v3"/><rect x="3" y="14" width="4.500" height="6" rx="1.500"/><rect x="16.500" y="14" width="4.500" height="6" rx="1.500"/></svg><span>استماع</span></button>
+  </nav>
+  <div id="vScrim" class="vscrim hidden"></div>
+  <div id="vPick" class="vpick hidden" role="menu"></div>
 
   <!-- الواجهة الرئيسية -->
   <section id="home" class="view show" aria-label="الرئيسية">
@@ -595,6 +606,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     return next();
   }
   function pad(n) { return ('00' + n).slice(-3); }
+  var stopped = false;
   window.__EMB = {
     remote: !FULL,
     json: function (u) {
@@ -613,14 +625,16 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       });
     },
     saved: function () { return FULL ? Promise.resolve(604) : keys().then(function (k) { return k.length; }); },
+    stop: function () { stopped = true; },
     saveAll: function (onp) {
+      stopped = false;
       return keys().then(function (have) {
         var set = {}; have.forEach(function (k) { set[k] = 1; });
         var todo = [], done = have.length, fail = 0;
         for (var p = 1; p <= 604; p++) if (!set[pad(p)]) todo.push(pad(p));
         function worker() {
           var p = todo.shift();
-          if (!p) return Promise.resolve();
+          if (!p || stopped) return Promise.resolve();
           return remote(p, 30000).then(function (b) {
             if (!b) { fail++; return; }
             return put(p, b).then(function () { done++; if (onp) onp(done); });
@@ -632,8 +646,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   };
 })();
 </script>
-<script src="offline.js?v=3"></script>
-<script src="session.js?v=3"></script>
+<script src="offline.js?v=4"></script>
+<script src="session.js?v=4"></script>
 <style>.off-n{font-size:12px;color:var(--muted);line-height:1.8;margin-top:8px}:root{--ey:3px}
 .w.e1{box-shadow:inset 0 var(--ey) 0 #e58aa0}.w.e2{box-shadow:inset 0 var(--ey) 0 #c0263a}
 .ts-on .page .w:not(.rv):not([data-i="0"]){color:transparent!important;background:linear-gradient(transparent 34%,rgba(152,133,97,.22) 34% 70%,transparent 70%);border-radius:.3em;text-shadow:none}
@@ -661,6 +675,67 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
 .nav-row .btn{min-height:44px}
 .pl-info{cursor:pointer}.pl-rec{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 #plRepeat{background:rgba(255,255,255,.14);border:0;color:inherit}
+/* ===== الألوان وصفحة المصحف وشريط الأسفل على نسق «مصحف الشهباء» ===== */
+@font-face{font-family:"QHdr";src:url(hdr.woff2) format("woff2");font-display:block}
+@font-palette-values --hL{font-family:"QHdr";base-palette:0;override-colors:0 #054239,1 #988561,2 #B9A779,3 #054239,4 #988561,5 #988561,6 #054239,7 #054239,8 #428177,9 #4A151E,10 #428177,11 #988561,12 #EDEBE0,13 #054239,14 #161616,15 #B9A779,16 #988561,17 #054239,18 #EDEBE0,19 #FAF3E1}
+@font-palette-values --hS{font-family:"QHdr";base-palette:0;override-colors:0 #054239,1 #988561,2 #B9A779,3 #054239,4 #988561,5 #988561,6 #054239,7 #054239,8 #428177,9 #4A151E,10 #428177,11 #988561,12 #EDEBE0,13 #054239,14 #161616,15 #B9A779,16 #988561,17 #054239,18 #EDEBE0,19 #F8EED6}
+@font-palette-values --hD{font-family:"QHdr";base-palette:0;override-colors:0 #EDEBE0,1 #988561,2 #B9A779,3 #EDEBE0,4 #988561,5 #988561,6 #B9A779,7 #B9A779,8 #428177,9 #B9A779,10 #428177,11 #988561,12 #0E2B27,13 #EDEBE0,14 #EDEBE0,15 #B9A779,16 #988561,17 #B9A779,18 #0E2B27,19 #0B1A18}
+:root{--bot-h:58px}
+.theme-light{--bg:#E9E6DA;--paper:#FAF3E1;--ink:#161616;--muted:#6b6657;--line:#DCD6C3;--accent:#054239;--accent-2:#428177;--gold:#988561;--gold-2:#B9A779;--bar:#054239;--bar-ink:#fff;--sheet:#fffdf8;--chip:#EDEBE0;--frame:#988561;--edge:#DCD6C3;--botbg:#fff;--botink:#3D3A3B;--boton:#054239}
+.theme-sepia{--gold-2:#c3a46a;--edge:#d9c593;--botbg:#fbf3df;--botink:#5b4a2e;--boton:#5a3b14}
+.theme-dark{--bg:#071412;--paper:#0B1A18;--ink:#E9E4D2;--muted:#9a968b;--line:#1f3a35;--gold:#988561;--gold-2:#B9A779;--bar:#002623;--bar-ink:#fff;--sheet:#0f211e;--chip:#0F2623;--edge:#2C4C46;--botbg:#0b1a18;--botink:#CFC9B6;--boton:#B9A779;--accent:#B9A779;--accent-2:#5ea999}
+.theme-dark .btn.pri,.theme-dark .opt button.on{color:#071412}
+#topbar{border-bottom:2px solid var(--gold);height:calc(var(--bar-h) + var(--safe-t) + 2px)}
+#btnIndex,#btnView{display:none}
+.host{align-items:safe center}
+.page{--e:8px;position:relative;width:calc(100% - 16px);margin:auto;padding:calc(var(--e)*1.1) calc(var(--e)*1.25) calc(var(--e)*.7);background:var(--paper);background-image:none;min-height:0}
+.page::before{display:none}
+.page::after{content:"";position:absolute;inset:auto;top:12%;width:calc(var(--e)*.32);min-width:3px;height:9%;border:0;background:var(--gold);opacity:.85;pointer-events:none}
+.page.sr{box-shadow:inset calc(var(--e)*2.1) 0 calc(var(--e)*1.9) calc(var(--e)*-1.65) rgba(0,0,0,.2),1px 0 0 0 var(--edge),3px 0 0 0 var(--paper),4px 0 0 0 var(--edge),6px 0 0 0 var(--paper),7px 0 0 0 var(--edge),0 6px 18px rgba(0,0,0,.1)}
+.page.sl{box-shadow:inset calc(var(--e)*-2.1) 0 calc(var(--e)*1.9) calc(var(--e)*-1.65) rgba(0,0,0,.2),-1px 0 0 0 var(--edge),-3px 0 0 0 var(--paper),-4px 0 0 0 var(--edge),-6px 0 0 0 var(--paper),-7px 0 0 0 var(--edge),0 6px 18px rgba(0,0,0,.1)}
+.page.sr::after{right:0;border-radius:.3em 0 0 .3em}.page.sl::after{left:0;border-radius:0 .3em .3em 0}
+.phead{border:0;color:var(--accent);font-weight:600;font-size:clamp(11.5px,calc(var(--e)*1.25),19px);padding:0 .3em .3em;border-bottom:1px solid var(--gold-2);margin-bottom:calc(var(--e)*.65)}
+.phead::after{display:none}
+.phead span:first-child{font-weight:600}.phead span:last-child{min-width:2em;text-align:left}
+.theme-dark .phead{color:var(--gold-2)}
+.mframe{flex:1 0 auto;border:max(1px,calc(var(--e)*.12)) solid var(--gold);outline:max(.6px,calc(var(--e)*.06)) solid var(--gold-2);outline-offset:calc(var(--e)*.24);padding:calc(var(--e)*.45) calc(var(--e)*.75);display:flex;flex-direction:column}
+.pfoot{display:none}
+.page.p1 .mframe,.page.p2 .mframe{padding-inline:calc(var(--e)*2.6)}
+.ln.hdr{font-family:"QHdr";font-palette:--hL;direction:ltr;line-height:1;overflow:visible;pointer-events:none}
+.theme-sepia .ln.hdr{font-palette:--hS}.theme-dark .ln.hdr{font-palette:--hD}
+.spread .page{width:auto;flex:1 1 0;border-radius:0!important;min-height:0;height:100%}
+.spread .slot{padding:10px 22px}
+.spread .page.sr{margin:auto 0}.spread .page.sl{margin:auto 0}
+.legend-on .page.tj-mode{padding-top:calc(var(--e)*1.1)}.legend-on:not(.chrome-hidden) .host{padding-top:48px}
+/* شريط الأسفل */
+#botbar{flex:0 0 auto;height:calc(var(--bot-h) + var(--safe-b));padding-bottom:var(--safe-b);display:grid;grid-template-columns:repeat(5,1fr);background:var(--botbg);border-top:1px solid var(--line);z-index:21;position:relative}
+#botbar>button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:600;color:var(--botink);position:relative;white-space:nowrap}
+#botbar>button svg{width:23px;height:23px}
+#botbar>button.on{color:var(--boton)}
+#botbar>button.on::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:var(--gold)}
+#tsbar:not(.hidden)~#botbar,.chrome-hidden #botbar{display:none}
+.vpick{position:fixed;inset-inline:8px;bottom:calc(var(--bot-h) + var(--safe-b) + 8px);z-index:39;max-width:440px;margin-inline:auto;background:var(--sheet);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.28);padding:8px;animation:vpop .16s ease}
+.vpick.hidden{display:none}
+@keyframes vpop{from{transform:translateY(8px);opacity:0}}
+.vscrim{position:fixed;inset:0;z-index:38;background:rgba(0,20,18,.28)}.vscrim.hidden{display:none}
+.vrow{display:flex;align-items:stretch;gap:4px}.vrow+.vrow{border-top:1px solid var(--line)}
+.vrow .vb{flex:1;display:flex;align-items:center;gap:12px;text-align:right;padding:11px 8px;border-radius:12px;min-height:56px}
+.vrow .vb:active,.vrow .vg:active{background:var(--chip)}
+.vrow .vb svg{color:var(--boton);flex:0 0 26px;width:26px;height:26px}
+.vrow b{display:block;font-size:15.5px}.vrow small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.vrow .vb.on b{color:var(--boton)}.vrow .vb.on::after{content:"✓";color:var(--gold);font-weight:700;margin-inline-start:auto}
+.vrow .vg{width:46px;display:grid;place-items:center;border-radius:12px;color:var(--muted)}
+.vspd{display:flex;align-items:center;gap:10px;padding:10px 8px 4px;border-top:1px solid var(--line);font-size:13.5px;font-weight:600}
+.vspd div{flex:1;display:flex;gap:4px;background:var(--chip);padding:4px;border-radius:12px}.vspd button{flex:1;min-height:38px;border-radius:9px;font-weight:700;color:var(--muted)}.vspd .on{background:var(--sheet);color:var(--boton);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+/* شريط التسميع: يظهر علو الصوت فيعرف القارئ أنه مسموع */
+.tslvl{height:5px;border-radius:3px;background:rgba(255,255,255,.18);margin:2px auto 3px;width:min(260px,70%);overflow:hidden;direction:ltr}
+.tslvl i{display:block;height:100%;width:100%;transform-origin:center;transform:scaleX(var(--v,0));background:#f3d98b;border-radius:3px;transition:transform .09s linear}
+.ts-heard{font-family:"AmiriQ",serif;font-size:16px;line-height:1.9;opacity:.92}
+/* تنزيل المصحف كاملًا */
+.full{padding:14px;display:flex;flex-direction:column;gap:8px}
+.full b{font-size:16px;color:var(--accent)}.full p{margin:0;font-size:13px;line-height:1.85;color:var(--muted)}
+.full .ck{display:flex;gap:10px;align-items:center;font-size:14px;min-height:44px;width:100%;text-align:right}.full .ck span:first-child{flex:1}
+.full .fst{font-size:13px;line-height:1.8}
 </style>
 <script>
 /* «المحفظ» — مصحف برواية حفص عن عاصم
@@ -877,7 +952,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   }
   let plainNoted = false;
   const uiFonts = Promise.all([
-    document.fonts.load('20px QBSML', 'ò'),
+    document.fonts.load('20px QBSML', 'ò'), document.fonts.load('20px QHdr', '\ufc45'),
   ]).catch(() => null);
   let amiriReady = null;
   const amiri = () => (amiriReady = amiriReady || document.fonts.load('30px AmiriQ', 'بِسْمِ').catch(() => null));
@@ -919,13 +994,13 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     const g = firstGidOfPage(p);
     const q = quarterOfG(g);
     const hizb = Math.ceil(q / 4);
-    return `<div class="phead"><span>سورة ${esc(surahName(surahOfPage(p)))}</span><span>الجزء ${AR(juzOfG(g))} · الحزب ${AR(hizb)}</span></div>`;
+    return `<div class="phead"><span>سورة ${esc(surahName(surahOfPage(p)))}</span><span>الجزء ${AR(juzOfG(g))} · الحزب ${AR(hizb)}</span><span>${AR(p)}</span></div>`;
   }
 
+  const HDR = "\ufc45\ufc46\ufc47\ufc4a\ufc4b\ufc4e\ufc4f\ufc51\ufc52\ufc53\ufc55\ufc56\ufc58\ufc5a\ufc5b\ufc5c\ufc5d\ufc5e\ufc61\ufc62\ufc64\ufb51\ufb52\ufb54\ufb55\ufb57\ufb58\ufb5a\ufb5b\ufb5d\ufb5e\ufb60\ufb61\ufb63\ufb64\ufb66\ufb67\ufb69\ufb6a\ufb6c\ufb6d\ufb6f\ufb70\ufb72\ufb73\ufb75\ufb76\ufb78\ufb79\ufb7b\ufb7c\ufb7e\ufb7f\ufb81\ufb82\ufb84\ufb85\ufb87\ufb88\ufb8a\ufb8b\ufb8d\ufb8e\ufb90\ufb91\ufb93\ufb94\ufb96\ufb97\ufb99\ufb9a\ufb9c\ufb9d\ufb9f\ufba0\ufba2\ufba3\ufba5\ufba6\ufba8\ufba9\ufbab\ufbac\ufbae\ufbaf\ufbb1\ufbb2\ufbb4\ufbb5\ufbb7\ufbb8\ufbba\ufbbb\ufbbd\ufbbe\ufbc0\ufbc1\ufbd3\ufbd4\ufbd6\ufbd7\ufbd9\ufbda\ufbdc\ufbdd\ufbdf\ufbe0\ufbe2\ufbe3\ufbe5\ufbe6\ufbe8\ufbe9\ufbeb"; // إطار اسم كل سورة بخط مجمع الملك فهد
   function lineHTML(L, p, tj) {
     if (L[0] === 'h') {
-      const code = NAME_CODES[L[1] - 1];
-      return `<div class="ln hdr" data-s="${L[1]}"><span class="frame">${String.fromCharCode(0xf2)}</span><span class="sname"><span>${String.fromCharCode(code)}</span><span>${String.fromCharCode(0x5c)}</span></span></div>`;
+      return `<div class="ln hdr" data-s="${L[1]}"><span class="hq" role="img" aria-label="سورة ${esc(surahName(L[1]))}">${HDR[L[1] - 1]}</span></div>`;
     }
     if (L[0] === 'b') return `<div class="ln bsm">${String.fromCharCode(0xFB51, 0xFB52, 0xFB53)}</div>`;
     let h = '<div class="ln t">';
@@ -987,7 +1062,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     if (!force && host.dataset.k === key) return;
     host.dataset.k = key;
     let tj = ST.mode === 'tajweed', plain = false;
-    host.innerHTML = `<div class="page p${p}${tj ? ' tj-mode' : ''}">${pageHead(p)}<div class="lines"><div class="loading-page">…</div></div><div class="pfoot"><span>${AR(p)}</span></div></div>`;
+    host.innerHTML = `<div class="page p${p} ${p % 2 ? 'sr' : 'sl'}${tj ? ' tj-mode' : ''}">${pageHead(p)}<div class="mframe"><div class="lines"><div class="loading-page">…</div></div></div></div>`;
     if (tj) { await Promise.all([ensureTJ(), amiri(), uiFonts]); } else {
       const [f] = await Promise.all([pageFont(p), uiFonts]);
       if (!f) {
@@ -1020,19 +1095,16 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   function flowFit(host) {
     const pg = host.querySelector('.page'), lines = pg.querySelector('.lines');
     const fs = qfs();
-    pg.style.maxWidth = ''; lines.style.width = ''; lines.style.alignSelf = '';
+    pg.style.maxWidth = ''; pg.style.minHeight = ''; lines.style.width = ''; lines.style.alignSelf = '';
+    pg.style.setProperty('--e', (Math.min(pg.offsetWidth, 560) / 47.5).toFixed(2) + 'px');
     lines.style.fontSize = fs + 'px';
     lines.style.setProperty('--lh', (fs * 2.1).toFixed(1) + 'px');
     $$('.ln', lines).forEach((l) => { l.style.height = ''; });
     const W = lines.clientWidth || 300;
     $$('.ln.hdr', lines).forEach((h) => {
-      const fr = h.querySelector('.frame'), sn = h.querySelector('.sname');
-      fr.style.fontSize = '1em';
-      const fw = fr.getBoundingClientRect().width || 1;
-      const em = Math.min(0.96 * W / fw, 1.5);
-      fr.style.fontSize = em.toFixed(3) + 'em';
-      sn.style.fontSize = (em * 0.6).toFixed(3) + 'em';
-      h.style.height = (fs * em * 0.27).toFixed(1) + 'px';
+      const q = h.firstElementChild; q.style.fontSize = '1em';
+      const em = 0.98 * W / (q.getBoundingClientRect().width || 1);
+      q.style.fontSize = em.toFixed(3) + 'em'; h.style.height = (fs * em * HQ).toFixed(1) + 'px';
     });
     $$('.ln.bsm', lines).forEach((b) => {
       b.style.fontSize = '1em';
@@ -1043,6 +1115,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     });
   }
 
+  const HQ = 0.42; // ارتفاع إطار اسم السورة نسبةً إلى حجم خطه
   function fitPage(host, p) {
     const pg = host.querySelector('.page');
     if (!pg) return;
@@ -1050,7 +1123,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     const tl = $$('.ln.t', lines);
     if (!tl.length) return;
     const tj = pg.classList.contains('tj-mode');
-    pg.style.maxWidth = ''; lines.style.width = '';
+    pg.style.maxWidth = ''; pg.style.minHeight = ''; lines.style.width = '';
+    pg.style.setProperty('--e', (Math.min(pg.offsetWidth, host.clientHeight / 1.5526) / 47.5).toFixed(2) + 'px');
     lines.style.fontSize = '100px';
     lines.classList.add('measuring');
     let max = 0;
@@ -1061,9 +1135,11 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     const lhF = tj ? 2.05 : 1.78;
     const special = p <= 2;
     const cs = getComputedStyle(pg);
-    const head = pg.querySelector('.phead').offsetHeight + pg.querySelector('.pfoot').offsetHeight + 16 +
-      parseFloat(cs.paddingTop || 0) + parseFloat(cs.paddingBottom || 0);
-    const H = host.clientHeight - head;
+    const fc = getComputedStyle(pg.querySelector('.mframe')), hc = getComputedStyle(pg.querySelector('.phead'));
+    const head = pg.querySelector('.phead').offsetHeight + [cs.paddingTop, cs.paddingBottom, fc.paddingTop, fc.paddingBottom, fc.borderTopWidth, fc.borderBottomWidth, hc.marginBottom].reduce((a, x) => a + (parseFloat(x) || 0), 0);
+    const T = fitHeight() || LVL().k !== 'page' ? host.clientHeight - (spread ? 0 : 12) : Math.min(host.clientHeight - 12, pg.offsetWidth * 1.5526);
+    const H = T - head;
+    if (LVL().k === 'page' && !spread) pg.style.minHeight = T.toFixed(1) + 'px';
     const n = PAGES[p - 1].length;
     if (fitHeight() && H > 200) {
       // الحاسوب والأجهزة اللوحية: الصفحة كاملة في الشاشة بلا تمرير
@@ -1079,7 +1155,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     if (lineW < W - 4 && !special) {
       const padX = pg.offsetWidth - lines.clientWidth;
       lines.style.width = lineW.toFixed(1) + 'px';
-      pg.style.maxWidth = (lineW + padX + 16).toFixed(1) + 'px';
+      pg.style.maxWidth = (lineW + padX + 2).toFixed(1) + 'px';
       lines.style.alignSelf = 'center';
     }
     const Wl = special ? W : lineW;
@@ -1091,12 +1167,9 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     $$('.ln', lines).forEach((l) => { l.style.height = lh.toFixed(2) + 'px'; });
     // إطار اسم السورة بعرض السطر، والبسملة بنحو ثلثي العرض
     $$('.ln.hdr', lines).forEach((h) => {
-      const fr = h.querySelector('.frame'), sn = h.querySelector('.sname');
-      fr.style.fontSize = '1em';
-      const fw = fr.getBoundingClientRect().width || 1;
-      const em = Math.min((special ? 0.86 : 0.97) * Wl / fw, (lh * 1.05) / (fs * 0.26));
-      fr.style.fontSize = em.toFixed(3) + 'em';
-      sn.style.fontSize = (em * 0.6).toFixed(3) + 'em';
+      const q = h.firstElementChild; q.style.fontSize = '1em';
+      const em = Math.min((special ? 0.9 : 0.99) * Wl / (q.getBoundingClientRect().width || 1), (lh * 1.2) / (fs * HQ));
+      q.style.fontSize = em.toFixed(3) + 'em';
     });
     $$('.ln.bsm', lines).forEach((b) => {
       b.style.fontSize = '1em';
@@ -1256,6 +1329,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       openAyah(+w.dataset.g, +w.dataset.i); return;
     }
     document.body.classList.toggle('chrome-hidden');
+    tsLayout();
   });
 
   // ---------- الورقة السفلية ----------
@@ -1349,8 +1423,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     const g = +sheetBody.dataset.g;
     const a = b.dataset.a;
     if (a === 'z-in' || a === 'z-out') { setZoom(a === 'z-in' ? 1 : -1); return; }
-    if (a === 'ts-open') { openTS(); return; }
-    if (a === 'qari') { openQari(); return; }
+    if (/^[mt]-/.test(a)) { const v = a.slice(2); if (a[0] === 'm') { ST.mode = v; save(); applyMode(); } else { ST.theme = v; save(); applyTheme(); } openView(); return; }
     if (a === 'rem-go') { const w = b.dataset.w; popUI(); setTimeout(() => remGo(w), 80); return; }
     if (a === 'timer-again') { popUI(); setTimeout(openRem, 80); return; }
     if (a === 'cmp-qari') { const au = $('#cmpQari'); if (au) { au.currentTime = 0; au.play().catch(() => toast(navigator.onLine === false ? 'هذه الآية غير محفوظة على جهازك. نزّل السورة من الإعدادات، ثم «العمل دون إنترنت».' : 'تعذّر تشغيل التلاوة، تأكّد من الإنترنت وأعد المحاولة.', 5000)); } return; }
@@ -1471,7 +1544,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     const repN = () => (st.range ? st.range.each : ST.rep);
 
     function ui() {
-      bar.classList.toggle('paused', (au.paused && !gapT) || !!au.error);
+      $('#bbListen').classList.toggle('on', !!st.on); bar.classList.toggle('paused', (au.paused && !gapT) || !!au.error);
       $('#plAyah').textContent = st.g ? `سورة ${surahName(G2S[st.g])} · الآية ${AR(G2A[st.g])}` : '—';
       $('#plRec').textContent = (gapT ? 'ردّد الآن… · ' : '') + recName() + (st.range ? ` · تكرار المقطع ${st.range.times ? AR(st.range.done + 1) + '/' + AR(st.range.times) : '∞'}` : '');
       const r = repN();
@@ -1764,13 +1837,47 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     fonts: () => { if (EMB && EMB.remote) { embStatus(); $('#embBtn').onclick = embSaveAll; } },
   });
   $('#homeOff').onclick = openOff;
+  // زر واحد ينزّل المصحف كاملًا: الصفحات والتسميع، وصوت الشيخ لمن أراد
+  let full = null;
+  async function fullUI() {
+    const x = $('#fullBox'); if (!x) return;
+    await MHOff.ready; await MHOff.vready;
+    const n = EMB && EMB.saved ? await EMB.saved() : TOTAL, z = await MHOff.whole(), pg = n >= TOTAL, v = MHOff.voice, au = z.n >= 6236, done = pg && v && (au || !ST.fullAudio);
+    if (full) {
+      x.innerHTML = `<b>جارٍ التنزيل…</b><div class="fst" id="fullT">${full.t}</div><div class="prog"><i id="fullB" style="width:${full.p}%"></i></div><p>اترك التطبيق مفتوحًا حتى ينتهي. وإن انقطع فما نزل محفوظ.</p><button class="btn" id="fullStop">إيقاف</button>`;
+      $('#fullStop').onclick = () => { full.stop = true; MHOff.stopAll(); if (EMB.stop) EMB.stop(); }; return;
+    }
+    x.innerHTML = `<b>${done ? 'المصحف كامل على جهازك ✓' : 'نزّل المصحف كاملًا على جهازك'}</b><p>${pg ? '✓' : '•'} صفحات المصحف كلها${pg ? '' : n > 60 ? ' (نزل ' + AR(n) + ' من ' + AR(TOTAL) + ')' : ' (نحو ١٠٠ ميغابايت)'}<br>${v ? '✓' : '•'} التسميع بصوتك${v ? '' : ' (' + MHOff.size + ')'}<br>ثم يعمل كله بلا إنترنت.</p>
+      <button class="ck" id="fullAu"><span>مع صوت الشيخ ${esc(recName())} كاملًا${au ? ' ✓' : `<br><small style="color:var(--muted)">نحو ${z.size}</small>`}</span><span class="sw ${ST.fullAudio ? 'on' : ''}"></span></button>
+      ${done ? '' : `<button class="btn pri" id="fullGo" style="flex:none">${n > 60 || v || z.n > 60 ? 'إكمال التنزيل' : 'تنزيل المصحف كاملًا'}</button>`}
+      <button class="btn" id="openOff" style="flex:none">تنزيل سورة أو جزء، أو حذف ما نزل</button>`;
+    $('#openOff').onclick = openOff;
+    $('#fullAu').onclick = () => { ST.fullAudio = !ST.fullAudio; save(); fullUI(); };
+    if ($('#fullGo')) $('#fullGo').onclick = fullGet;
+  }
+  async function fullGet() {
+    if (full) return;
+    if (navigator.onLine === false) { toast('التنزيل يحتاج الإنترنت، وبعده يعمل من غيره'); return; }
+    const f = full = { t: 'التسميع…', p: 0, stop: false }, au = ST.fullAudio;
+    const st = (t, p) => { f.t = t; f.p = p; const a = $('#fullT'), b = $('#fullB'); if (a) { a.textContent = t; b.style.width = p.toFixed(1) + '%'; } };
+    await fullUI();
+    let ok = true;
+    try {
+      try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) { /* */ }
+      ok = await MHOff.voiceGet((x) => st(`١ من ${au ? '٣' : '٢'} · التسميع: ${AR(Math.min(100, Math.round(x * 100)))}٪`, x * 100));
+      if (!f.stop) { const r = await EMB.saveAll((n) => st(`٢ من ${au ? '٣' : '٢'} · صفحات المصحف: ${AR(n)} من ${AR(TOTAL)}`, 100 * n / TOTAL)); ok = ok && !(r && r.fail); }
+      if (!f.stop && au) { await MHOff.getAll((n, all) => st(`٣ من ٣ · صوت الشيخ: ${AR(n)} من ${AR(all)} آية`, 100 * n / all)); ok = ok && (await MHOff.whole()).n >= 6236; }
+    } catch (e) { ok = false; }
+    full = null; fullUI();
+    toast(f.stop ? 'أوقفتَ التنزيل. ما نزل محفوظ.' : ok ? 'المصحف كامل على جهازك، ويعمل بلا إنترنت ✓' : 'لم يكتمل التنزيل. تأكّد من الإنترنت ثم اضغط «إكمال التنزيل»', 4500);
+  }
   function openSettings() {
     const h = `
+      ${MHOff.HAS ? '<div class="set-g"><h3>تنزيل المصحف كاملًا</h3><div class="list full" id="fullBox"></div></div>' : ''}
       <div class="set-g"><h3>المظهر</h3>${opt('theme', [['light', 'فاتح'], ['sepia', 'ورقي'], ['dark', 'ليلي']])}</div>
       <div class="set-g"><h3>طريقة العرض</h3>${opt('mode', [['mushaf', 'صفحات المصحف'], ['tajweed', 'المصحف الملوّن بالتجويد']])}</div>
       <div class="set-g"><h3>عدد الصفحات في الشاشة</h3>${opt('spread', [['auto', 'تلقائي: صفحتان في الشاشة العريضة'], ['single', 'صفحة واحدة دائمًا']])}</div>
       ${'wakeLock' in navigator ? `<div class="set-g"><div class="list">${swRow('wake', 'إبقاء الشاشة مضاءة أثناء القراءة', ST.wake)}</div></div>` : ''}
-      <div class="set-g"><h3>العمل دون إنترنت</h3><div class="list"><button class="row" id="openOff"><span class="mid"><div class="t1">تنزيل المصحف وصوت الشيخ والتسميع</div><div class="t2">نزّل ما تريد على جهازك، ثم استعمله بلا إنترنت</div></span></button></div></div>
       ${IS_NATIVE ? '' : `<div class="set-g"><h3>العمل دون إنترنت</h3><div class="list" style="padding:12px"><div id="offStat" style="font-size:13.5px;line-height:1.8">…</div><div class="prog"><i id="offBar"></i></div><button class="btn pri" id="offBtn" style="width:100%">تنزيل المصحف والكتب على هذا الجهاز</button></div></div>`}
       ${installBlock()}
       <div class="set-g"><h3>ألوان التجويد</h3><div class="list">
@@ -1786,7 +1893,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       <div class="set-g"><div class="list"><button class="row" data-about="1"><span class="mid"><div class="t1">عن التطبيق والمصادر</div><div class="t2">مصادر النص والخطوط والتلاوات والتفسير</div></span></button></div></div>`;
     openPanel('الإعدادات', h);
     if (!IS_NATIVE) { offlineStatus(); $('#offBtn').onclick = downloadAll; }
-    $('#openOff').onclick = openOff;
+    fullUI();
     $('#recSel').addEventListener('change', (e) => { ST.reciter = e.target.value; save(); Player.ui(); toast('سيُستعمل هذا القارئ في التشغيل التالي'); });
   }
   function setOpt(k, v) {
@@ -1819,7 +1926,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       <h4>قصص الأنبياء</h4><p>للحافظ إسماعيل بن كثير (ت ٧٧٤هـ)، تحقيق مصطفى عبد الواحد (مطبعة دار التأليف بالقاهرة). حُذفت مقدمة المحقق وحواشيه، وقُسّمت قصة موسى عليه السلام خمسة فصول لطولها.</p>
       <h4>قصص من السنة والتفسير</h4><p>أحاديث القصص من «رياض الصالحين» للإمام النووي (تحقيق شعيب الأرنؤوط) بأرقامها وتخريجه (متفق عليه = رواه البخاري ومسلم)، وقصة العابد المشهور ببرصيصا من «تفسير القرآن العظيم» لابن كثير (تحقيق سامي سلامة) عند الآية ١٦ من سورة الحشر بأسانيدها كما ساقها. وما بين معقوفين [ ] زيادة للإيضاح.</p>
       <h4>الأذكار</h4><p>«حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني رحمه الله، بأرقامه وتخريج المؤلف تحت كل ذكر، نُقل من نسخة المكتبة الشاملة (مطبعة سفير). والعدّاد يظهر عند الأذكار التي ذكر المؤلف عددها.</p>
-      <h4>التسميع</h4><p>يتابع قراءتك على جهازك بلا إنترنت بنموذج whisper-base-ar-quran من «ترتيل» (رخصة Apache-2.0)، أو بخدمة المتصفح، فيُظهر الكلمة التي لم يسمعها أو سمع غيرها. ولا يحكم على الحركات ولا أحكام التجويد، وقد يخطئ في السمع؛ فلذلك جُعل معه تسجيل قراءتك ومقارنتها بقراءة الشيخ.</p>
+      <h4>التسميع</h4><p>يتابع قراءتك على جهازك بلا إنترنت بنموذج HisnLabs «tajweed-v2» (رخصة Apache-2.0)، ويقارن ما نطقتَه باللفظ المرجعي من مشروع quran-transcript (رخصة MIT). لا يحكم على الحركات ولا أحكام التجويد، وقد يخطئ في السمع؛ فلذلك جُعل معه تسجيل قراءتك ومقارنتها بقراءة الشيخ.</p>
       <h4>إضاءة الكلمات مع القارئ</h4><p>توقيت الكلمات من QuranLab «quran-audio» ومشروع cpfair «quran-align»، برخصة المشاع الإبداعي CC BY 4.0.</p>
       <h4>السيرة النبوية</h4><p>«الفصول في سيرة الرسول ﷺ» للحافظ ابن كثير، تحقيق محمد العيد الخطراوي ومحيي الدين مستو.</p>
       <p>نصوص هذه الكتب الرقمية من مجموعة OpenITI المفتوحة، المأخوذة عن «المكتبة الشاملة»، ونُظّفت من علامات الصفحات وأرقام الحواشي دون تغيير في كلام المؤلفين.</p>
@@ -2227,18 +2334,17 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     toast(LVL().k === 'page' ? 'الصفحة كاملة في الشاشة' : zoomLabel() + ' — مرّر للأسفل لإكمال الصفحة', 2400);
   }
   function openView() {
-    openSheet(`<div class="sh-title"><span>عرض الصفحة والتسميع</span></div>
+    openSheet(`<div class="sh-title"><span>طريقة العرض</span></div>
       <div class="sec-h">حجم الآيات</div>
       <div class="zoom-row"><button class="btn zb" data-a="z-out" aria-label="تصغير">−</button><div class="zl" id="zoomLbl">${zoomLabel()}</div><button class="btn zb" data-a="z-in" aria-label="تكبير">+</button></div>
       <p class="hint">أصغر حجم يعرض الصفحة كاملة في الشاشة. ${isWideScr() ? 'وبعده تكبر صفحة المصحف نفسها بسطورها كالمطبوع، ' : ''}ثم تُعرض آيات الصفحة متتابعة بخط أكبر. وعند التكبير مرّر إلى الأسفل لإكمال الصفحة (بعجلة الفأرة أو السهم ↓)، ثم تنتقل إلى التي بعدها كالمعتاد.${matchMedia('(pointer:fine)').matches ? ' وفي اللابتوب: Ctrl مع + للتكبير، و Ctrl مع − للتصغير.' : ''}</p>
-      <div class="sec-h">التسميع والاستماع</div>
-      <button class="btn pri" data-a="ts-open" style="width:100%;margin-bottom:8px">${TS.on ? 'خيارات التسميع' : 'التسميع'}</button>
-      <button class="btn" data-a="qari" style="width:100%">الاستماع والتلقين</button>`);
+      <div class="sec-h">نوع الصفحات</div><div class="opt"><button data-a="m-mushaf" class="${ST.mode !== 'tajweed' ? 'on' : ''}">صفحات المصحف</button><button data-a="m-tajweed" class="${ST.mode === 'tajweed' ? 'on' : ''}">ملوّنة بالتجويد</button></div>
+      <div class="sec-h">المظهر</div><div class="opt"><button data-a="t-light" class="${ST.theme === 'light' ? 'on' : ''}">فاتح</button><button data-a="t-sepia" class="${ST.theme === 'sepia' ? 'on' : ''}">ورقي</button><button data-a="t-dark" class="${ST.theme === 'dark' ? 'on' : ''}">ليلي</button></div>`);
   }
 
   // ---------- التسميع ----------
   // «اقرأ»: متابعة بلا تصحيح. «سمّع نظرًا»: تصحيح والآيات ظاهرة. «سمّع غيبًا»: الآيات مخفية، وتُحفظ الأخطاء.
-  const TS = { on: false, mode: 'ghayb', rv: new Set(), mk: new Map(), S: null, now: null, rec: null, listening: false, mr: null, peek: new Set() };
+  const TS = { on: false, mode: 'ghayb', rv: new Set(), mk: new Map(), S: null, now: null, rec: null, listening: false, mr: null };
   const tsO = () => (ST.ts = Object.assign({ mode: 'ghayb', hadr: false, alert: 'tone', line: 'up' }, ST.ts || {}));
   const TS_MODES = [['read', 'اقرأ', 'يتابعك ويقلّب الصفحة وحده، بلا تصحيح'], ['nazar', 'سمّع نظرًا', 'الآيات أمامك، ويُظهر لك خطأ القراءة'], ['ghayb', 'سمّع غيبًا', 'الآيات مخفية تظهر كلما قرأت، وتُحفظ أخطاؤك لمراجعتها']];
   const wkey = (w) => w.dataset.g + ':' + w.dataset.i;
@@ -2246,17 +2352,12 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   // كلمات المصحف متتابعة: الموضع ← الآية والكلمة
   let Q = null, qP = null;
   function ensureQ() {
-    return qP = qP || Promise.all([ensureSearch(), ensureTJ()]).then(() => {
-      const W = [], G = [], F = [];
-      SEARCH.forEach((t, i) => {
-        const w = t.split(/\s+/).map(MZS.norm).filter(Boolean), n = TJ.w[i].length;
-        for (let k = 0; k < w.length - 1 && w.length > n; k++) if ((w[k] === 'بعد' && w[k + 1] === 'ما') || (w[k] === 'ال' && w[k + 1] === 'ياسين')) w.splice(k, 2, w[k] === 'ال' ? 'الياسين' : 'بعدما');
-        while (w.length > n) w.splice(n - 1, 2, w[n - 1] + w[n]);
-        while (w.length < n) w.push(MZS.norm(TJ.w[i][w.length][0]));
-        F.push(W.length); w.forEach((x) => { W.push(x); G.push(i + 1); });
-      });
-      F.push(W.length);
-      return (Q = { W, G, F, key: (p) => G[p] + ':' + (p - F[G[p] - 1] + 1), pos: (g, i) => F[g - 1] + Math.max(1, i) - 1 });
+    return qP = qP || Promise.all([MHOff.refText(), ensureTJ()]).then(([d]) => {
+      const ay = d.w.map((x) => x.split(' ')), G = [], F = [];
+      ay.forEach((w, i) => { F.push(G.length); for (let k = 0; k < w.length; k++) G.push(i + 1); });
+      F.push(G.length);
+      const ref = new MZS.Ref(ay, d.audh);
+      return (Q = { ref, N: G.length, G, F, key: (p) => G[p] + ':' + (p - F[G[p] - 1] + 1), pos: (g, i) => F[g - 1] + Math.max(1, i) - 1 });
     }).catch((e) => { qP = null; throw e; });
   }
   const tjWord = (g, i) => (TJ && TJ.w[g - 1] && TJ.w[g - 1][i - 1] ? TJ.w[g - 1][i - 1][0] : '');
@@ -2282,7 +2383,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
     const k = wkey(w); if (w.dataset.i === '0') return;
     const e = (ST.ts && ST.ts.line === 'off') ? 0 : ERR[k] || 0, m = TS.on ? TS.mk.get(k) : null;
     w.classList.toggle('e1', e === 1); w.classList.toggle('e2', e > 1);
-    w.classList.toggle('rv', TS.on && (TS.rv.has(k) || TS.peek.has(k)));
+    w.classList.toggle('rv', TS.on && TS.rv.has(k));
     w.classList.toggle('ok', m === 'ok' || m === 'fix'); w.classList.toggle('bad', m === 'bad' || m === 'miss');
     w.classList.toggle('soft', m === 'soft' || m === 'hint'); w.classList.toggle('now', TS.on && TS.now === k);
   }
@@ -2305,7 +2406,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   let flipT = 0;
   function tsFollow(wait) {
     const S = TS.S; if (!S || S.pos == null || !Q) return;
-    const p = Math.min(S.pos, Q.W.length - 1), old = TS.now; TS.now = Q.key(p); paintKeys([old, TS.now]);
+    const p = Math.min(S.pos, Q.N - 1), old = TS.now; TS.now = Q.key(p); paintKeys([old, TS.now]);
     const pg = pageOfG(Q.G[p]);
     clearTimeout(flipT);
     if (!slotPages(slotOf(cur)).includes(pg)) flipT = setTimeout(() => { if (TS.on && TS.S === S) goPage(pg, true); }, wait ? 1600 : 150);
@@ -2328,42 +2429,43 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
 
   // ---------- الجلسة ----------
   function tsNewSession(pos) {
-    const o = tsO(), S = new MZS.Session(Q.W, { pos, near: Q.F[firstGidOfPage(firstOfSlot(slotOf(cur))) - 1], hadr: o.hadr && TS.mode !== 'read', read: TS.mode === 'read' });
+    const o = tsO(), S = new MZS.Session(Q.ref, { pos, near: Q.F[firstGidOfPage(firstOfSlot(slotOf(cur))) - 1], hadr: o.hadr && TS.mode !== 'read', read: TS.mode === 'read' });
     S.mode = TS.mode; S.base = new Map(); S.hand = new Set(); S.t0 = Date.now();
+    S.said1 = new Set(); S.wrong = new Set();
     S.onMark = (p, v) => {
       const k = Q.key(p);
-      if (S.mode !== 'read') TS.mk.set(k, v);
-      TS.rv.add(k); TS.peek.delete(k); paintKeys([k]);
-      if (v === 'bad' || v === 'miss') S.fresh = S.fresh ?? p;
+      if (v == null) { TS.mk.delete(k); TS.rv.delete(k); } else { if (S.mode !== 'read') TS.mk.set(k, v); TS.rv.add(k); }
+      if (v === 'bad' || v === 'miss') S.wrong.add(p); else S.wrong.delete(p);
+      paintKeys([k]);
     };
     S.onLocate = (p) => { S.said = `عرفتُ موضعك: ${refT(Q.G[p])}`; };
     S.onJump = (a, b) => { S.said = `انتقلتَ إلى ${refT(Q.G[b])}${b > a ? '، ولم تُحسب الآيات بينهما' : ''}`; };
     TS.S = S;
   }
-  function tsHeard(text, o) {
+  // آخر ما سُمع من الكلمات، ليطمئن القارئ أن صوته يصل
+  function tsTail(p) {
+    const a = []; for (let q = p - 1; q >= 0 && q > p - 6; q--) { if (!TS.rv.has(Q.key(q))) break; const k = Q.key(q).split(':'); a.unshift(tjWord(+k[0], +k[1])); }
+    $('#tsHeard').textContent = a.length ? a.join(' ') : '';
+  }
+  // نظرة كل ثانية أثناء القراءة (final=false)، ثم الحكم عند السكتة (final=true)
+  function tsHeard(h, o) {
     const S = TS.S; if (!S || !TS.on) return;
-    if (!text) { if (/^أفهم/.test($('#tsMsg').textContent)) tsStatus('أستمع إليك… تابع القراءة'); return; }
-    $('#tsHeard').textContent = '«' + text.trim() + '»';
-    S.said = ''; S.fresh = null;
-    const old = [...TS.peek]; TS.peek.clear();
-    const r = S.feed(text, o); paintKeys(old);
-    if (r.st === 'wait') { tsStatus('أبحث عن موضعك، تابع القراءة…'); return; }
-    const bad = S.fresh != null && S.mode !== 'read';
-    if (bad) {
-      const p = S.fresh, k = Q.key(p).split(':'), w = tjWord(+k[0], +k[1]);
-      tsStatus(S.marks.get(p) === 'miss' ? `لم أسمع «${w}»` : `انتبه إلى «${w}»`, true); tsAlert();
+    if (!h.t) return;
+    TS.heardAt = Date.now(); S.said = '';
+    const before = new Set(S.wrong), r = S.hear(h, o);
+    if (r.st === 'none') return;
+    if (r.st === 'wait') { tsStatus(h.t.length < 14 ? 'أسمعك… تابع القراءة' : 'أسمعك، تابع حتى أعرف موضعك…'); return; }
+    // الخطأ يُنبَّه عليه بعد أن يثبت في نظرتين، أو عند السكتة
+    const fresh = S.mode === 'read' ? [] : [...S.wrong].filter((p) => !S.said1.has(p) && (o.final || before.has(p))).sort((a, b) => a - b);
+    fresh.forEach((p) => S.said1.add(p));
+    if (fresh.length) {
+      const p = fresh[0], k = Q.key(p).split(':'), w = tjWord(+k[0], +k[1]);
+      tsStatus(S.marks.get(p) === 'miss' ? `لم أسمع «${w}»` : `انتبه إلى «${w}»`, true); TS.badAt = Date.now(); tsAlert();
     } else if (S.said) tsStatus(S.said);
     else if (r.st === 'unclear') tsStatus('لم أتبيّن قراءتك هنا، أعد من الكلمة المظللة');
-    else if (r.st === 'ok') tsStatus(S.mode === 'read' ? 'أتابعك…' : 'صحيح، تابع ✓');
-    if (S.pos != null) { ST.ts.last = { p: Math.min(S.pos, Q.W.length - 1), g: Q.G[Math.min(S.pos, Q.W.length - 1)] }; save(); tsFollow(bad); }
-    if (S.pos >= Q.W.length) tsFinish();
-  }
-  // نظرة أثناء القراءة: تظهر الكلمات التي سُمعت صحيحة قبل أن يسكت القارئ
-  function tsPeek(text) {
-    const S = TS.S; if (!S || !TS.on || S.pos == null) return;
-    const ps = S.peek(text); if (!ps.length) return;
-    const old = TS.now; ps.forEach((p) => TS.peek.add(Q.key(p)));
-    TS.now = Q.key(Math.min(ps[ps.length - 1] + 1, Q.W.length - 1)); paintKeys([old, TS.now, ...TS.peek]);
+    else if (Date.now() - (TS.badAt || 0) > 2500) tsStatus(S.mode === 'read' ? 'أتابعك…' : 'أتابعك، أحسنت ✓');
+    if (S.pos != null) { const q = Math.min(S.pos, Q.N - 1); ST.ts.last = { p: q, g: Q.G[q] }; if (o.final) save(); tsTail(S.pos); tsFollow(fresh.length > 0); }
+    if (S.pos >= Q.N && o.final) tsFinish();
   }
   function tsHint() {
     const S = TS.S;
@@ -2376,7 +2478,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   }
   function tsNextAyah() {
     const S = TS.S;
-    if (S && S.pos != null && S.mode === 'ghayb') { const g = Q.G[S.pos]; while (S.pos < Q.W.length && Q.G[S.pos] === g) S.hint(); tsStatus(`كُشفت الآية ${AR(G2A[g])}`); tsFollow(); return; }
+    if (S && S.pos != null && S.mode === 'ghayb') { const g = Q.G[S.pos]; while (S.pos < Q.N && Q.G[S.pos] === g) S.hint(); tsStatus(`كُشفت الآية ${AR(G2A[g])}`); tsFollow(); return; }
     const w = tsFirstHidden(); if (!w) { stepPage(1); return; }
     tsWords().filter((x) => x.dataset.g === w.dataset.g).forEach(tsReveal); tsScrollTo(w);
     tsStatus(refT(+w.dataset.g));
@@ -2384,7 +2486,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   // تلميح كلمة بالضغط على موضعها
   function tsTap(w) {
     const S = TS.S, k = wkey(w);
-    if (S && S.pos != null && Q) { const p = Q.pos(+w.dataset.g, +w.dataset.i); if (p >= S.pos) S.set(p, 'hint'); }
+    if (S && S.pos != null && Q) { const p = Q.pos(+w.dataset.g, +w.dataset.i); if (p >= S.pos) S.tap(p); }
     TS.rv.add(k); paintKeys([k]);
   }
   function tsLayout() {
@@ -2393,7 +2495,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       setOff((slotOf(cur) - 1) * reader.clientWidth, false);
     }, 60);
   }
-  function tsClear() { TS.rv.clear(); TS.mk.clear(); TS.peek.clear(); TS.now = null; TS.S = null; $('#tsHeard').textContent = ''; }
+  function tsClear() { TS.rv.clear(); TS.mk.clear(); TS.now = null; TS.S = null; $('#tsHeard').textContent = ''; }
   function tsSet(on) {
     if (on === TS.on) return;
     TS.on = on;
@@ -2407,64 +2509,47 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   }
 
   // ---------- الميكروفون ----------
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const micErr = (x) => (x && (x.name === 'NotAllowedError' || x.name === 'SecurityError') ? 'لم يُسمح بالميكروفون. اسمح به من إعدادات المتصفح لهذا الموقع ثم أعد المحاولة'
-    : x && x.name === 'NotFoundError' ? 'لم أجد ميكروفونًا متصلًا بالجهاز' : 'تعذّر تشغيل التسميع على هذا الجهاز؛ أغلق التطبيقات الأخرى وأعد المحاولة، أو اكشف بيدك');
-  const tsReady = () => { const S = TS.S; tsStatus(S && S.pos != null ? `أستمع إليك… اقرأ من ${refT(Q.G[Math.min(S.pos, Q.W.length - 1)])}` : 'أستمع إليك… اقرأ من أي موضع وسأعرفه'); };
+  const micErr = (x) => {
+    const n = String((x && (x.name + ' ' + x.message)) || x);
+    if (/NotAllowed|Security|Permission/.test(n)) return IS_IOS ? 'لم يُسمح بالميكروفون. من إعدادات الآيفون ← Safari ← الميكروفون ← «سماح»، ثم افتح المحفظ من جديد'
+      : 'لم يُسمح بالميكروفون. اضغط الرمز بجانب عنوان الموقع ← الأذونات ← الميكروفون ← «سماح»، ثم أعد المحاولة';
+    if (/NotFound/.test(n)) return 'لم أجد ميكروفونًا متصلًا بالجهاز';
+    if (/NotReadable|Abort/.test(n)) return 'الميكروفون مشغول بتطبيق آخر (اتصال أو تسجيل). أغلقه ثم أعد المحاولة';
+    if (/NoMedia/.test(n)) return 'هذا المتصفح لا يتيح الميكروفون. افتح المحفظ من Chrome أو Safari';
+    if (/missing/.test(n)) return 'ملفات التسميع ناقصة على جهازك. نزّلها من جديد من «خيارات»';
+    return 'تعذّر تشغيل التسميع على هذا الجهاز (' + ((x && x.message) || n).slice(0, 50) + '). أغلق التطبيقات الأخرى وأعد المحاولة';
+  };
+  const tsReady = () => { const S = TS.S; tsStatus(S && S.pos != null ? `أستمع إليك… اقرأ من ${refT(Q.G[Math.min(S.pos, Q.N - 1)])}` : 'أستمع إليك… اقرأ من أي موضع وسأعرفه'); };
   function micOn(rec) { TS.rec = rec; TS.listening = true; TS.auto = false; $('#tsMic').classList.add('on'); $('#tsMic span').textContent = 'إيقاف مؤقت'; applyWake(); }
   function tsMicStart(init) {
     if (TS.listening) return;
     if (Player && Player.stop) Player.stop();
     const prep = init ? init() : ensureQ().then(() => { if (TS.on && !TS.S) tsNewSession(null); });
     prep.catch(() => { tsMicStop(); tsStatus('تعذّر تحميل بيانات النص'); });
-    if ((TS.how === 'local' || !SR || IS_IOS || navigator.onLine === false) && MHOff.voice) micLocal(prep);
-    else if (SR && !IS_IOS && navigator.onLine !== false) micNet(prep);
-    else { tsSet(false); openTS(); }
+    if (MHOff.voice) micLocal(prep); else { tsSet(false); openTS(); }
   }
   function micLocal(prep) {
     tsStatus('جارٍ التحضير… أول مرة تأخذ بضع ثوانٍ');
     const rec = { stop() { this.off = true; if (this.m) this.m.stop(); } }; micOn(rec);
+    let ready = false; const lvl = $('#tsLvl');
     const p = MHOff.listen((e) => {
       if (!TS.on) return;
-      if (e.t === 'busy') { const m = $('#tsMsg'); if (TS.rec === rec && m && !m.classList.contains('alert')) tsStatus('أفهم ما قرأتَ… تابع القراءة'); }
-      else if (e.t === 'live') tsPeek(e.text);
-      else if (e.t === 'heard') tsHeard(e.text, { cut: e.cut, conf: e.conf });
+      if (e.t === 'lvl') {
+        if (TS.rec !== rec) return;
+        lvl.style.setProperty('--v', e.v.toFixed(2));
+        if (e.quiet > 4 && Date.now() - (TS.heardAt || 0) > 4000) { tsStatus('لا يصلني صوت. تأكّد أن الميكروفون غير مكتوم وليس مشغولًا بتطبيق آخر', true); rec.mute = true; } else if (rec.mute && !e.quiet) { rec.mute = false; if (ready) tsReady(); }
+      } else if (e.t === 'mic') { if (!ready && TS.rec === rec) tsStatus('الميكروفون يعمل، ابدأ القراءة…'); }
+      else if (e.t === 'live') tsHeard(e.h, { final: false });
+      else if (e.t === 'heard') tsHeard(e.h, { final: true, cut: e.cut });
       else if (e.t === 'done') { if (TS.done) TS.done(); }
-      else if (e.t === 'ended' && TS.rec === rec) { tsMicStop(); tsStatus('توقّف الميكروفون، اضغط «متابعة»'); }
-      else if (e.t === 'silent' && TS.rec === rec) { tsMicStop(); tsStatus('الميكروفون متوقف، اضغط «متابعة»'); }
+      else if (e.t === 'ended' && TS.rec === rec) { tsMicStop(); tsStatus('توقّف الميكروفون، اضغط «متابعة»', true); }
+      else if (e.t === 'silent' && TS.rec === rec) { tsMicStop(); tsStatus('الميكروفون لا يرسل صوتًا، اضغط «متابعة» لنعيد فتحه', true); }
     });
-    Promise.all([p, prep]).then(([m]) => { rec.m = m; if (rec.off || TS.rec !== rec) { m.stop(); return; } tsReady(); })
+    Promise.all([p, prep]).then(([m]) => { rec.m = m; if (rec.off || TS.rec !== rec) { m.stop(); return; } ready = true; tsReady(); })
       .catch((x) => { p.then((m) => m.stop()).catch(() => null); if (TS.rec === rec) { tsMicStop(); tsStatus(micErr(x)); } });
   }
-  function micNet(prep) {
-    tsStatus('جارٍ التحضير…');
-    const rec = new SR();
-    rec.lang = 'ar-SA'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
-    rec.onresult = (e) => {
-      if (!TS.on || !TS.S) return;
-      let live = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) tsHeard(r[0].transcript, { conf: 0.85 }); else live += r[0].transcript + ' '; }
-      if (live) { $('#tsHeard').textContent = live + '…'; tsPeek(live); }
-    };
-    rec.onerror = (e) => {
-      const M = {
-        'not-allowed': 'لم يُسمح بالميكروفون. اسمح به من إعدادات المتصفح لهذا الموقع ثم أعد المحاولة',
-        'service-not-allowed': 'خدمة التعرّف على الصوت غير متاحة هنا. نزّل التسميع على جهازك من زر «خيارات»',
-        'network': 'انقطع الإنترنت. نزّل التسميع على جهازك ليعمل بغيره',
-        'audio-capture': 'لم أجد ميكروفونًا متصلًا بالجهاز',
-        'language-not-supported': 'المتصفح لا يدعم العربية. نزّل التسميع على جهازك من زر «خيارات»',
-      };
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
-      if (TS.rec === rec) tsMicStop();
-      tsStatus(M[e.error] || 'تعذّر الاستماع، أعد المحاولة');
-    };
-    rec.onend = () => { if (TS.done) TS.done(); if (TS.listening && TS.rec === rec) { try { rec.start(); } catch (x) { tsMicStop(); } } };
-    micOn(rec);
-    try { rec.start(); } catch (x) { tsMicStop(); tsStatus('تعذّر تشغيل الميكروفون'); return; }
-    prep.then(() => { if (TS.rec === rec) tsReady(); }).catch(() => null);
-  }
   function tsMicStop() {
-    const was = TS.listening; TS.listening = false;
+    const was = TS.listening; TS.listening = false; $('#tsLvl').style.setProperty('--v', 0);
     const b = $('#tsMic'); if (b) { b.classList.remove('on'); $('span', b).textContent = TS.S ? 'متابعة' : 'سمّع بصوتك'; }
     const r = TS.rec; TS.rec = null;
     if (r) { try { r.stop(); } catch (x) { /* */ } }
@@ -2499,7 +2584,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
       ${all && !wrong.length ? '<div class="empty-msg">قراءة صحيحة كلها، بارك الله فيك</div>' : ''}
       ${S.mode === 'ghayb' && !S.hadr && E + c.fix + c.hint ? '<div class="hint">حُفظت هذه المواضع في «أخطائي»، ويزول الخط عنها كلما قرأتها صحيحة.</div>' : ''}
       ${[...by].slice(0, 60).map(([g, ws]) => { const m = new Map(ws); return `<button class="ts-ay" data-ts="see" data-g="${g}"><small>${refT(g)}</small><span class="amq">${TJ.w[g - 1].map((d, i) => (m.has(i + 1) ? `<i class="m-${m.get(i + 1)}">${esc(d[0])}</i>` : esc(d[0]))).join(' ')}</span><small>${[...new Set(ws.map((x) => lab[x[1]]))].join('، ')}</small></button>`; }).join('')}
-      <div class="ts-warn">يقارن التسميعُ الكلمات فقط، ولا يحكم على الحركات والتجويد، وقد يخطئ في السمع. إن ظُلمت كلمة فالمسها ثم «لم أخطئ فيها».</div>
+      <div class="ts-warn">يقارن التسميعُ حروف الكلمات، ولا يحكم على الحركات والتجويد، وقد يخطئ في السمع. إن ظُلمت كلمة فالمسها ثم «لم أخطئ فيها».</div>
       <div class="nav-row">${end ? '<button class="btn" data-ts="again">من جديد</button><button class="btn pri" data-ts="end">تم</button>' : '<button class="btn" data-ts="finish">إنهاء التسميع</button><button class="btn pri" data-ts="close">متابعة</button>'}</div>`);
   }
 
@@ -2522,12 +2607,11 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   }
   function tsGo() {
     const b = $('#tsGo'); if (!b) return;
-    const o = tsO(), net = SR && !IS_IOS && navigator.onLine !== false, get = MHOff.HAS && !MHOff.voice;
-    const pc = MHOff.getting; clearTimeout(tsGo.t);
+    const o = tsO(), pc = MHOff.getting; clearTimeout(tsGo.t);
     b.innerHTML = (MHOff.voice ? `<button class="btn pri" data-ts="go" data-v="local" style="width:100%">${TS.on ? 'ابدأ من جديد' : 'ابدأ'}</button>`
-      : pc != null ? `<div style="font-size:14px;text-align:center">ينزل التسميع إلى جهازك: ${AR(pc)}٪</div><div class="prog"><i style="width:${pc}%"></i></div>`
-        : get ? `<button class="btn pri" data-ts="get" style="width:100%">نزّل التسميع على جهازك (${MHOff.size})</button><p class="hint">مرة واحدة، ثم يعمل بلا إنترنت، ولا يخرج صوتك من جهازك.</p>` : '')
-      + (!MHOff.voice && net ? '<button class="btn" data-ts="go" data-v="net" style="width:100%;margin-bottom:8px">ابدأ الآن عبر الإنترنت</button><p class="hint">تُرسل القراءة إلى خدمة المتصفح، ودقتها أقل.</p>' : '')
+      : pc != null ? `<div style="font-size:14px;text-align:center">ينزل التسميع إلى جهازك: ${AR(pc)}٪</div><div class="prog"><i style="width:${pc}%"></i></div><p class="hint">مرة واحدة فقط، ثم يعمل بلا إنترنت.</p>`
+        : MHOff.HAS ? `<button class="btn pri" data-ts="get" style="width:100%">نزّل التسميع على جهازك (${MHOff.size})</button><p class="hint">مرة واحدة، ثم يعمل بلا إنترنت، ولا يخرج صوتك من جهازك.</p>`
+          : '<p class="hint">هذا المتصفح لا يسمح بالتسميع. افتح المحفظ من Chrome أو Safari.</p>')
       + (o.mode === 'ghayb' ? '<button class="btn" data-ts="go" data-v="hand" style="width:100%;margin-top:8px">بلا ميكروفون: أكشف الكلمات بيدي</button>' : '');
     if (pc != null) tsGo.t = setTimeout(tsGo, 500);
   }
@@ -2560,7 +2644,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   // يُطلب الميكروفون داخل اللمسة نفسها، لأن الآيفون يشترط ذلك
   function tsGoNow(how) {
     const f = tsFrom, L = tsO().last;
-    popUI();
+    if (topUI() === 'sheet') popUI();
     const from = () => (f === 'any' ? null : f === 'page' ? Q.F[firstGidOfPage(firstOfSlot(slotOf(cur))) - 1] : f === 'last' ? (L ? L.p : null) : Q.pos(f.g, f.i));
     if (TS.on) tsSet(false);
     tsSet(true); tsFrom = 'any';
@@ -2654,6 +2738,32 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px;b
   $('#tsOpt').onclick = () => (TS.mr ? tsRecord() : openTS());
   $('#tsEnd').onclick = tsFinish;
   $('#btnView').onclick = openView;
+
+  // ---------- الشريط السفلي ----------
+  const VI = {"read": "<svg viewBox=\"0 0 24 24\"><path d=\"M6 3.500h11.500V20.500H6.500A2 2 0 0 1 4.500 18.500V5.500a2 2 0 0 1 1.500-2zM8.500 8h6M8.500 11.500h6\"/></svg>", "nazar": "<svg viewBox=\"0 0 24 24\"><path d=\"M2.500 12s3.500-6 9.500-6 9.500 6 9.500 6-3.500 6-9.500 6-9.500-6-9.500-6z\"/><circle cx=\"12\" cy=\"12\" r=\"2.600\"/></svg>", "ghayb": "<svg viewBox=\"0 0 24 24\"><rect x=\"9\" y=\"3.500\" width=\"6\" height=\"10.500\" rx=\"3\"/><path d=\"M6 11a6 6 0 0 0 12 0\"/><path d=\"M12 17v3.500M9 20.500h6\"/></svg>", "gear": "<svg viewBox=\"0 0 24 24\"><path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/></svg>"};
+  const vClose = () => { $('#vPick').classList.add('hidden'); $('#vScrim').classList.add('hidden'); $('#bbVoice').setAttribute('aria-expanded', 'false'); botUI(); };
+  function vDraw() {
+    const o = tsO();
+    $('#vPick').innerHTML = TS_MODES.map(([k, t, d]) => `<div class="vrow"><button class="vb ${o.mode === k ? 'on' : ''}" role="menuitem" data-vm="${k}">${VI[k]}<span><b>${t}</b><small>${d}</small></span></button><button class="vg" data-vs="${k}" aria-label="إعدادات «${t}»">${VI.gear}</button></div>`).join('')
+      + `<div class="vspd"><span>سرعة التسميع</span><div><button data-vh="0" class="${o.hadr ? '' : 'on'}">مرتّل</button><button data-vh="1" class="${o.hadr ? 'on' : ''}">حدر</button></div></div>`;
+  }
+  function vOpen() { if (!$('#vPick').classList.contains('hidden')) { vClose(); return; } if (MHOff.voice) { MHOff.warm(); ensureQ().catch(() => null); } vDraw(); $('#vPick').classList.remove('hidden'); $('#vScrim').classList.remove('hidden'); $('#bbVoice').setAttribute('aria-expanded', 'true'); botUI(); }
+  $('#vPick').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; const o = tsO();
+    if (b.dataset.vh) { o.hadr = b.dataset.vh === '1'; save(); vDraw(); return; }
+    o.mode = b.dataset.vm || b.dataset.vs; save(); vClose();
+    if (b.dataset.vs) { openTS(); return; }
+    tsFrom = 'any';
+    // يبدأ من اللمسة نفسها؛ وإن لم ينزل التسميع بعد نزّلناه أولًا
+    if (MHOff.voice) tsGoNow('local'); else { openTS(); if (MHOff.getting == null && MHOff.HAS) { MHOff.voiceGet().then(tsGo); tsGo(); } }
+  });
+  $('#vScrim').onclick = vClose;
+  const botUI = () => { $('#bbVoice').classList.toggle('on', !$('#vPick').classList.contains('hidden')); $('#bbListen').classList.toggle('on', !!Player.g); };
+  $('#bbIndex').onclick = () => openIndex();
+  $('#bbView').onclick = openView;
+  $('#bbErr').onclick = () => { errOpen = 0; openErrs(); };
+  $('#bbVoice').onclick = vOpen;
+  $('#bbListen').onclick = () => openQari();
 
   // ---------- المواعيد والتذكير ومؤقت القراءة ----------
   function whatList() { return WHAT_LIST; }

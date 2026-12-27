@@ -1,6 +1,5 @@
-نموذج التعرّف على التلاوة: tarteel-ai/whisper-base-ar-quran (Apache-2.0)
-بصيغة ONNX من eventhorizon0/tarteel-ai-onnx-whisper-base-ar-quran (Apache-2.0).
-عُدّل هنا: قُصرت مفرداته على الحروف العربية، ومدة المقطع على ١٥ ثانية، وفُصل حساب cross.bin عن dec.bin.
-Modified from the original: vocabulary limited to Arabic tokens, 15-second window, cross-attention split into cross.bin.
+ملفات التسميع بلا إنترنت
+asr.bin      : HisnLabs/tajweed-v2 (Apache-2.0)، حُوّلت أوزان طبقتي الالتفاف إلى uint8 ليعمل في onnxruntime-web، والناتج مطابق للأصل
+ph-ref.json  : لفظ كلمات المصحف (حفص) بلا حركات قصيرة، مولَّد بمشروع quran-transcript (MIT)
+ort.js, ort.wasm : onnxruntime-web 1.17.3 (MIT)
 License: https://www.apache.org/licenses/LICENSE-2.0
-ort.js / ort.wasm: onnxruntime-web 1.17.3 (MIT), Microsoft.
