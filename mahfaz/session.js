@@ -111,7 +111,10 @@ class Session{
     let gk=0,bk=0;for(const[w,k]of this.marks)if(w<base)k==='ok'||k==='fix'?gk++:bk++;
     const trust=gk>=8&&bk<=gk*.15;   // قارئ يُسمع بوضوح من أول الجلسة
     const clear=c=>{const n=gs-c.n,o=go-Math.min(c.ok,c.n);return n>=(trust?2:7)&&o/n>=.86};
-    for(const w of N){if(w>stop)break;const c=C.get(w);if(!R.W[w])continue;const rt=c.ok/Math.max(.5,c.n);let k;
+    let end=Math.min(stop,lastOk);
+    // آخر كلمتين تظهران فور اكتمال حروفهما، ولا يُنتظر ما بعدهما
+    const now=w=>{const c=C.get(w);return !!c&&!c.cutPass&&c.ok>=c.n-.01&&!(c.hard||c.near||c.ins||c.weak||c.tail)};
+    for(const w of N){if(w>stop){if(R.W[w]&&(final&&!cut||!now(w)))break;if(R.W[w])M.set(w,'ok');if(end===w-1)end=w;continue}const c=C.get(w);if(!R.W[w])continue;const rt=c.ok/Math.max(.5,c.n);let k;
       const E1=w===first&&(edge||!this.fresh&&w<base),last=w===lastW||w===endW||c.cutPass;
       if(!c.n)k='ok';else if(c.ok===0||rt<.2)k=c.n<1.1&&(w===lastW||!c.hard)?'soft':(c.hard+c.near+c.ins>0&&c.ins>1?'bad':'miss');
       else{const bad=c.hard+(c.weak||0)*(rt<.6?.8:.4)+(c.near||0)*.35+(c.ins>=2?1:c.ins*.4)+(c.tail&&!last?.35:0);
@@ -128,7 +131,7 @@ class Session{
     for(let z=0;z<K.length;z++)if(wrong(M.get(K[z]))){let y=z;while(y+1<K.length&&wrong(M.get(K[y+1])))y++;
       const a=z?M.get(K[z-1]):'ok',b=y+1<K.length?M.get(K[y+1]):'ok',tail=K[y]===lastW&&(C.get(lastW).ok<C.get(lastW).n*.5);
       if(a==='soft'||b==='soft'||tail)for(let q=z;q<=y;q++)M.set(K[q],'soft');z=y}
-    this.apply(M,base,Math.min(stop,lastOk)+1,first,final);out.fresh=this.fresh;
+    for(const w of[...M.keys()])if(w>stop&&w>end)M.delete(w);this.apply(M,base,end+1,first,final);out.fresh=this.fresh;
     if(final){this.fresh=false;this.unc=false;this.close()}
     return out}
   apply(M,base,to,first,final){const S=this.seg;

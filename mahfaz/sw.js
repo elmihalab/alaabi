@@ -1,8 +1,8 @@
 // «المحفظ»: يفتح بلا نت، ويقرأ تلاوة الشيخ المحفوظة من الجهاز
-const C='mahfaz-app-6',A='mahfaz-audio',D='mahfaz-data';   // D: البيانات والخطوط، لا تُنزَّل من جديد مع كل إصدار
+const C='mahfaz-app-7',A='mahfaz-audio',D='mahfaz-data';   // D: البيانات والخطوط، لا تُنزَّل من جديد مع كل إصدار
 const NEED=["s/plex4.6010e7fd.woff2", "s/plex6.16734a5a.woff2", "s/plex7.04c730b4.woff2", "s/amiri.35f4f02b.woff2", "s/qbsml.6255487d.woff2", "d/tajweed.bf003075.json"],
   ALL=["s/plex4.6010e7fd.woff2", "s/plex6.16734a5a.woff2", "s/plex7.04c730b4.woff2", "s/naskh4.9cc2d2e9.woff2", "s/naskh7.d2d8e6b1.woff2", "s/amiri.35f4f02b.woff2", "s/qbsml.6255487d.woff2", "d/book-adhkar.796d212a.json", "d/book-anbiya.c94fcf08.json", "d/book-arbaeen.5ebac7c1.json", "d/book-qisas.80818151.json", "d/book-sira.8b647b66.json", "d/search.415a4622.json", "d/tafsir-muyassar.48bfb1cb.json", "d/tafsir-saadi.7298d657.json", "d/tajweed.bf003075.json"];
-const V='?v=6',FILES=['./','offline.js'+V,'session.js'+V,'hdr.woff2','icon.png','icon-192.png','icon-512.png','manifest.json'];
+const V='?v=7',FILES=['./','offline.js'+V,'session.js'+V,'hdr.woff2','icon.png','icon-192.png','icon-512.png','manifest.json'];
 self.addEventListener('install',e=>{ e.waitUntil((async()=>{
   const d=await caches.open(D); await Promise.all(NEED.map(async f=>{ if(!await d.match(f)) await d.add(f); }));
   await (await caches.open(C)).addAll(FILES.map(f=>new Request(f,{cache:'reload'}))); await self.skipWaiting(); })()); });

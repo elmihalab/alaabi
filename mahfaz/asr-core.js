@@ -51,6 +51,15 @@ class Rec{
     return{t,p,f,fi:f.map(x=>Math.round(x*50)),alt,m:fold(L,F,K)};   // fi: رقم إطار كل حرف
   }
 }
+/* نظرات متتابعة أثناء القراءة: يُسمع آخر ٤ ثوانٍ ونصف فقط ويوصل بما سُمع قبلها عند أوسع فراغ بين حرفين، فتظهر الكلمة فور نطقها ولو طال النفَس */
+class Live{
+  constructor(R){this.R=R;this.P=null}
+  async look(x){const F0=Math.floor(x.length/320),ws=Math.max(0,F0-225)&~1,h=await this.R.run(ws?x.subarray(ws*320):x),P=this.P,N={t:h.t,p:h.p,fi:h.fi.map(f=>f+ws),alt:h.alt.map(a=>[a[0]+ws,a[1],a[2]])};
+    if(ws&&P){let sm=ws+60,g=-1;for(let i=0;i<=P.fi.length;i++){const a=i?P.fi[i-1]:0,b=i<P.fi.length?P.fi[i]:F0,m=(a+b)/2;if(m>=ws+40&&m<=ws+100&&b-a>g){g=b-a;sm=m}}
+      const n=P.fi.filter(f=>f<sm).length;let k=N.fi.findIndex(f=>f>=sm);if(k<0)k=N.fi.length;if(n&&k<N.fi.length&&P.t[n-1]===N.t[k]&&N.fi[k]-P.fi[n-1]<5)k++;
+      N.t=P.t.slice(0,n)+N.t.slice(k);N.p=P.p.slice(0,n).concat(N.p.slice(k));N.fi=P.fi.slice(0,n).concat(N.fi.slice(k));N.alt=P.alt.filter(a=>a[0]<sm).concat(N.alt.filter(a=>a[0]>=sm))}
+    return this.P=N}
+}
 /* تقطيع الصوت عند السكتات. feed يعيد المقاطع المكتملة: {pcm, cut} وcut تعني أن القارئ لم يسكت بعد */
 const F=320;
 class Seg{
@@ -82,5 +91,5 @@ const pace=(x,k)=>{const n=Math.floor((x.length-1)/k),y=new Float32Array(n);for(
 const over=(m,d,k=1)=>like(m,d.h,d.a/k,d.b/k)-like(m,d.e,d.a/k,d.b/k);
 /* أقل ما فاق به المسموع في السمعات الثلاث، لكل كلمة. again(q): احتمالات الصوت نفسه بالسرعة q، ولا يُعاد السماع إلا عند الحاجة */
 async function weigh(m,at,min,again){const s=at.map(d=>!d?null:d.sure?1e3:over(m,d));for(const q of AGAIN){if(!s.some((v,i)=>v>=min&&!at[i].sure))break;const n=await again(q);at.forEach((d,i)=>{if(d&&!d.sure&&s[i]>=min)s[i]=Math.min(s[i],over(n,d,q))})}return s}
-root.MZ={weigh,over,Rec,Seg,mel,SR,pace,AGAIN};
+root.MZ={Live,weigh,over,Rec,Seg,mel,SR,pace,AGAIN};
 })(typeof self!=='undefined'?self:globalThis);

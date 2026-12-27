@@ -22,63 +22,83 @@ async function prep(){if(!LEN){const t=await B.search();LEN=t.map(x=>x.replace(/
 const mb=b=>{const m=b/1048576;return m>=1000?B.AR((m/1024).toFixed(1)).replace('.','٫')+' غيغابايت':B.AR(m<10?Math.max(.1,m).toFixed(1):Math.round(m)).replace('.','٫')+' ميغابايت'};
 const est=(r,a,b,light)=>{const q=REC[r]||[0,4000];let n=0;for(let g=a;g<=b;g++)n+=LEN[g-1];return n*(light&&q[0]?q[2]:q[1])};
 /* ===== تنزيل التلاوة ===== */
-let job=null;
-async function pull(u,tries=3){for(let i=1;;i++){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),60000);try{const r=await fetch(u,{signal:c.signal});if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const b=await r.arrayBuffer();if(b.byteLength<500)throw new Error('short');return b}finally{clearTimeout(t)}}catch(e){if(i>=tries)throw e;await new Promise(r=>setTimeout(r,800*i))}}}
+/* ينزل ملفًا. لا مهلة ما دام يصل منه شيء، فالإنترنت البطيء لا يُعدّ انقطاعًا */
+const LIVE=new Set();
+async function get1(u,idle=25000,on,sig){const c=new AbortController(),end=()=>c.abort();LIVE.add(c);if(sig)sig.addEventListener('abort',end);let t;const beat=()=>{clearTimeout(t);t=setTimeout(()=>c.abort(),idle)};beat();
+  try{const r=await fetch(u,{signal:c.signal});if(r.status===404)return null;if(!r.ok)throw new Error(r.status);const rd=r.body.getReader(),a=[];let n=0;for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);n+=value.length;beat();if(on)on(n)}
+    const w=+r.headers.get('content-length');if(n<500||(w&&!r.headers.get('content-encoding')&&n<w))throw new Error('short');const x=new Uint8Array(n);let o=0;for(const v of a){x.set(v,o);o+=v.length}return x.buffer}
+  finally{clearTimeout(t);LIVE.delete(c);if(sig)sig.removeEventListener('abort',end)}}
+/* انتظار قبل إعادة المحاولة، ويُقطع فور عودة الإنترنت أو الرجوع إلى التطبيق */
+const pause=ms=>new Promise(ok=>{const f=()=>{clearTimeout(t);removeEventListener('online',f);document.removeEventListener('visibilitychange',v);ok()},v=()=>{if(document.visibilityState==='visible')f()},t=setTimeout(f,ms);addEventListener('online',f);document.addEventListener('visibilitychange',v)});
+/* الآيفون يجمّد التنزيل حين يُترك التطبيق: عند الرجوع يُترك ما تجمّد ويُطلب من جديد */
+{let h=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')h=Date.now();else if(h&&Date.now()-h>4000){h=0;for(const c of[...LIVE])c.abort()}})}
+/* قائمة التنزيل محفوظة على الجهاز: لا تنتهي إلا بالاكتمال أو بزر «إيقاف»، وتُكمل وحدها بعد إغلاق التطبيق */
+let job=null;const QK='mz-q',qget=()=>{try{return JSON.parse(localStorage.getItem(QK)||'[]')}catch(e){return[]}},qset=q=>q.length?localStorage.setItem(QK,JSON.stringify(q)):localStorage.removeItem(QK);
+const ALLR=()=>B.RECITERS.map(x=>x[0]),who=r=>r==='*'?ALLR():[r],lite=r=>B.ST.light!==false&&REC[r]&&REC[r][0];
+// البسملة في أول السور هي الآية الأولى من الفاتحة
+const need=(r,a,b)=>{const o=[];if(!saved(r,1))o.push([r,1]);for(let g=a;g<=b;g++)if(g!==1&&!saved(r,g))o.push([r,g]);return o};
 async function download(r,a,b,name,on){
-  if(job){B.toast('انتظر حتى ينتهي التنزيل الحالي أو أوقفه');return}
-  if(navigator.onLine===false){B.toast('التنزيل يحتاج الإنترنت، وبعده يعمل من غيره');return}
-  const todo=[],light=B.ST.light!==false&&REC[r]&&REC[r][0];
-  // البسملة في أول السور هي الآية الأولى من الفاتحة
-  if(!saved(r,1))todo.push(1);for(let g=a;g<=b;g++)if(g!==1&&!saved(r,g))todo.push(g);
+  await prep();const todo=who(r).flatMap(x=>need(x,a,b));
   if(!todo.length){B.toast('محفوظة كلها على جهازك ✓');return}
+  if(navigator.onLine===false&&!on){B.toast('التنزيل يحتاج الإنترنت، وبعده يعمل من غيره');return}
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
-  try{const s=await navigator.storage.estimate();if(s.quota&&s.quota-s.usage<est(r,a,b,light)*1.05){B.toast('المساحة الفارغة في جهازك لا تكفي',4500);return}}catch(e){}
-  if(job)return;const j=job={r,name,n:todo.length,done:0,fail:0,stop:false,full:false};draw();
-  fetch('wt/'+r+'.json').catch(()=>{});   // توقيت الكلمات لإضاءتها دون إنترنت
-  const c=await caches.open(AC);
-  const work=async()=>{while(todo.length&&!j.stop){const g=todo.shift(),k=ref(g);try{
-      const x=(light&&await pull(`${EA}${light}/${k}.mp3`))||await pull(`${EA}${r}/${k}.mp3`);if(!x)throw new Error('404');
-      await c.put(key(r,k),new Response(x,{headers:{'content-type':'audio/mpeg','content-length':String(x.byteLength)}}));set(r).add(k);j.done++;
-    }catch(e){if(e&&e.name==='QuotaExceededError'){j.full=j.stop=true}else{j.fail++;if(j.fail>=12&&j.fail>j.done)j.stop=j.net=true}}
-    bar();if(on)on(j.done,j.n)}};
-  await Promise.all(Array.from({length:12},work));job=null;
-  B.toast(j.full?'امتلأت مساحة الجهاز، فتوقّف التنزيل. ما نزل محفوظ.':j.net?'انقطع الإنترنت. ما نزل محفوظ، وتستطيع الإكمال لاحقًا.':j.stop?'أوقفتَ التنزيل. ما نزل محفوظ.':j.fail?`بقيت ${B.AR(j.fail)} آية لم تنزل، اضغط «إكمال»`:`حُفظت ${name} بصوت ${B.recName(r)} ✓`,4500);draw();
-}
-async function remove(r,a,b){const c=await caches.open(AC);for(let g=a;g<=b;g++){const k=ref(g);if(set(r).has(k)&&!(g===1&&b!==6236)){await c.delete(key(r,k));set(r).delete(k)}}draw()}
+  try{const s=await navigator.storage.estimate(),z=todo.reduce((n,[x,g])=>n+est(x,g,g,lite(x)),0);if(s.quota&&s.quota-s.usage<z*1.05){B.toast(`يحتاج نحو ${mb(z)}، والمتاح في جهازك نحو ${mb(Math.max(0,s.quota-s.usage))}`,6000);return}}catch(e){}
+  const q=qget();if(!q.some(x=>x.r===r&&x.a===a&&x.b===b)){q.push({r,a,b,n:name});qset(q)}
+  if(job){if(!on){B.toast('أُضيفت إلى قائمة التنزيل، وتبدأ بعد الحالي');draw();return}job.on=on;while(job)await new Promise(k=>setTimeout(k,500));return}
+  await run(on)}
+async function run(on){
+  if(job||!HAS)return;await Promise.all([ready,prep()]);if(job)return;let msg='';
+  for(let q=qget();q.length;q=qget()){const{r,a,b,n}=q[0],todo=who(r).flatMap(x=>need(x,a,b)),j=job={r,name:n+(r==='*'?' بكل الأصوات':''),n:todo.length,done:0,fail:0,on,stop:false,full:false,wait:false,back:0,more:q.length-1};draw();B.wake();
+    for(const x of who(r))fetch('wt/'+x+'.json').catch(()=>{});   // توقيت الكلمات لإضاءتها دون إنترنت
+    const c=await caches.open(AC);
+    const work=async()=>{while(todo.length&&!j.stop){const it=todo.shift(),[x,g]=it,k=ref(g),l=lite(x);try{
+        const d=(l&&await get1(`${EA}${l}/${k}.mp3`))||await get1(`${EA}${x}/${k}.mp3`);if(!d){j.fail++;continue}
+        await c.put(key(x,k),new Response(d,{headers:{'content-type':'audio/mpeg','content-length':String(d.byteLength)}}));set(x).add(k);j.done++;j.back=0;j.wait=false;
+      }catch(e){if(e&&e.name==='QuotaExceededError'){j.full=j.stop=true;break}
+        // رفضه الموقع مرارًا (لا انقطاع): يُترك
+        if(e&&/^(\d+|short)$/.test(e.message)&&(it[2]=(it[2]||0)+1)>6){j.fail++;continue}
+        todo.unshift(it);if(j.stop)break;j.back=Math.min(j.back+1,8);j.wait=j.back>2||navigator.onLine===false;bar();await pause(navigator.onLine===false?20000:700*j.back+Math.random()*600)}
+      bar();if(j.on)j.on(j.done,j.n,j.wait)}};
+    await Promise.all(Array.from({length:12},work));
+    msg=j.full?'امتلأت مساحة الجهاز، فتوقّف التنزيل. ما نزل محفوظ.':j.stop?'أوقفتَ التنزيل. ما نزل محفوظ.':j.fail?`نزلت ${n}، وبقيت ${B.AR(j.fail)} آية غير متاحة`:`حُفظت ${n} ${r==='*'?'بكل الأصوات':'بصوت '+B.recName(r)} ✓`;
+    if(j.stop){qset([]);break}qset(qget().filter(x=>!(x.r===r&&x.a===a&&x.b===b)));B.toast(msg,4500);msg=''}
+  job=null;B.wake();if(msg)B.toast(msg,4500);draw()}
+async function remove(r0,a,b){const c=await caches.open(AC);for(const r of who(r0))for(let g=a;g<=b;g++){const k=ref(g);if(set(r).has(k)&&!(g===1&&b!==6236)){await c.delete(key(r,k));set(r).delete(k)}}draw()}
 /* ===== الصفحة ===== */
-let tab='surah';
-const count=(r,a,b)=>{let n=0;const s=have.get(r);if(s)for(let g=a;g<=b;g++)if(s.has(ref(g)))n++;return n};
-const row=(i,t,a,b)=>{const r=B.ST.reciter,n=count(r,a,b),all=b-a+1,full=n===all;
-  return`<div class="row" style="cursor:default"><span class="mid"><div class="t1">${t}</div><div class="t2">${full?'محفوظة على جهازك ✓':(n>(a===1?1:0)?`محفوظ ${B.AR(n)} من ${B.AR(all)} · `:'')+'نحو '+mb(est(r,a,b,B.ST.light!==false))}</div></span><button class="btn ${full?'':'pri'}" style="flex:none;min-width:84px;min-height:44px" data-off="${full?'del':'get'}" data-a1="${a}" data-b1="${b}" data-nm="${t}">${full?'حذف':n>(a===1?1:0)?'إكمال':'تنزيل'}</button></div>`};
-function bar(){const j=job,x=$('#offJob');if(!x)return;x.style.display=j?'':'none';if(!j)return;$('#offJobT').textContent=`${j.name}: ${B.AR(j.done)} من ${B.AR(j.n)} آية`;$('#offJobB').style.width=(100*j.done/j.n).toFixed(1)+'%'}
-function draw(){const L=$('#offList');if(!L)return;const r=B.ST.reciter,M=B.META;let h='';
+let tab='surah',all=false;const cur=()=>all?'*':B.ST.reciter;
+const count=(r0,a,b)=>{let n=0;for(const r of who(r0)){const s=have.get(r);if(s)for(let g=a;g<=b;g++)if(s.has(ref(g)))n++}return n};
+const size=(r0,a,b)=>who(r0).reduce((n,r)=>n+est(r,a,b,B.ST.light!==false),0);
+const row=(i,t,a,b)=>{const r=cur(),n=count(r,a,b),tot=(b-a+1)*who(r).length,full=n===tot,some=n>(a===1?who(r).length:0),wait=qget().some(x=>x.r===r&&x.a===a&&x.b===b);
+  return`<div class="row" style="cursor:default"><span class="mid"><div class="t1">${t}</div><div class="t2">${full?'محفوظة على جهازك ✓':(some?`محفوظ ${B.AR(n)} من ${B.AR(tot)} · `:'')+'نحو '+mb(size(r,a,b))}</div></span><button class="btn ${full?'':'pri'}" style="flex:none;min-width:84px;min-height:44px" ${wait&&!full?'disabled':''} data-off="${full?'del':'get'}" data-a1="${a}" data-b1="${b}" data-nm="${t}">${full?'حذف':wait?'ينزل…':some?'إكمال':'تنزيل'}</button></div>`};
+function bar(){const j=job,x=$('#offJob');if(!x)return;x.style.display=j?'':'none';if(!j)return;$('#offJobT').textContent=`${j.name}: ${B.AR(j.done)} من ${B.AR(j.n)} آية${j.more?` · بعدها ${B.AR(j.more)}`:''}${j.wait?' · بانتظار الإنترنت، ويُكمل وحده':''}`;$('#offJobB').style.width=(100*j.done/j.n).toFixed(1)+'%'}
+function draw(){const L=$('#offList');if(!L)return;const r=cur(),M=B.META;let h='';
   document.querySelectorAll('[data-otab]').forEach(b=>b.classList.toggle('on',b.dataset.otab===tab));
   if(tab==='all')h=row(0,'القرآن كاملًا',1,6236);
   else if(tab==='juz')for(let i=1;i<=30;i++){const[a,b]=B.juz(i);h+=row(i,'الجزء '+B.AR(i),a,b)}
   else{let g=1;M.surahs.forEach((s,i)=>{h+=row(i,'سورة '+s[0],g,g+s[1]-1);g+=s[1]})}
-  L.innerHTML=h;const l=$('#offLight');if(l)l.style.display=REC[r]&&REC[r][0]?'':'none';bar();voiceUI()}
+  L.innerHTML=h;const l=$('#offLight');if(l)l.style.display=r==='*'||REC[r]&&REC[r][0]?'':'none';bar();voiceUI()}
 async function open(){
   B.panel('العمل دون إنترنت',HAS?`
     <div class="set-g"><h3>صفحات المصحف</h3><div class="list" style="padding:12px"><div id="embStat" style="font-size:13.5px;line-height:1.8">…</div><div class="prog"><i id="embBar"></i></div><button class="btn pri" id="embBtn" style="width:100%">حفظ صفحات المصحف على هذا الجهاز</button><div class="off-n">نحو ١٠٠ ميغابايت، مرة واحدة. وبغيرها تظهر الآيات دون إنترنت بخط أميري.</div></div></div>
     <div class="set-g"><h3>التسميع بصوتك</h3><div class="list" style="padding:12px"><div id="offV" style="font-size:13.5px;line-height:1.8"></div><div class="prog" id="offVP"><i id="offVB"></i></div><button class="btn pri" id="offVBtn" style="width:100%"></button><div class="off-n">يسمع تلاوتك ويكشف الكلمات معك وأنت بلا إنترنت، ولا يخرج صوتك من جهازك. ينبّهك إلى الكلمة الناقصة أو المختلفة، ولا يحكم على التجويد والحركات.</div></div></div>
-    <div class="set-g"><h3>صوت الشيخ</h3><select class="sel" id="offRec">${B.RECITERS.map(([k,n])=>`<option value="${k}" ${k===B.ST.reciter?'selected':''}>${n}</option>`).join('')}</select>
+    <div class="set-g"><h3>صوت الشيخ</h3><select class="sel" id="offRec"><option value="*" ${all?'selected':''}>كل المشايخ (${B.AR(B.RECITERS.length)} صوتًا)</option>${B.RECITERS.map(([k,n])=>`<option value="${k}" ${!all&&k===B.ST.reciter?'selected':''}>${n}</option>`).join('')}</select>
     <button class="sw-row" id="offLight" style="width:100%"><span class="lbl">نسخة أصغر حجمًا</span><span class="sw ${B.ST.light!==false?'on':''}"></span></button>
-    <div id="offJob" class="list" style="padding:12px;display:none;position:sticky;top:0;z-index:2"><div id="offJobT" style="font-size:14px"></div><div class="prog"><i id="offJobB"></i></div><button class="btn" id="offStop" style="width:100%">إيقاف</button><div class="off-n">اترك هذه الصفحة مفتوحة حتى ينتهي.</div></div>
+    <div id="offJob" class="list" style="padding:12px;display:none;position:sticky;top:0;z-index:2"><div id="offJobT" style="font-size:14px"></div><div class="prog"><i id="offJobB"></i></div><button class="btn" id="offStop" style="width:100%">إيقاف</button><div class="off-n">إن انقطع الإنترنت أو أُغلق التطبيق يُكمل وحده من مكانه. والآيفون لا ينزّل إلا والتطبيق مفتوح.</div></div>
     <div class="seg" style="margin:10px 0"><button data-otab="surah">سورة</button><button data-otab="juz">جزء</button><button data-otab="all">القرآن كاملًا</button></div>
     <div class="list" id="offList"><div class="row">…</div></div></div>`:'<div class="set-g"><p>هذا المتصفح لا يسمح بالحفظ على الجهاز. افتح المحفظ من Chrome أو Safari.</p></div>');
   if(!HAS)return;
   B.fonts();await Promise.all([ready,prep()]);draw();
-  $('#offRec').onchange=e=>{B.ST.reciter=e.target.value;B.save();B.playerUI();draw()};
+  $('#offRec').onchange=e=>{all=e.target.value==='*';if(!all){B.ST.reciter=e.target.value;B.save();B.playerUI()}draw()};
   $('#offLight').onclick=()=>{B.ST.light=B.ST.light===false;B.save();$('#offLight .sw').classList.toggle('on',B.ST.light);draw()};
   $('#offStop').onclick=()=>{if(job)job.stop=true};
   document.querySelectorAll('[data-otab]').forEach(b=>b.onclick=e=>{e.stopPropagation();tab=b.dataset.otab;draw()});
-  $('#offList').onclick=e=>{const b=e.target.closest('[data-off]');if(!b)return;const r=B.ST.reciter,x=+b.dataset.a1,y=+b.dataset.b1;
+  $('#offList').onclick=e=>{const b=e.target.closest('[data-off]');if(!b)return;const r=cur(),x=+b.dataset.a1,y=+b.dataset.b1;
     if(b.dataset.off==='get')download(r,x,y,b.dataset.nm);else if(b.dataset.sure)remove(r,x,y);else{b.dataset.sure=1;b.textContent='تأكيد الحذف'}};
 }
 /* ===== التسميع على الجهاز ===== */
 /* النموذج ستّ قطع: تنزل معًا، وما نزل لا يُعاد إذا انقطع الإنترنت */
 const PARTS=[0,1,2,3,4,5].map(i=>['m/asr1-'+i+'.bin',i<5?3900000:23174019-5*3900000]);
-const VF=[...PARTS,['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=6',0],['asr-worker.js?v=6',0]],VT=VF.reduce((a,x)=>a+x[1],0);
+const VF=[...PARTS,['m/ort.wasm',10551547],['m/ort.js',57828],['m/ph-ref.json',713708],['asr-core.js?v=7',0],['asr-worker.js?v=7',0]],VT=VF.reduce((a,x)=>a+x[1],0);
 let vjob=null,W=null,wait=null,vok=false;
 const vkey=p=>new URL(p,location.href).href;
 const vready=(async()=>{if(!HAS)return;try{caches.delete('mahfaz-voice-1');const c=await caches.open(VC);
@@ -101,10 +121,9 @@ async function voiceGet(on,quiet){
   j.p=(async()=>{try{const c=await caches.open(VC);
     const todo=[...VF],n={},sum=()=>{j.got=Object.values(n).reduce((a,x)=>a+x,0);voiceUI();if(on)on(j.got/VT)};
     const work=async()=>{while(todo.length){const[p,z]=todo.shift();if(await c.match(vkey(p))){n[p]=z;continue}
-      for(let i=1;;i++){try{n[p]=0;const r=await fetch(p,{signal:j.c.signal});if(!r.ok)throw new Error(r.status);const rd=r.body.getReader(),a=[];let k=0;
-          for(;;){const{done,value}=await rd.read();if(done)break;a.push(value);k+=value.length;n[p]=Math.min(k,z);sum()}
-          if(z&&k!==z)throw new Error('size');await c.put(vkey(p),new Response(new Blob(a)));break}
-        catch(e){if(j.c.signal.aborted||i>=4||(e&&e.name==='QuotaExceededError')){todo.length=0;throw e}await new Promise(r=>setTimeout(r,1000*i))}}}};
+      for(let i=1;;i++){try{n[p]=0;const d=await get1(p,25000,k=>{n[p]=Math.min(k,z);sum()},j.c.signal);if(!d||z&&d.byteLength!==z)throw new Error('size');
+          await c.put(vkey(p),new Response(d));break}
+        catch(e){const http=e&&/^(\d+|size|short)$/.test(e.message);if(j.c.signal.aborted||(e&&e.name==='QuotaExceededError')||http&&i>=5){todo.length=0;throw e}await pause(navigator.onLine===false?20000:Math.min(12000,1000*i))}}}};
     await Promise.all([work(),work(),work(),work()]);
     vok=true;try{navigator.storage.persist()}catch(e){}return true}
   catch(e){if(j.c.signal.aborted)localStorage.setItem('mz-vno','1');if(!quiet||j.c.signal.aborted)B.toast(j.c.signal.aborted?'أُوقف التنزيل':e&&e.name==='QuotaExceededError'?'مساحة الجهاز لا تكفي':'انقطع التنزيل، تأكّد من الإنترنت وأعد المحاولة',4500);return false}
@@ -114,7 +133,7 @@ const voiceAuto=async()=>{await vready;if(HAS&&!vok&&!vjob&&!localStorage.getIte
 addEventListener('online',()=>setTimeout(voiceAuto,2000));
 function engine(){if(wait)return wait;return wait=(async()=>{
   const c=await caches.open(VC),g=async p=>{const r=await c.match(vkey(p));if(!r){vok=false;throw new Error('missing')}return r};
-  const js=[];for(const p of['m/ort.js','asr-core.js?v=6','asr-worker.js?v=6'])js.push(await(await g(p)).text(),'\n;\n');
+  const js=[];for(const p of['m/ort.js','asr-core.js?v=7','asr-worker.js?v=7'])js.push(await(await g(p)).text(),'\n;\n');
   const[wasm,...bs]=await Promise.all(['m/ort.wasm',...PARTS.map(x=>x[0])].map(async p=>(await g(p)).arrayBuffer()));
   const all=new Uint8Array(23174019);{let o=0;for(const b of bs){all.set(new Uint8Array(b),o);o+=b.byteLength}if(o!==all.length)throw new Error('missing')}const asr=all.buffer;
   const w=new Worker(URL.createObjectURL(new Blob(js,{type:'text/javascript'})));
@@ -151,5 +170,5 @@ async function listen(cb){
   st.getAudioTracks()[0].onended=()=>{if(!me.off){me.stop();cb({t:'ended'})}};
   try{await plug();cb({t:'mic'});const w=await engine();if(me.off)return me;w.onerror=()=>{};w.onmessage=e=>{if(e.data.g===me.g)cb(e.data)};w.postMessage({t:'start',g:me.g});for(const a of pend)w.postMessage({t:'pcm',g:me.g,a},[a.buffer]);pend=null}catch(e){me.stop();throw e}
   return me}
-return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,voiceAuto,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:on=>download(B.ST.reciter,1,6236,'القرآن كاملًا',on),stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async()=>{await ready;await prep();const r=B.ST.reciter;return{n:count(r,1,6236),size:mb(est(r,1,6236,B.ST.light!==false))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},get busy(){return !!job},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
+return{init(b){B=b},own,url,blobURL,saved,open,ready,vready,voiceGet,voiceAuto,get:(a,b,n)=>download(B.ST.reciter,a,b,n),getAll:(on,every)=>download(every?'*':B.ST.reciter,1,6236,'القرآن كاملًا',on),resume:()=>{if(qget().length)run()},get queued(){return qget().length},stopAll(){if(job)job.stop=true;if(vjob)vjob.c.abort()},whole:async every=>{await ready;await prep();const r=every?'*':B.ST.reciter;return{n:count(r,1,6236),all:6236*who(r).length,size:mb(size(r,1,6236))}},get getting(){return vjob?Math.min(99,Math.round(100*vjob.got/VT)):null},get busy(){return !!job},listen,refText,warm:()=>{if(vok)engine().catch(()=>{})},HAS,get voice(){return vok},get size(){return mb(VT)},LISTENING:()=>!!mic};
 })();
