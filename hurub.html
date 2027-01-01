@@ -25,7 +25,7 @@ label{display:grid;gap:4px;font-size:14px}input[type=text],select{width:100%;bac
 svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex:1;text-align:center;letter-spacing:4px;text-transform:uppercase;direction:ltr}#jf input::placeholder{letter-spacing:0}
 #msg{min-height:1.5em;color:#ffe08a}details{font-size:15px}summary{cursor:pointer;min-height:32px}details ul{margin:6px 0 0;padding-inline-start:20px}
 #wcode{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--forest);border-radius:14px;padding:10px 16px}#wc{font:700 34px/1 Tajawal,sans-serif;letter-spacing:5px;direction:ltr;user-select:text;-webkit-user-select:text}
-#wait h2,#over h2{font-size:38px;color:#ffe9b0}#wl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:30vh;overflow:auto}li{display:flex;align-items:center;gap:10px}li i,#card i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cream);padding:5px}#wo{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#wait h2,#over h2{font-size:38px;color:#ffe9b0}#wl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:30vh;overflow:auto}li{display:flex;align-items:center;gap:10px}li i,#card i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cream);padding:5px}#wo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .g{display:none}[data-v=game] .g{display:flex}
 #top{position:fixed;top:max(10px,env(safe-area-inset-top));inset-inline:12px;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
 #stat{display:flex;gap:14px;align-items:center;background:#002623e6;border-radius:14px;padding:6px 14px;min-height:44px;font-weight:700}#stat span{white-space:nowrap}#code{color:var(--gold)}
@@ -49,9 +49,9 @@ svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex
 <label>اسم دولتك<input id="name" type="text" maxlength="16" placeholder="مثلًا: دولة الفرسان" autocomplete="off"></label><div id="cols"></div><div id="embs"></div>
 <button id="pub" class="big">السيرفر العام</button><div class="two"><button id="mk">أنشئ سيرفرًا خاصًا</button><button id="solo">تدريب وحدك</button></div>
 <form id="jf"><input id="jc" type="text" maxlength="5" placeholder="رمز سيرفر رفيقك" aria-label="رمز السيرفر" autocomplete="off"><button>ادخل</button></form><p id="msg" role="status"></p>
-<details><summary>كيف تلعب؟</summary><ul><li>اضغط على الأرض الفارغة لتتوسع، وعلى دولة لتهاجمها أو تحالفها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، والمرصد يُسقط الشهب.</li><li>لا وقت للجولة: تستمر حتى يملك أحد ٦٠٪ من الأرض.</li></ul></details></section>
+<details><summary>كيف تلعب؟</summary><ul><li>اضغط على الأرض الفارغة لتتوسع، وعلى دولة لتهاجمها أو تحالفها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، والمرصد يُسقط الشهب.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul></details></section>
 <section id="wait" class="panel"><h2 id="wt"></h2><div id="wcode"><b id="wc"></b><button id="copy">انسخ الدعوة</button></div><ul id="wl"></ul>
-<div id="wo"><label>عدد الدول<select id="ob"><option value="0">لاعبون فقط</option><option value="15">١٥</option><option value="30" selected>٣٠</option><option value="45">٤٥</option></select></label><label>الحاسوب<select id="od"><option value="0.8">سهل</option><option value="1" selected>عادي</option><option value="1.25">صعب</option></select></label></div>
+<div id="wo"><label>عدد الدول<select id="ob"><option value="0">لاعبون فقط</option><option value="15">١٥</option><option value="30" selected>٣٠</option><option value="45">٤٥</option></select></label><label>الحاسوب<select id="od"><option value="0.8">سهل</option><option value="1" selected>عادي</option><option value="1.25">صعب</option></select></label><label>المدة<select id="om"><option value="10">١٠ دقائق</option><option value="15" selected>١٥ دقيقة</option><option value="25">٢٥ دقيقة</option></select></label></div>
 <p id="wm" style="margin:0" role="status"></p><button id="go" class="big">ابدأ اللعب</button><button id="wx">خروج</button></section>
 <div id="top" class="g"><div id="stat"><span id="time"></span><span id="share"></span><span id="code"></span></div><div id="side"><div><button id="mute"></button><button id="bt" aria-expanded="false">الترتيب</button><button id="exit">خروج</button></div><div id="board"><ol></ol></div></div></div>
 <div id="hint" hidden></div><div id="toasts" role="status"></div>
@@ -68,7 +68,7 @@ const WD={"C":203,"R":108,"g":".18 1.9 .6 6.q .h x.2 .1 x.1 .3 x.1 .13 0.3 .1 0.
 const TPS=12, MAXN=60;
 const TMUL=[1,1.8,1.3,1.5,1.4];           // سهل، جبال، صحراء، جليد، غابة
 const BL={1:{n:'مدينة',c:150,k:.9},2:{n:'سوق',c:110,k:.7},3:{n:'حصن',c:130,k:.5},4:{n:'ميناء',c:120,k:.6},5:{n:'مرصد',c:900,k:1}};
-const STRIKE=450, WIN=.6, ALLY_T=120*TPS;
+const STRIKE=450, WIN=.6, ALLY_T=240*TPS;
 function makeWorld(d){
   const C=d.C,R=d.R,N=C*R,cty=new Int16Array(N).fill(-1),ter=new Uint8Array(N);
   let i=0;for(const run of d.g.split(' ')){const[a,b]=run.split('.');const n=parseInt(b,36);if(a!=='')cty.fill(parseInt(a,36),i,i+n);i+=n}
@@ -85,7 +85,7 @@ function makeWorld(d){
 }
 class Sim{
   constructor(W,o={}){
-    this.W=W;this.opt={bots:30,diff:1,...o};this.tick=0;this.phase='pick';this.t0=10*TPS;
+    this.W=W;this.opt={bots:30,diff:1,mins:15,...o};this.tick=0;this.phase='pick';this.t0=15*TPS;
     this.own=new Uint8Array(W.N);this.bld=new Uint8Array(W.N);this.sco=new Map();
     this.ns=[null];this.at=[];this.sh=[];this.sk=[];this.al=[];this.rq=[];this.done=new Uint8Array(W.names.length);
     this.win=0;this.clr();this.fort=new Uint8Array(W.N);
@@ -140,14 +140,14 @@ class Sim{
     if(b<0)return;
     for(const i of W.land)if(W.coast[i]&&this.own[i]===id){const P=this.bld[i]===4,d=W.dist(i,b)*(P?.5:1);if(d<ad){ad=d;a=i;port=P}}
     if(a<0)return;
-    n.tr-=m;this.sh.push({f:id,n:m,a,b,t0:this.tick,t1:this.tick+Math.ceil((.8+ad/14)*TPS)});if(t)this.e('ship',t,id);return 1}
+    n.tr-=m;this.sh.push({f:id,n:m,a,b,t0:this.tick,t1:this.tick+Math.ceil((.5+ad/24)*TPS)});if(t)this.e('ship',t,id);return 1}
   atk(f,t,n,c){
     const back=t&&this.at.find(x=>x.f===t&&x.t===f);
     if(back){const k=Math.min(back.n,n);back.n-=k;n-=k}
     if(t&&!this.at.some(x=>x.f===f&&x.t===t))this.e('war',t,f);
     if(n<=0)return;const e=this.at.find(x=>x.f===f&&x.t===t);if(e){e.n+=n;e.c=c}else this.at.push({f,t,n,c})}
   forts(){this.fortDirty=false;this.fort.fill(0);const W=this.W;for(const c of W.land)if(this.bld[c]===3){let r=new Set([c]);for(let k=0;k<3;k++)for(const x of[...r])for(let q=0;q<6;q++){const j=W.nb[x*6+q];if(j>=0)r.add(j)}for(const x of r)if(this.own[x]===this.own[c])this.fort[x]=1}}
-  price(f,c){const t=this.own[c],m=TMUL[this.W.ter[c]];if(!t)return 20*m;const d=this.ns[t];return(10+d.tr/Math.max(1,d.land)*1.2)*m*(this.fort[c]?2.2:1)*(d.trai>this.tick?.7:1)}
+  price(f,c){const t=this.own[c],m=TMUL[this.W.ter[c]];if(!t)return 14*m;const d=this.ns[t];return(10+d.tr/Math.max(1,d.land)*1.2)*m*(this.fort[c]?2.2:1)*(d.trai>this.tick?.7:1)}
   take(f,c){const t=this.own[c],n=this.ns[f];if(t){const d=this.ns[t],b=this.bld[c];d.tr=Math.max(0,d.tr-d.tr/Math.max(1,d.land)*.9);
       if(b===3)this.build(c,0);this.set(c,f);if(b)this.fortDirty=true;
       if(d.land<=0)this.kill(t,f);
@@ -156,7 +156,8 @@ class Sim{
   kill(t,f){const d=this.ns[t];d.dead=this.tick||1;d.cap=-1;d.tr=0;if(f){this.ns[f].gold+=Math.floor(d.gold);d.gold=0}
     this.at=this.at.filter(x=>x.f!==t);this.sh=this.sh.filter(x=>x.f!==t);this.al=this.al.filter(x=>x.a!==t&&x.b!==t);this.rq=this.rq.filter(x=>x.f!==t&&x.t!==t);this.meta=true;this.e('dead',t,f)}
   step(){const W=this.W;if(this.phase==='over')return;this.tick++;
-    if(this.phase==='pick'){if(--this.t0<=0){for(const n of this.ns)if(n&&n.cap<0)this.spawn(n.id,this.freeSpot(6));this.phase='play';this.tick=0;this.meta=true}return}
+    if(this.phase==='pick'){if(--this.t0<=0){for(const n of this.ns)if(n&&n.cap<0)this.spawn(n.id,this.freeSpot(6));this.phase='play';this.t0=this.opt.mins*60*TPS;this.tick=0;this.meta=true}return}
+    this.t0--;
     const{own,bld}=this;if(this.fortDirty)this.forts();
     for(const[c,x]of this.sco)if(x<=this.tick){this.sco.delete(c);this.ch.push(c,0)}
     if(this.al.some(x=>x.x<=this.tick)){for(const x of this.al)if(x.x<=this.tick)this.e('end',x.a,x.b);this.al=this.al.filter(x=>x.x>this.tick);this.meta=true}
@@ -181,7 +182,7 @@ class Sim{
     for(const n of this.ns)if(n&&n.bot&&!n.dead&&(this.tick+n.id*7)%13===0)this.think(n);
     /* النهاية */
     const live=this.ns.filter(n=>n&&!n.dead).sort((a,b)=>b.land-a.land),top=live[0];
-    if(top&&(top.land>=W.land.length*WIN||live.length===1)){this.phase='over';this.win=top.id;this.t0=0;this.meta=true}
+    if(top&&(top.land>=W.land.length*WIN||live.length===1||this.t0<=0)){this.phase='over';this.win=top.id;this.t0=0;this.meta=true}
   }
   fight(){if(!this.at.length)return;const W=this.W,{own}=this,key=new Int16Array(4096).fill(-1),tg=new Uint8Array(64),fr=this.at.map(()=>[]);
     this.at.forEach((a,i)=>{key[a.f*64+a.t]=i;tg[a.t]=1});const seen=[];
@@ -190,7 +191,7 @@ class Sim{
       for(const[i,n]of seen)fr[i].push([c,n*1.6+Math.random()*2.5-W.dist(c,this.at[i].c)*.22-TMUL[W.ter[c]]])}
     this.at=this.at.filter((a,i)=>{const n=this.ns[a.f];if(n.dead)return false;const t=a.t&&this.ns[a.t];
       if(!fr[i].length||t&&t.dead||a.n<12){n.tr+=a.n;return false}
-      fr[i].sort((x,y)=>y[1]-x[1]);let k=Math.ceil(Math.sqrt(fr[i].length)*(a.t?.65:.95));
+      fr[i].sort((x,y)=>y[1]-x[1]);let k=Math.ceil(Math.sqrt(fr[i].length)*(a.t?1.1:1.6));
       for(const[c]of fr[i]){if(k--<=0)break;if(own[c]!==a.t)continue;const p=this.price(a.f,c);if(a.n<p){if(a.t)t.tr=Math.max(0,t.tr-a.n*.5);return false}a.n-=p;this.take(a.f,c);if(t&&t.dead)break}
       return true})}
   /* ---- دول الحاسوب ---- */
@@ -260,23 +261,23 @@ const Net={
     try{s.fn(m,i)}catch(e){console.warn('رسالة مرفوضة',e)}}
 };
 /* ============ الغرفة: لاعب واحد يدير المحاكاة، وإذا خرج استلم غيره ============ */
-const LOBBY='hurub/v3/lobby';
+const LOBBY='hurub/v4/lobby';
 const Room={
   code:'',pub:false,host:'',ep:0,S:0,peers:new Map(),sim:null,off:[],opt:null,cd:0,lastHost:0,lastPref:0,ready:false,online:false,
   get isHost(){return this.host===Net.me||!this.online},
-  get topic(){return'hurub/v3/r/'+this.code},
+  get topic(){return'hurub/v4/r/'+this.code},
   reset(){this.off.forEach(f=>f());this.off=[];if(this.online&&this.code&&Net.up)Net.send(this.topic,{k:'bye'});Object.assign(this,{code:'',pub:false,host:'',ep:0,S:0,peers:new Map(),sim:null,cd:0,ready:false,online:false,ackAt:0})},
   local(opt){this.reset();this.opt=opt;this.peers.set('me',this.card('me'));this.start()},
   card(id){return{id,n:P.name,c:P.color,e:P.em,at:Date.now()}},
   async waitUp(){Net.init();for(let i=0;i<80&&!Net.up;i++)await sleep(100);await sleep(300);return Net.up},
   enter(code,pub,host){this.reset();Object.assign(this,{code,pub,online:true,lastHost:Date.now(),host:host?Net.me:'',ep:host?1:0});this.peers.set(Net.me,this.card(Net.me));
     this.off.push(Net.on(this.topic,(m,i)=>this.msg(m,i)));this.hi();if(host)this.ready=true},
-  async create(opt,pub){if(!await this.waitUp())return false;this.enter(rnd(5).toUpperCase(),pub,true);this.opt=opt;if(pub){this.cd=Date.now()+8000;this.off.push(Net.on(LOBBY,m=>this.merge(m)))}this.tickWait();return true},
+  async create(opt,pub){if(!await this.waitUp())return false;this.enter(rnd(5).toUpperCase(),pub,true);this.opt=opt;if(pub){this.cd=Date.now()+12000;this.off.push(Net.on(LOBBY,m=>this.merge(m)))}this.tickWait();return true},
   async join(code){if(!await this.waitUp())return'net';this.enter(code.toUpperCase(),false,false);for(let i=0;i<70;i++){if(i%12===0)this.hi();if(this.ready)return'ok';if(!this.online)return'left';await sleep(100)}this.reset();return'none'},
   async quick(){if(!await this.waitUp())return false;const ads=new Map(),off=Net.on(LOBBY,m=>{if(m.k==='ad'&&/^[A-Z2-9]{5}$/.test(m.c))ads.set(m.c,m)});await sleep(2200);off();
     const l=[...ads.values()].filter(a=>a.n<24&&a.g<.5).sort((a,b)=>(a.g>0)-(b.g>0)||b.n-a.n||(a.c<b.c?-1:1));
     for(const a of l.slice(0,2))if(await this.join(a.c)==='ok'){this.pub=true;return true}
-    return this.create({bots:30,diff:1},true)},
+    return this.create({bots:30,diff:1,mins:15},true)},
   merge(m){ /* غرفتان فُتحتا معًا: الأكبر رمزًا ينتقل إلى الأصغر ما دام وحده */
     if(m.k==='ad'&&m.g===0&&!this.sim&&this.isHost&&this.live().length===1&&/^[A-Z2-9]{5}$/.test(m.c)&&m.c<this.code&&!this.moving){this.moving=true;const mine={...this.opt};this.join(m.c).then(async r=>{this.moving=false;if(r==='ok')this.pub=true;else if(r==='none')await this.create(mine,true);UI.sync()})}},
   live(){const t=Date.now();return[...this.peers.values()].filter(p=>p.id===Net.me||t-p.at<9000)},
@@ -286,7 +287,7 @@ const Room={
   do(a){const s=this.sim;if(!s)return;if(this.isHost)s.act(UI.id,a);else Net.send(this.topic,{k:'a',a})},
   start(){const s=this.sim=new Sim(WORLD,this.opt);for(const p of this.online?this.live():this.peers.values())s.add({name:p.n,color:freeCol(s,p.c),em:p.e,pid:p.id});
     s.addBots(Math.max(0,this.opt.bots-s.ns.length+1));s.clr();this.acc=performance.now();if(this.online)this.cast({k:'sn',d:s.snap(),o:this.opt,P:this.pub},true);UI.begin()},
-  again(){if(this.online){this.sim=null;this.cd=this.pub?Date.now()+8000:0;this.tickWait();UI.sync()}else this.start()},
+  again(){if(this.online){this.sim=null;this.cd=this.pub?Date.now()+12000:0;this.tickWait();UI.sync()}else this.start()},
   tickWait(){if(this.online&&this.isHost&&!this.sim)this.cast({k:'l',o:this.opt,P:this.pub,cd:this.cd?Math.max(0,this.cd-Date.now()):-1,pl:this.live().map(p=>({id:p.id,n:p.n,c:p.c,e:p.e}))},true)},
   msg(m,i){
     if(m.k==='hi'){const first=!this.peers.has(m.f);this.peers.set(m.f,{id:m.f,n:String(m.n||'').slice(0,16)||'لاعب',c:okCol(m.c),e:(m.e|0)%EMB,b:Number.isInteger(m.b)?m.b:undefined,at:Date.now()});
@@ -318,7 +319,7 @@ const Room={
     const s=this.sim;if(!s||!this.isHost)return;
     const t=performance.now();let k=Math.min(15,Math.floor((t-this.acc)/(1000/TPS)));if(k>=15)this.acc=t;else this.acc+=k*1000/TPS;
     const was=s.phase;while(k-->0)s.step();
-    if(now-(this._d||0)>=(this.online?400:110)&&(s.phase!=='over'||was!=='over'||s.ch.length||s.meta||this.online&&now-(this._d||0)>1500)){this._d=now;const d=s.delta();UI.changed(d.c,d.v,!!d.m);if(this.online)this.cast({k:'d',d})}
+    if(now-(this._d||0)>=(this.online?250:80)&&(s.phase!=='over'||was!=='over'||s.ch.length||s.meta||this.online&&now-(this._d||0)>1500)){this._d=now;const d=s.delta();UI.changed(d.c,d.v,!!d.m);if(this.online)this.cast({k:'d',d})}
   }
 };
 const sleep=t=>new Promise(r=>setTimeout(r,t));
@@ -417,7 +418,7 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
   toast(t,k,ask){const b=$('#toasts'),e=el('div',k||'',t);if(ask){const r=el('span');for(const[x,f]of ask){const q=el('button','',x);q.onclick=()=>{f();e.remove()};r.append(q)}e.append(r)}b.append(e);while(b.children.length>4)b.firstChild.remove();setTimeout(()=>e.remove(),ask?20000:3800)},
   event([k,a,b]){const s=Room.sim,m=this.id;if(k==='boom'){(this.boom=this.boom||[]).push([a,performance.now()]);if(s)beep(70,.5);return}if(!s||!m)return;const N=i=>s.ns[i]?s.ns[i].name:'';
     if(k==='ask'&&a===m)this.toast(N(b)+' يطلب حلفًا معك','good',[['اقبل',()=>Room.do({k:'ask',t:b})],['ارفض',()=>Room.do({k:'no',t:b})]]);
-    if(k==='no'&&a===m)this.toast(N(b)+' رفض الحلف');if(k==='ally'&&(a===m||b===m)){this.toast('تحالفت مع '+N(a===m?b:a)+' لدقيقتين','good');beep(780)}
+    if(k==='no'&&a===m)this.toast(N(b)+' رفض الحلف');if(k==='ally'&&(a===m||b===m)){this.toast('تحالفت مع '+N(a===m?b:a)+' لأربع دقائق','good');beep(780)}
     if(k==='end'&&(a===m||b===m))this.toast('انتهى حلفك مع '+N(a===m?b:a));if(k==='brk'&&a===m){this.toast(N(b)+' نقض الحلف معك','bad');beep(140,.3)}
     if(k==='war'&&a===m){this.toast(N(b)+' يهاجمك','bad');beep(200,.15)}if(k==='ship'&&a===m)this.toast('سفن '+N(b)+' متجهة إليك','bad');if(k==='inc'&&a===m)this.toast('شهاب من '+N(b)+' متجه إليك','bad');
     if(k==='cap'&&a===m)this.toast('سقطت عاصمتك بيد '+N(b),'bad');if(k==='cap'&&b===m){this.toast('أخذت عاصمة '+N(a),'good');beep(880)}
@@ -425,7 +426,7 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
   board(){const s=Room.sim;if(!s)return;const l=s.ns.filter(n=>n&&!n.dead).sort((a,b)=>b.land-a.land),T=WORLD.land.length,r=l.slice(0,8),me=s.ns[this.id];if(me&&!me.dead&&!r.includes(me))r.push(me);
     const b=$('#board ol');b.textContent='';for(const n of r){const e=el('li',n.id===this.id?'me':'');e.innerHTML=`<i style="color:${n.color}">${svg(n.em%EMB)}</i>`;e.append(el('span','',(l.indexOf(n)+1).toLocaleString('ar-EG')+'. '+n.name),el('b','',(n.land/T*100).toLocaleString('ar-EG',{maximumFractionDigits:1})+'٪'));e.onclick=()=>{if(n.cap>=0){this.cam.x=WORLD.X(n.cap);this.cam.y=WORLD.Y(n.cap);this.cam.z=Math.max(this.cam.z,.8);this.clamp()}};b.append(e)}},
   hud(){const s=Room.sim;if(Room.online&&!s)this.wait();if(!s)return;const me=s.ns[this.id];const now=Date.now();if(now-(this._b||0)>900){this._b=now;this.board()}
-    $('#time').hidden=s.phase!=='pick';$('#time').textContent=mmss(s.t0/TPS);$('#share').textContent=me?(me.land/WORLD.land.length*100).toLocaleString('ar-EG',{maximumFractionDigits:1})+'٪ من ٦٠٪':'تشاهد';
+    $('#time').textContent=mmss(s.t0/TPS);$('#share').textContent=me?(me.land/WORLD.land.length*100).toLocaleString('ar-EG',{maximumFractionDigits:1})+'٪ من ٦٠٪':'تشاهد';
     if(s.phase==='pick')this.hint(me&&me.cap>=0?'عاصمتك جاهزة، واضغط مكانًا آخر إن أردت تغييرها':'اضغط على الخريطة لتضع عاصمتك');else if(!this.mode&&!$('#hint').hidden)this.hint('');
     $('#bar').hidden=!me||!!me.dead||s.phase!=='play';if(me&&!me.dead){const cp=s.cap(me);$('#tr').textContent=kk(me.tr);$('#cp').textContent='من '+kk(cp);$('#trb').style.width=Math.min(100,me.tr/cp*100)+'%';$('#au').textContent=ar(me.gold);$('#inc').textContent='+'+ar(me.inc)+' في الثانية';$('#pv').textContent=ar(this.pct*100)+'٪ = '+kk(me.tr*this.pct);
       document.querySelectorAll('#bar [data-b]').forEach(b=>{const k=+b.dataset.b,c=k===6?STRIKE:s.cost(this.id,k);b.lastChild.textContent=ar(c);b.classList.toggle('no',me.gold<c)})}
@@ -438,7 +439,7 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
     const sig=JSON.stringify(k.map(p=>[p.id,p.n,p.c,p.e]));if(sig!==this._sig){this._sig=sig;const u=$('#wl');u.textContent='';for(const p of k){const e=el('li');e.innerHTML=`<i style="color:${okCol(p.c)}">${svg(p.e%EMB)}</i>`;e.append(el('span','',p.n+(p.id===Net.me?' (أنت)':'')));u.append(e)}}
     $('#wo').hidden=Room.pub||!Room.isHost;$('#go').hidden=Room.pub||!Room.isHost;$('#wm').textContent=Room.cd?'تبدأ الجولة بعد '+mmss((Room.cd-Date.now())/1000)+'، والأماكن الفارغة يلعبها الحاسوب.':Room.isHost?'أرسل الرمز لرفقاتك، وابدأ حين يكتملون.':'بانتظار صاحب السيرفر ليبدأ.'},
   show(v){document.body.dataset.v=v;if(v!=='wait')this._sig=''},
-  startDemo(){if(this.demo)return;const s=this.demo=new Sim(WORLD,{bots:34});s.addBots(34);s.phase='play';for(let i=0;i<330;i++)s.step();s.clr()},
+  startDemo(){if(this.demo)return;const s=this.demo=new Sim(WORLD,{bots:34});s.addBots(34);s.phase='play';s.t0=1e6;for(let i=0;i<330;i++)s.step();s.clr()},
   home(){Room.reset();this.id=0;this.startDemo();this.show('home');$('#over').hidden=true;this.msg('');this.fit()},
   msg(t){$('#msg').textContent=t},
 };
@@ -450,13 +451,13 @@ let AC;const beep=(f,t=.1)=>{if(P.mute)return;try{AC=AC||new AudioContext();cons
   const need=()=>{if(!P.name)P.name='قائد '+(Math.random()*90+10|0);nm.value=P.name;saveP()};let busy=false;
   const run=async(t,f)=>{if(busy)return;busy=true;need();UI.msg(t);$('#home').classList.add('busy');try{await f()}finally{busy=false;$('#home').classList.remove('busy')}};
   const noNet='تعذّر الاتصال بخوادم اللعب. جرّب شبكة ثانية، أو العب تدريبًا.';
-  const opts=()=>({bots:+$('#ob').value,diff:+$('#od').value});
+  const opts=()=>({bots:+$('#ob').value,diff:+$('#od').value,mins:+$('#om').value});
   $('#pub').onclick=()=>run('نبحث عن لاعبين…',async()=>{if(!await Room.quick())return UI.msg(noNet);UI.msg('');UI.sync()});
   $('#mk').onclick=()=>run('نجهّز سيرفرك…',async()=>{if(!await Room.create(opts(),false))return UI.msg(noNet);UI.msg('');UI.sync()});
   const join=()=>run('ندخل السيرفر…',async()=>{const c=$('#jc').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(c))return UI.msg('الرمز خمسة أحرف أو أرقام.');const r=await Room.join(c);UI.msg(r==='net'?noNet:r==='none'?'لا يوجد سيرفر مفتوح بهذا الرمز. تأكد أن صاحبه ما زال داخله.':'');UI.sync()});
   $('#jf').onsubmit=e=>{e.preventDefault();join()};
-  $('#solo').onclick=()=>{need();Room.local({bots:30,diff:.85})};
-  $('#go').onclick=()=>{Room.opt=opts();Room.start()};for(const q of['#ob','#od'])$(q).onchange=()=>{if(Room.online&&Room.isHost)Room.opt=opts()};
+  $('#solo').onclick=()=>{need();Room.local({bots:30,diff:.85,mins:15})};
+  $('#go').onclick=()=>{Room.opt=opts();Room.start()};for(const q of['#ob','#od','#om'])$(q).onchange=()=>{if(Room.online&&Room.isHost)Room.opt=opts()};
   $('#copy').onclick=async()=>{const t=`تعال العب معي «حروب»، رمز السيرفر ${Room.code}\n${location.origin==='null'||location.protocol==='file:'?'':location.href.split('#')[0]+'#'+Room.code}`;try{await navigator.clipboard.writeText(t);$('#copy').textContent='نُسخت الدعوة'}catch(e){$('#copy').textContent='انسخ الرمز يدويًا'}setTimeout(()=>$('#copy').textContent='انسخ الدعوة',2000)};
   const leave=()=>{history.replaceState(null,'',location.pathname+location.search);UI.home()};$('#wx').onclick=leave;$('#ox').onclick=leave;$('#again').onclick=()=>Room.again();
   let q=0;$('#exit').onclick=()=>{if(Date.now()-q<3000)return leave();q=Date.now();UI.toast('اضغط الخروج مرة ثانية للتأكيد')};
