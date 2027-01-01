@@ -8,7 +8,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:#06122e;color:var(--cream);font:500 16px/1.5 "itf Qomra Arabic",Tajawal,system-ui,sans-serif;color-scheme:dark;-webkit-user-select:none;user-select:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#fx{cursor:crosshair}
+canvas{-webkit-touch-callout:none;position:fixed;inset:0;width:100%;height:100%;touch-action:none}#fx{cursor:crosshair}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;border-radius:12px;background:#ffffff1f;padding:8px 16px}
 :focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
 h1,h2{font-family:"itf Qomra Arabic Black",Lalezar,Tajawal,sans-serif;font-weight:400;margin:0;line-height:1.05}
@@ -49,7 +49,7 @@ svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex
 <label>اسم دولتك<input id="name" type="text" maxlength="16" placeholder="مثلًا: دولة الفرسان" autocomplete="off"></label><div id="cols"></div><div id="embs"></div>
 <button id="pub" class="big">السيرفر العام</button><div class="two"><button id="mk">أنشئ سيرفرًا خاصًا</button><button id="solo">تدريب وحدك</button></div>
 <form id="jf"><input id="jc" type="text" maxlength="5" placeholder="رمز سيرفر رفيقك" aria-label="رمز السيرفر" autocomplete="off"><button>ادخل</button></form><p id="msg" role="status"></p>
-<details><summary>كيف تلعب؟</summary><ul><li>اضغط على الأرض الفارغة لتتوسع، وعلى دولة لتهاجمها أو تحالفها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، والمرصد يُسقط الشهب.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
+<details><summary>كيف تلعب؟</summary><ul><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، والمرصد يُسقط الشهب.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
 <section id="wait" class="panel"><h2 id="wt"></h2><div id="wcode"><b id="wc"></b><button id="copy">انسخ الدعوة</button></div><ul id="wl"></ul>
 <div id="wo"><label>عدد الدول<select id="ob"><option value="0">لاعبون فقط</option><option value="15">١٥</option><option value="30" selected>٣٠</option><option value="45">٤٥</option></select></label><label>الحاسوب<select id="od"><option value="0.8">سهل</option><option value="1" selected>عادي</option><option value="1.25">صعب</option></select></label><label>المدة<select id="om"><option value="10">١٠ دقائق</option><option value="15" selected>١٥ دقيقة</option><option value="25">٢٥ دقيقة</option></select></label></div>
 <p id="wm" style="margin:0" role="status"></p><button id="go" class="big">ابدأ اللعب</button><button id="wx">خروج</button></section>
@@ -405,11 +405,11 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
       if(me||n.land>85||z.z>.9){const f=Math.min(20,11+Math.sqrt(n.land)*.19)*px*(z.z>1?Math.sqrt(z.z):1);o.font=`700 ${f}px Tajawal,sans-serif`;o.lineWidth=f*.26;o.strokeStyle='#140d08d9';const t=this.sim.allied(n.id,this.id)?n.name+' (حليف)':n.name;o.strokeText(t,x,y+r+f*1.05);o.fillStyle='#fff';o.fillText(t,x,y+r+f*1.05);if(s.phase!=='pick'){o.font=`500 ${f*.82}px Tajawal,sans-serif`;o.strokeText(kk(n.tr),x,y+r+f*1.95);o.fillStyle='#ffe9a8';o.fillText(kk(n.tr),x,y+r+f*1.95)}}}
     if(now-(this._hud||0)>200){this._hud=now;this.hud()}
   },
-  input(){const c=this.ov,pt=new Map();let moved=false,pd=0;const zoom=(x,y,k)=>{const[a,b]=this.toW(x,y);this.cam.z*=k;this.clamp();const[e,f]=this.toW(x,y);this.cam.x+=a-e;this.cam.y+=b-f;this.clamp()};this.zoom=k=>zoom(this.w/2,this.h/2,k);
-    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=false;this.sx=e.clientX;this.sy=e.clientY;pd=0};
+  input(){const c=this.ov,pt=new Map();let moved=false,pd=0,lp=0;const zoom=(x,y,k)=>{const[a,b]=this.toW(x,y);this.cam.z*=k;this.clamp();const[e,f]=this.toW(x,y);this.cam.x+=a-e;this.cam.y+=b-f;this.clamp()};this.zoom=k=>zoom(this.w/2,this.h/2,k);
+    c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=false;this.sx=e.clientX;this.sy=e.clientY;pd=0;clearTimeout(lp);if(pt.size===1&&e.button===0)lp=setTimeout(()=>{if(!moved&&pt.size===1){moved=true;this.hold(this.sx,this.sy)}},420);if(e.button===2)moved=true};c.oncontextmenu=e=>{e.preventDefault();if(e.pointerType!=='touch')this.hold(e.clientX,e.clientY)};
     c.onpointermove=e=>{const p=pt.get(e.pointerId);if(!p)return;if(pt.size===1){if(!moved&&Math.hypot(e.clientX-this.sx,e.clientY-this.sy)<7)return;moved=true;this.cam.x-=(e.clientX-p[0])/this.cam.z;this.cam.y-=(e.clientY-p[1])/this.cam.z;this.clamp()}pt.set(e.pointerId,[e.clientX,e.clientY]);
       if(pt.size===2){moved=true;const[a,b]=[...pt.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((a[0]+b[0])/2,(a[1]+b[1])/2,q/pd);pd=q}};
-    c.onpointerup=e=>{if(pt.delete(e.pointerId)&&!moved&&!pt.size)this.tap(e.clientX,e.clientY)};c.onpointercancel=e=>pt.delete(e.pointerId);
+    c.onpointerup=e=>{clearTimeout(lp);if(pt.delete(e.pointerId)&&!moved&&!pt.size)this.tap(e.clientX,e.clientY)};c.onpointercancel=e=>{clearTimeout(lp);pt.delete(e.pointerId)};
     c.onwheel=e=>{e.preventDefault();zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))};
     addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||!Room.sim)return;const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(v){this.cam.x+=v[0]*70/this.cam.z;this.cam.y+=v[1]*70/this.cam.z;this.clamp();e.preventDefault()}else if(e.key==='Escape'){this.setMode(0);this.card(0)}else if('123456'.includes(e.key))this.setMode(+e.key)})},
   tap(x,y){const s=Room.sim;if(!s)return;this.card(0);const c=this.pick(x,y);if(c<0)return this.mode&&this.setMode(0);const me=s.ns[this.id],o=s.own[c];if(!me||me.dead)return o?this.card(o,c):0;
@@ -419,7 +419,9 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
     if(this.mode){if(o!==this.id)return this.toast('ابنِ داخل أرضك');if(s.bld[c])return this.toast('هنا بناء من قبل');if(this.mode===4&&!WORLD.coast[c])return this.toast('الميناء يُبنى على الساحل');if(me.gold<s.cost(this.id,this.mode))return this.toast('ذهبك لا يكفي');Room.do({k:'bld',c,b:this.mode});this.setMode(0);return beep(660)}
     if(o===this.id)return this.toast(WORLD.names[WORLD.cty[c]]+(s.bld[c]?'، '+BL[s.bld[c]].n:''));
     if(s.sco.has(c))return this.toast('أرض محترقة، انتظر حتى تبرد');
-    if(o)return this.card(o,c);this.attack(c)},
+    if(o&&s.allied(o,this.id))return this.card(o,c);this.attack(c);if(o&&!this._tip){this._tip=1;this.toast('للحلف بدل الهجوم: اضغط مطوّلًا على الدولة')}},
+  /* ضغط مطوّل أو زر الفأرة الأيمن: بطاقة الدولة */
+  hold(x,y){const s=Room.sim;if(!s||s.phase!=='play')return;const c=this.pick(x,y),o=c<0?0:s.own[c];if(o&&o!==this.id){this.card(o,c);beep(440,.06)}},
   attack(c){Room.do({k:'go',c,p:this.pct});beep(300,.08);this.card(0)},
   card(id,c){const b=$('#card'),s=Room.sim;this.cid=id;b.hidden=!id;if(!id||!s)return;const n=s.ns[id],me=s.ns[this.id];b.textContent='';if(!n)return b.hidden=true;
     const h=el('header');h.innerHTML=`<i style="color:${n.color}">${svg(n.em%EMB)}</i>`;const t=el('div');t.append(el('b','',n.name),el('small','',`${ar(n.land)} إقليمًا، ${kk(n.tr)} جندي`+(n.trai>s.tick?'، نقض حلفًا قريبًا':'')));h.append(t);b.append(h);
