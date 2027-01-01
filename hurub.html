@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>تخوم</title><meta name="description" content="لعبة احتلال دول على خريطة العالم، مع لاعبين من كل مكان أو مع رفقاتك في سيرفر خاص.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="تخوم"><meta name="theme-color" content="#002623"><link rel="apple-touch-icon" href="tukhum-icon.png"><link rel="icon" href="tukhum-icon.png">
+<title>حروب</title><meta name="description" content="لعبة احتلال دول على خريطة العالم، مع لاعبين من كل مكان أو مع رفقاتك في سيرفر خاص.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="حروب"><meta name="theme-color" content="#002623"><link rel="apple-touch-icon" href="hurub-icon.png"><link rel="icon" href="hurub-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700&display=swap">
 <style>
 :root{--night:#002623;--forest:#054239;--gold:#b9a779;--cream:#edebe0;--hot:#c8402f}
@@ -45,7 +45,7 @@ svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex
 @media(max-height:560px){#home{width:min(640px,calc(100% - 24px))}#bar{padding:8px 12px;gap:4px}#zm{bottom:160px}.bs button{min-height:40px}}
 </style></head><body data-v="home">
 <canvas id="map" aria-hidden="true"></canvas><canvas id="fx" aria-label="خريطة العالم"></canvas>
-<section id="home" class="panel"><h1>تخوم</h1><p>ضع عاصمتك، وسّع حدودك، واحتل دول العالم.</p>
+<section id="home" class="panel"><h1>حروب</h1><p>ضع عاصمتك، وسّع حدودك، واحتل دول العالم.</p>
 <label>اسم دولتك<input id="name" type="text" maxlength="16" placeholder="مثلًا: دولة الفرسان" autocomplete="off"></label><div id="cols"></div><div id="embs"></div>
 <button id="pub" class="big">السيرفر العام</button><div class="two"><button id="mk">أنشئ سيرفرًا خاصًا</button><button id="solo">تدريب وحدك</button></div>
 <form id="jf"><input id="jc" type="text" maxlength="5" placeholder="رمز سيرفر رفيقك" aria-label="رمز السيرفر" autocomplete="off"><button>ادخل</button></form><p id="msg" role="status"></p>
@@ -458,7 +458,7 @@ let AC;const beep=(f,t=.1)=>{if(P.mute)return;try{AC=AC||new AudioContext();cons
   $('#jf').onsubmit=e=>{e.preventDefault();join()};
   $('#solo').onclick=()=>{need();Room.local({bots:30,diff:.85,mins:15})};
   $('#go').onclick=()=>{Room.opt=opts();Room.start()};for(const q of['#ob','#od','#om'])$(q).onchange=()=>{if(Room.online&&Room.isHost)Room.opt=opts()};
-  $('#copy').onclick=async()=>{const t=`تعال العب معي «تخوم»، رمز السيرفر ${Room.code}\n${location.origin==='null'||location.protocol==='file:'?'':location.href.split('#')[0]+'#'+Room.code}`;try{await navigator.clipboard.writeText(t);$('#copy').textContent='نُسخت الدعوة'}catch(e){$('#copy').textContent='انسخ الرمز يدويًا'}setTimeout(()=>$('#copy').textContent='انسخ الدعوة',2000)};
+  $('#copy').onclick=async()=>{const t=`تعال العب معي «حروب»، رمز السيرفر ${Room.code}\n${location.origin==='null'||location.protocol==='file:'?'':location.href.split('#')[0]+'#'+Room.code}`;try{await navigator.clipboard.writeText(t);$('#copy').textContent='نُسخت الدعوة'}catch(e){$('#copy').textContent='انسخ الرمز يدويًا'}setTimeout(()=>$('#copy').textContent='انسخ الدعوة',2000)};
   const leave=()=>{history.replaceState(null,'',location.pathname+location.search);UI.home()};$('#wx').onclick=leave;$('#ox').onclick=leave;$('#again').onclick=()=>Room.again();
   let q=0;$('#exit').onclick=()=>{if(Date.now()-q<3000)return leave();q=Date.now();UI.toast('اضغط الخروج مرة ثانية للتأكيد')};
   $('#pct').oninput=e=>{UI.pct=e.target.value/100};document.querySelectorAll('#bar [data-b]').forEach(b=>{b.onclick=()=>UI.setMode(+b.dataset.b);b.querySelector('svg').innerHTML=`<path d="${BI[b.dataset.b]}"/>`});
