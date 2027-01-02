@@ -36,12 +36,12 @@ svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex
 .ln{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.ln b{font-size:20px}.ln small{opacity:.8;font-size:13px;margin-inline-start:6px}#au{color:#ffd76a}
 .tb{height:9px;border-radius:9px;background:#ffffff1f;overflow:hidden}#trb{height:100%;background:#e6b422;width:0}
 .sl{display:flex;align-items:center;gap:12px;font-size:14px}.sl span{white-space:nowrap;min-width:112px}#pct{flex:1;accent-color:var(--hot);height:30px;min-width:60px}
-.bs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}.bs button{touch-action:none}#lv{display:flex;align-items:center;gap:8px;font-size:14px}#lv span{margin-inline-end:auto}#lv button{min-height:38px;padding:5px 16px;font-size:15px}#lv [aria-pressed=true]{background:#ffe08a;color:#1a120b;font-weight:700}.bs button{padding:5px 2px;display:grid;justify-items:center;font-size:13px;line-height:1.25}.bs svg{width:20px;height:20px;fill:currentColor}.bs small{color:#ffd76a;font-size:13px}.bs .no{opacity:.45}.bs [aria-pressed=true]{background:#e6b422;color:#1a120b;opacity:1}.bs [aria-pressed=true] small{color:inherit}
+.bs{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.bs button{touch-action:none}.bs small{font-size:12px!important;white-space:nowrap}#lv{display:flex;align-items:center;gap:8px;font-size:14px}#lv span{margin-inline-end:auto}#lv button{min-height:38px;padding:5px 16px;font-size:15px}#lv [aria-pressed=true]{background:#ffe08a;color:#1a120b;font-weight:700}.bs button{padding:5px 2px;display:grid;justify-items:center;font-size:13px;line-height:1.25}.bs svg{width:20px;height:20px;fill:currentColor}.bs small{color:#ffd76a;font-size:13px}.bs .no{opacity:.45}.bs [aria-pressed=true]{background:#e6b422;color:#1a120b;opacity:1}.bs [aria-pressed=true] small{color:inherit}
 #card{inset-inline:0;margin:auto;bottom:calc(212px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 130px));padding:14px;gap:10px}#card header{display:flex;gap:10px;align-items:center}#card .fl{width:60px}#card small{display:block;opacity:.85}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;padding:8px;white-space:nowrap}.war{background:var(--hot);color:#fff;font-weight:700}
 #hint{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ffe9b0;color:#1a120b;font-weight:700;border-radius:12px;padding:8px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}body:not([data-v=game]) #hint{display:none}
 #toasts{position:fixed;inset-inline-start:12px;top:calc(118px + env(safe-area-inset-top));display:grid;gap:6px;justify-items:start;width:min(300px,62vw);pointer-events:none}#toasts div{background:#1a120be6;border-radius:12px;padding:7px 12px;font-size:15px;pointer-events:auto}#toasts .bad{background:#8e2417f2}#toasts .good{background:#1d6b4bf2}#toasts span{display:flex;gap:6px;margin-top:6px}
 #over{inset:0;margin:auto;width:min(380px,calc(100% - 32px));height:max-content;text-align:center}#over p{margin:0}body:not([data-v=game]) #over{display:none}
-@media(max-width:600px){.bs{grid-template-columns:repeat(4,1fr)}.bs button{min-height:44px}#zm{bottom:calc(262px + env(safe-area-inset-bottom))}#card{bottom:calc(284px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.bs{grid-template-columns:repeat(5,1fr)}.bs button{min-height:44px}#zm{bottom:calc(262px + env(safe-area-inset-bottom))}#card{bottom:calc(284px + env(safe-area-inset-bottom))}}
 @media(max-width:760px){#home,#wait{inset-inline:0;margin:auto;padding:18px;gap:11px}#home h1{font-size:54px}#stat{gap:10px;padding:6px 10px;font-size:14px;flex-wrap:wrap}#side button{padding:6px 10px;font-size:14px}#mute{display:none}}
 @media(max-height:560px){#home{width:min(640px,calc(100% - 24px))}#bar{padding:8px 12px;gap:4px}#zm{bottom:160px}.bs button{min-height:40px}}
 .fl{flex:none;width:42px;aspect-ratio:3/2;border-radius:3px;box-shadow:0 0 0 1.5px #fffbe8,0 0 0 2.5px #0008;display:block}.lc{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:-8px}
@@ -59,7 +59,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
 <label>اسم دولتك<input id="name" type="text" maxlength="16" placeholder="مثلًا: دولة الفرسان" autocomplete="off"></label><div class="lc"><span>لون أرضك</span><input id="cc" type="color" aria-label="لون آخر"></div><div id="cols"></div><button id="mkf" type="button"></button>
 <div id="lv" role="group" aria-label="مستوى الحاسوب"><span>مستوى الحاسوب</span><button type="button" data-d="0.7">سهل</button><button type="button" data-d="1">عادي</button><button type="button" data-d="1.35">صعب</button></div><button id="pub" class="big">السيرفر العام</button><div class="two"><button id="mk">أنشئ سيرفرًا خاصًا</button><button id="solo">تدريب وحدك</button></div>
 <form id="jf"><input id="jc" type="text" maxlength="5" placeholder="رمز سيرفر رفيقك" aria-label="رمز السيرفر" autocomplete="off"><button>ادخل</button></form><p id="msg" role="status"></p>
-<details><summary>كيف تلعب؟</summary><ul><li>اضغط «صمّم علمك» لتصنع علم دولتك، ويراه كل اللاعبين.</li><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن.</li><li>لتبني: اسحب البناء من الشريط إلى أرضك، أو اضغط عليه ثم على المكان.</li><li>المرصد يطلق ثلاثة أسلحة: الشهاب ضربة سريعة، والنيزك دمار واسع بطيء، والوابل زخّات متفرقة.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
+<details><summary>كيف تلعب؟</summary><ul><li>اضغط «صمّم علمك» لتصنع علم دولتك، ويراه كل اللاعبين.</li><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن.</li><li>لتبني: اسحب البناء من الشريط إلى أرضك، أو اضغط عليه ثم على المكان.</li><li>المرصد يطلق ثلاث قنابل: الشهاب أضعفها، ثم النيزك، والمذنّب أقواها. لا تصيب أرضك ولا أرض حليفك.</li><li>الدرع يصدّ قنبلة تسقط ضمن دائرته، ثم يُشحن خلال ٢٠ ثانية.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
 <section id="wait" class="panel"><h2 id="wt"></h2><div id="wcode"><b id="wc"></b><button id="copy">انسخ الدعوة</button></div><ul id="wl"></ul>
 <div id="wo"><label>عدد الدول<select id="ob"><option value="0">لاعبون فقط</option><option value="15">١٥</option><option value="30" selected>٣٠</option><option value="45">٤٥</option></select></label><label>الحاسوب<select id="od"><option value="0.7">سهل</option><option value="1" selected>عادي</option><option value="1.35">صعب</option></select></label><label>المدة<select id="om"><option value="10">١٠ دقائق</option><option value="15" selected>١٥ دقيقة</option><option value="25">٢٥ دقيقة</option></select></label></div>
 <p id="wm" style="margin:0" role="status"></p><button id="go" class="big">ابدأ اللعب</button><button id="wx">خروج</button></section>
@@ -69,7 +69,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
 <div id="card" class="panel" hidden></div>
 <div id="bar" hidden><div class="ln"><span><b id="tr"></b><small id="cp"></small></span><span><b id="au"></b><small>ذهبة</small><small id="inc"></small></span></div><div class="tb"><div id="trb"></div></div>
 <div class="sl"><input id="pct" type="range" min="5" max="100" value="30" aria-label="نسبة الجيش في كل هجمة"><span id="pv"></span></div>
-<div class="bs"><button data-b="1"><svg viewBox="-1 -1 2 2"></svg>مدينة<small></small></button><button data-b="2"><svg viewBox="-1 -1 2 2"></svg>سوق<small></small></button><button data-b="3"><svg viewBox="-1 -1 2 2"></svg>حصن<small></small></button><button data-b="4"><svg viewBox="-1 -1 2 2"></svg>ميناء<small></small></button><button data-b="5"><svg viewBox="-1 -1 2 2"></svg>مرصد<small></small></button><button data-b="6"><svg viewBox="-1 -1 2 2"></svg>شهاب<small></small></button><button data-b="7"><svg viewBox="-1 -1 2 2"></svg>نيزك<small></small></button><button data-b="8"><svg viewBox="-1 -1 2 2"></svg>وابل<small></small></button></div></div>
+<div class="bs"><button data-b="1"><svg viewBox="-1 -1 2 2"></svg>مدينة<small></small></button><button data-b="2"><svg viewBox="-1 -1 2 2"></svg>سوق<small></small></button><button data-b="3"><svg viewBox="-1 -1 2 2"></svg>حصن<small></small></button><button data-b="4"><svg viewBox="-1 -1 2 2"></svg>ميناء<small></small></button><button data-b="5"><svg viewBox="-1 -1 2 2"></svg>مرصد<small></small></button><button data-b="9"><svg viewBox="-1 -1 2 2"></svg>درع<small></small></button><button data-b="6"><svg viewBox="-1 -1 2 2"></svg>شهاب<small></small></button><button data-b="7"><svg viewBox="-1 -1 2 2"></svg>نيزك<small></small></button><button data-b="8"><svg viewBox="-1 -1 2 2"></svg>مذنّب<small></small></button></div></div>
 <div id="maker" hidden role="dialog" aria-label="مصنع الأعلام"><div id="mh"><h2>مصنع الأعلام</h2><button id="fx" type="button">إلغاء</button><button id="fok" type="button">احفظ العلم</button></div>
 <div id="fst"><canvas id="fs" width="900" height="600" aria-label="لوحة العلم"></canvas><p id="fm" role="status"></p><div class="row"><button id="fu" type="button">تراجع</button><button id="fr" type="button">إعادة</button><button id="frnd" type="button">علم عشوائي</button><button id="fclr" type="button">ابدأ من جديد</button></div></div>
 <div id="mt"><section><h3>التقسيم والألوان</h3><div id="fl"></div><div id="fc"></div><label class="rg"><span>العدد</span><input id="fn" type="range"></label></section>
@@ -84,9 +84,11 @@ const WD={"C":293,"R":156,"g":".1o 1.8 .1 1.6 .1 1.1 .8 6.11 .p u.3 .1 u.2 .1 u.
 /* ============ محرّك اللعبة: لا يعرف الشاشة ولا الشبكة ============ */
 const HW=12, TPS=12, MAXN=60;
 const TMUL=[1,1.8,1.3,1.5,1.4];           // سهل، جبال، صحراء، جليد، غابة
-const BL={1:{n:'مدينة',c:150,k:.9},2:{n:'سوق',c:110,k:.7},3:{n:'حصن',c:130,k:.5},4:{n:'ميناء',c:120,k:.6},5:{n:'مرصد',c:900,k:1}};
-/* أسلحة المرصد: c الثمن، r نصف القطر بالخلايا، t ثواني السقوط. الوابل: زخّات صغيرة متفرقة حول الهدف */
-const WP={6:{n:'شهاب',c:450,r:3,t:3},7:{n:'نيزك',c:1500,r:6.5,t:5},8:{n:'وابل',c:900,r:9,t:3,k:9,q:1.6}};
+const BL={1:{n:'مدينة',c:150e3,k:.9},2:{n:'سوق',c:110e3,k:.7},3:{n:'حصن',c:130e3,k:.5},4:{n:'ميناء',c:120e3,k:.6},5:{n:'مرصد',c:900e3,k:1},9:{n:'درع',c:400e3,k:.6}};
+/* قنابل المرصد: c الثمن، r نصف القطر بالخلايا، t ثواني السقوط */
+const WP={6:{n:'شهاب',c:750e3,r:3,t:3},7:{n:'نيزك',c:1e6,r:5,t:3.6},8:{n:'مذنّب',c:5e6,r:10,t:5}};
+/* الدرع: يصدّ قنبلة واحدة تسقط ضمن مداه، ثم يحتاج وقتًا ليُشحن */
+const DOME_R=11, DOME_T=20*TPS;
 const WIN=.6, ALLY_T=240*TPS;
 function makeWorld(d){
   const C=d.C,R=d.R,N=C*R,cty=new Int16Array(N).fill(-1),ter=new Uint8Array(N);
@@ -110,13 +112,13 @@ class Sim{
     this.W=W;this.opt={bots:30,diff:1,mins:15,...o};this.tick=0;this.phase='pick';this.t0=15*TPS;
     this.own=new Uint8Array(W.N);this.bld=new Uint8Array(W.N);this.sco=new Map();
     this.ns=[null];this.at=[];this.sh=[];this.sk=[];this.al=[];this.rq=[];this.done=new Uint8Array(W.names.length);
-    this.win=0;this.clr();this.fort=new Uint8Array(W.N);
+    this.win=0;this.dcd=new Map();this.clr();this.fort=new Uint8Array(W.N);
   }
   clr(){this.ch=[];this.cb=[];this.ev=[];this.meta=false}
   set(c,o){const a=this.own[c];if(a===o)return;if(a)this.ns[a].land--;if(o)this.ns[o].land++;this.own[c]=o;this.ch.push(c,o)}
   build(c,b){this.bld[c]=b;this.cb.push(c,b);this.fortDirty=true}
   add(p){if(this.ns.length>MAXN)return 0;const id=this.ns.length;
-    this.ns.push({id,name:String(p.name||'').slice(0,28)||'دولة',color:p.color,em:p.em|0,pid:p.pid||'',bot:!p.pid,tr:2000,gold:120,cap:-1,land:0,dead:0,trai:0,inc:0});this.meta=true;return id}
+    this.ns.push({id,name:String(p.name||'').slice(0,28)||'دولة',color:p.color,em:p.em|0,pid:p.pid||'',bot:!p.pid,tr:2000,gold:120e3,cap:-1,land:0,dead:0,trai:0,inc:0});this.meta=true;return id}
   spawn(id,c){const n=this.ns[id];if(!n||this.W.cty[c]<0||this.own[c])return false;
     if(n.land)for(const i of this.W.land)if(this.own[i]===id)this.set(i,0);
     this.set(c,id);let R=[c];for(let s=0;s<2;s++){const q=[];for(const x of R)for(let k=0;k<6;k++){const j=this.W.nb[x*6+k];if(j>=0&&!this.own[j]){this.set(j,id);q.push(j)}}R=q}
@@ -139,9 +141,9 @@ class Sim{
     if(this.phase!=='play')return;
     if(a.k==='go'&&ok)return this.go(id,c,Math.min(1,Math.max(.02,+a.p||.3)));
     if(a.k==='bld'&&ok){const b=a.b|0;if(!BL[b]||this.own[c]!==id||this.bld[c]||b===4&&!W.coast[c])return;const g=this.cost(id,b);if(n.gold<g)return;n.gold-=g;this.build(c,b);return}
-    if(a.k==='hit'&&ok){const w=WP[a.w]?a.w|0:6,p=WP[w];if(n.gold<p.c||!this.cnt(id,5)||this.own[c]&&this.allied(id,this.own[c]))return;n.gold-=p.c;
+    if(a.k==='hit'&&ok){const w=WP[a.w]?a.w|0:6,p=WP[w];if(n.gold<p.c||!this.cnt(id,5)||this.own[c]===id||this.own[c]&&this.allied(id,this.own[c]))return;n.gold-=p.c;
       let s=-1;for(const i of W.land)if(this.bld[i]===5&&this.own[i]===id&&(s<0||W.dist(i,c)<W.dist(s,c)))s=i;
-      if(p.k){const near=W.land.filter(i=>W.dist(i,c)<=p.r);for(let k=0;k<p.k;k++){const b=k?near[Math.random()*near.length|0]:c,z=Math.round(k*TPS*.22);this.sk.push({f:id,a:s,b,w,r:p.q,t0:this.tick+z,t1:this.tick+p.t*TPS+z})}}else this.sk.push({f:id,a:s,b:c,w,r:p.r,t0:this.tick,t1:this.tick+p.t*TPS});if(this.own[c])this.e('inc',this.own[c],id);return}
+      this.sk.push({f:id,a:s,b:c,w,r:p.r,t0:this.tick,t1:this.tick+Math.round(p.t*TPS)});if(this.own[c])this.e('inc',this.own[c],id);return}
     const o=this.ns[t];if(!o||o.dead||t===id)return;
     if(a.k==='ask'){if(this.allied(id,t))return;
       if(this.rq.some(r=>r.f===t&&r.t===id))return this.ally(id,t);
@@ -149,6 +151,8 @@ class Sim{
     if(a.k==='no'){this.rq=this.rq.filter(r=>!(r.f===t&&r.t===id));this.e('no',t,id);return}
     if(a.k==='brk'&&this.allied(id,t)){this.al=this.al.filter(x=>!(x.a===id&&x.b===t||x.a===t&&x.b===id));n.trai=this.tick+30*TPS;this.e('brk',t,id);this.meta=true}
   }
+  /* أقرب درع مشحون لخصم صاحب القنبلة */
+  dome(s){let b=-1,bd=DOME_R;for(const c of this.W.land){if(this.bld[c]!==9||this.dcd.has(c))continue;const o=this.own[c];if(!o||o===s.f||this.allied(o,s.f))continue;const d=this.W.dist(c,s.b);if(d<=bd){bd=d;b=c}}return b}
   ally(a,b){this.rq=this.rq.filter(r=>!(r.f===a&&r.t===b||r.f===b&&r.t===a));this.al.push({a,b,x:this.tick+ALLY_T});
     this.at=this.at.filter(x=>{if(x.f===a&&x.t===b||x.f===b&&x.t===a){this.ns[x.f].tr+=x.n;return false}return true});this.e('ally',a,b);this.meta=true}
   borders(id,t,isl){const W=this.W;for(const c of W.land){if(this.own[c]!==id||isl!==undefined&&W.isl[c]!==isl)continue;for(let k=0;k<6;k++){const j=W.nb[c*6+k];if(j>=0&&this.own[j]===t&&!this.sco.has(j))return true}}return false}
@@ -188,16 +192,19 @@ class Sim{
     if(this.tick%TPS===0){for(const n of this.ns)if(n){n.ci=0;n.mk=0;n.full=0}
       for(const c of W.land)if(bld[c]&&own[c]){if(bld[c]===1)this.ns[own[c]].ci++;if(bld[c]===2)this.ns[own[c]].mk++}
       const u=new Int16Array(W.names.length).fill(-1);for(const c of W.land){const k=W.cty[c];if(u[k]===-1)u[k]=own[c];else if(u[k]!==own[c])u[k]=0}
-      for(let k=0;k<u.length;k++){const o=u[k]>0?u[k]:0;if(o)this.ns[o].full+=.3+W.size[k]*.024;if(o!==this.done[k]){this.done[k]=o;if(o&&W.size[k]>4){this.ns[o].gold+=10+W.size[k];this.e('full',o,k)}}}
-      for(const n of this.ns)if(n&&!n.dead){n.inc=(1+n.land*.012+n.mk*2.5+n.full)*2.4;n.gold+=n.inc}}
+      for(let k=0;k<u.length;k++){const o=u[k]>0?u[k]:0;if(o)this.ns[o].full+=.3+W.size[k]*.024;if(o!==this.done[k]){this.done[k]=o;if(o&&W.size[k]>4){this.ns[o].gold+=1000*(10+W.size[k]);this.e('full',o,k)}}}
+      for(const n of this.ns)if(n&&!n.dead){n.inc=(1+n.land*.012+n.mk*2.5+n.full)*2400;n.gold+=n.inc}}
     for(const n of this.ns)if(n&&!n.dead){const cp=this.cap(n),d=n.bot?this.opt.diff:1;n.tr+=n.tr<cp?(3+n.tr*.006*(1-n.tr/cp))*d:-(n.tr-cp)*.01}
     /* السفن والشهب */
     for(const s of this.sh.filter(s=>s.t1<=this.tick)){const t=own[s.b],n=this.ns[s.f];
       if(t===s.f||t&&this.allied(s.f,t)||this.sco.has(s.b)){n.tr+=s.n;continue}
       const p=this.price(s.f,s.b);if(s.n<=p)continue;this.take(s.f,s.b);if(!n.dead)this.atk(s.f,t&&this.ns[t].dead?0:t,s.n-p,s.b)}
     this.sh=this.sh.filter(s=>s.t1>this.tick);
+    for(const[c,x]of this.dcd)if(x<=this.tick)this.dcd.delete(c);
+    for(const s of this.sk)if(!s.x&&s.t1-this.tick<=TPS*.8){s.x=1;const d=this.dome(s);if(d>=0){s.x=2;this.dcd.set(d,this.tick+DOME_T);this.e('stop',d,s.b,s.f,own[d])}}
+    this.sk=this.sk.filter(s=>s.x!==2);
     for(const s of this.sk.filter(s=>s.t1<=this.tick)){const hit=W.land.filter(c=>W.dist(c,s.b)<=s.r);
-      for(const c of hit){const o=own[c];if(o&&this.allied(s.f,o))continue;if(bld[c])this.build(c,0);this.sco.set(c,this.tick+30*TPS);if(o){const d=this.ns[o];d.tr*=1-1/Math.max(1,d.land);this.set(c,0);if(d.land<=0)this.kill(o,s.f);else if(d.cap===c){d.cap=W.land.find(i=>own[i]===o);this.meta=true}}else this.ch.push(c,0)}
+      for(const c of hit){const o=own[c];if(o===s.f||o&&this.allied(s.f,o))continue;if(bld[c])this.build(c,0);this.sco.set(c,this.tick+30*TPS);if(o){const d=this.ns[o];d.tr*=1-1/Math.max(1,d.land);this.set(c,0);if(d.land<=0)this.kill(o,s.f);else if(d.cap===c){d.cap=W.land.find(i=>own[i]===o);this.meta=true}}else this.ch.push(c,0)}
       this.e('boom',s.b,s.r)}
     this.sk=this.sk.filter(s=>s.t1>this.tick);
     this.fight();
@@ -222,10 +229,10 @@ class Sim{
     let mine=[],nbN=0,foe=new Map();
     for(const c of W.land){if(own[c]!==id)continue;mine.push(c);for(let k=0;k<6;k++){const j=W.nb[c*6+k];if(j<0||own[j]===id||this.sco.has(j))continue;if(!own[j]){if(r()<1/++nbN)n._f=j}else if(!foe.has(own[j])||r()<.2)foe.set(own[j],j)}}
     if(!mine.length)return;
-    if(n.gold>110){const has=b=>this.cnt(id,b),late=this.tick>150*TPS,w=r();
-      let b=late&&n.land>520&&!has(5)?5:w<.45?1:w<.75?2:w<.92?3:4;const g=this.cost(id,b);
+    if(n.gold>110e3){const has=b=>this.cnt(id,b),late=this.tick>150*TPS,w=r();
+      let b=late&&n.land>520&&!has(5)?5:w<.42?1:w<.7?2:w<.83?3:w<.9||!late?4:9;const g=this.cost(id,b);
       if(n.gold>=g){const c=b===3&&foe.size?mine.find(c=>{for(let k=0;k<6;k++){const o=W.nb[c*6+k];if(o>=0&&own[o]&&own[o]!==id)return true}}):mine[r()*mine.length|0];if(c!==undefined)this.act(id,{k:'bld',c,b})}
-      if(has(5)&&n.gold>WP[6].c*1.3&&r()<.25){const o=this.ns.filter(x=>x&&!x.dead&&x.id!==id&&!this.allied(id,x.id)).sort((a,b)=>b.land-a.land)[0];if(o&&o.land>n.land*.7)this.act(id,{k:'hit',c:o.cap,w:n.gold>2200&&r()<.5?7:n.gold>1200&&r()<.5?8:6})}}
+      if(has(5)&&n.gold>WP[6].c*1.3&&r()<.25){const o=this.ns.filter(x=>x&&!x.dead&&x.id!==id&&!this.allied(id,x.id)).sort((a,b)=>b.land-a.land)[0];if(o&&o.land>n.land*.7)this.act(id,{k:'hit',c:o.cap,w:n.gold>6e6&&r()<.5?8:n.gold>1.3e6&&r()<.6?7:6})}}
     if(n.tr<cp*((D<1?.45:D>1?.24:.3)+.1*r()))return;
     if(nbN){this.go(id,n._f,.3+.15*r());return}
     let best=0,bs=1e9;for(const[o]of foe){if(this.allied(id,o))continue;const x=this.ns[o],s=x.tr/Math.max(1,x.land)*(.7+r()*.6)*(x.trai>this.tick?.5:1)*(x.bot||D===1?1:D<1?2.2:.7);if(s<bs){bs=s;best=o}}
@@ -236,18 +243,19 @@ class Sim{
   /* ---- حفظ الحالة ونقلها ---- */
   snap(){let s='',p=-1,k=0;const f=()=>{if(k)s+=String.fromCharCode(48+p)+(k>1?k.toString(36):'')+' '};
     for(const c of this.W.land){if(this.own[c]===p)k++;else{f();p=this.own[c];k=1}}f();
-    return{o:s.trim(),b:this.W.land.filter(c=>this.bld[c]).flatMap(c=>[c,this.bld[c]]),z:[...this.sco].flat(),ns:this.ns,at:this.at,sh:this.sh,sk:this.sk,al:this.al,rq:this.rq,tick:this.tick,t0:this.t0,ph:this.phase,win:this.win,opt:this.opt,done:[...this.done]}}
+    return{o:s.trim(),b:this.W.land.filter(c=>this.bld[c]).flatMap(c=>[c,this.bld[c]]),z:[...this.sco].flat(),dc:[...this.dcd].flat(),ns:this.ns,at:this.at,sh:this.sh,sk:this.sk,al:this.al,rq:this.rq,tick:this.tick,t0:this.t0,ph:this.phase,win:this.win,opt:this.opt,done:[...this.done]}}
   load(d){let i=0;for(const r of d.o.split(' ')){const o=r.charCodeAt(0)-48,k=r.length>1?parseInt(r.slice(1),36):1;for(let q=0;q<k;q++)this.own[this.W.land[i++]]=o}
     this.bld.fill(0);for(let k=0;k<d.b.length;k+=2)this.bld[d.b[k]]=d.b[k+1];this.sco=new Map();for(let k=0;k<d.z.length;k+=2)this.sco.set(d.z[k],d.z[k+1]);
-    Object.assign(this,{ns:d.ns,at:d.at,sh:d.sh,sk:d.sk,al:d.al,rq:d.rq,tick:d.tick,t0:d.t0,phase:d.ph,win:d.win,opt:d.opt,done:Uint8Array.from(d.done),fortDirty:true});this.recount();return this}
+    Object.assign(this,{ns:d.ns,at:d.at,sh:d.sh,sk:d.sk,al:d.al,rq:d.rq,tick:d.tick,t0:d.t0,phase:d.ph,win:d.win,opt:d.opt,done:Uint8Array.from(d.done),fortDirty:true});this.undc(d.dc);this.recount();return this}
+  undc(a){this.dcd=new Map();for(let k=0;k<(a||[]).length;k+=2)this.dcd.set(a[k],a[k+1])}
   recount(){for(const n of this.ns)if(n)n.land=0;for(const c of this.W.land)if(this.own[c]&&this.ns[this.own[c]])this.ns[this.own[c]].land++}
-  delta(){const d={c:this.ch,b:this.cb,v:this.ev,n:this.ns.flatMap(n=>n&&!n.dead?[n.id,Math.round(n.tr),Math.round(n.gold),Math.round(n.inc*10),n.ci|0]:[]),at:this.at.map(a=>({...a,n:Math.round(a.n)})),sh:this.sh,sk:this.sk,rq:this.rq,z:[...this.sco].flat(),t:this.tick,t0:this.t0,p:this.phase};
+  delta(){const d={c:this.ch,b:this.cb,v:this.ev,n:this.ns.flatMap(n=>n&&!n.dead?[n.id,Math.round(n.tr),Math.round(n.gold),Math.round(n.inc*10),n.ci|0]:[]),at:this.at.map(a=>({...a,n:Math.round(a.n)})),sh:this.sh,sk:this.sk,rq:this.rq,z:[...this.sco].flat(),dc:[...this.dcd].flat(),t:this.tick,t0:this.t0,p:this.phase};
     if(this.meta)d.m={ns:this.ns,al:this.al,win:this.win,done:[...this.done]};this.clr();return d}
   apply(d){if(d.m){this.ns=d.m.ns;this.al=d.m.al;this.win=d.m.win;this.done=Uint8Array.from(d.m.done);this.meta=true}
     for(let i=0;i<d.c.length;i+=2)if(d.c[i]<this.W.N)this.own[d.c[i]]=d.c[i+1];for(let i=0;i<d.b.length;i+=2)this.bld[d.b[i]]=d.b[i+1];
     for(let i=0;i<d.n.length;i+=5){const n=this.ns[d.n[i]];if(n){n.tr=d.n[i+1];n.gold=d.n[i+2];n.inc=d.n[i+3]/10;n.ci=d.n[i+4]}}
     this.sco=new Map();for(let k=0;k<d.z.length;k+=2)this.sco.set(d.z[k],d.z[k+1]);
-    Object.assign(this,{at:d.at,sh:d.sh,sk:d.sk,rq:d.rq,tick:d.t,t0:d.t0,phase:d.p,fortDirty:true});this.recount()}
+    Object.assign(this,{at:d.at,sh:d.sh,sk:d.sk,rq:d.rq,tick:d.t,t0:d.t0,phase:d.p,fortDirty:true});this.undc(d.dc);this.recount()}
 }
 const EMB=8,botColor=i=>{const h=(i*137.5+18)%360;return`hsl(${h|0} ${[52,68,44][i%3]}% ${[46,58,36][(i/2|0)%3]}%)`};
 /* ============ نهاية المحرّك ============ */
@@ -283,11 +291,11 @@ const Net={
     try{s.fn(m,i)}catch(e){console.warn('رسالة مرفوضة',e)}}
 };
 /* ============ الغرفة: لاعب واحد يدير المحاكاة، وإذا خرج استلم غيره ============ */
-const LOBBY='hurub/v6/lobby';
+const LOBBY='hurub/v7/lobby';
 const Room={
   code:'',pub:false,host:'',ep:0,S:0,peers:new Map(),sim:null,off:[],opt:null,cd:0,lastHost:0,lastPref:0,ready:false,online:false,
   get isHost(){return this.host===Net.me||!this.online},
-  get topic(){return'hurub/v6/r/'+this.code},
+  get topic(){return'hurub/v7/r/'+this.code},
   reset(){this.off.forEach(f=>f());this.off=[];if(this.online&&this.code&&Net.up)Net.send(this.topic,{k:'bye'});Flags.map.clear();Flags.raw.clear();Object.assign(this,{code:'',pub:false,host:'',ep:0,S:0,peers:new Map(),sim:null,cd:0,ready:false,online:false,ackAt:0})},
   local(opt){this.reset();this.opt=opt;this.peers.set('me',this.card('me'));this.start()},
   card(id){return{id,n:P.name,c:P.color,e:P.em,at:Date.now()}},
@@ -444,12 +452,12 @@ const Maker={f:null,sel:-1,un:[],re:[],mode:'move',pen:18,col:'#ffffff',
 const drawFlagBtn=()=>{$('#mkf').innerHTML=Flags.img(flagPic(P.flag))+'<span>صمّم علمك</span>'};
 /* ============ الشاشة ============ */
 const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-const ar=n=>Math.round(n).toLocaleString('ar-EG').replace(/٬/g,'٬'),kk=n=>n<1e4?ar(n):(n/1000).toLocaleString('ar-EG',{maximumFractionDigits:n<1e5?1:0})+' ألف';
+const ar=n=>Math.round(n).toLocaleString('ar-EG').replace(/٬/g,'٬'),kk=n=>n<1e4?ar(n):n>=999500?(n/1e6).toLocaleString('ar-EG',{maximumFractionDigits:n<1e7?1:0})+' مليون':(n/1000).toLocaleString('ar-EG',{maximumFractionDigits:n<1e5?1:0})+' ألف';
 const mmss=t=>{const s=Math.max(0,Math.ceil(t));return(s/60|0).toLocaleString('ar-EG')+':'+(s%60).toLocaleString('ar-EG',{minimumIntegerDigits:2})};
 const COLORS=['#c8402f','#e07b28','#e6b422','#7fae3a','#2f9e6e','#35a7c4','#3f6fd1','#6b4fc0','#a946a8','#d9588b','#7a4a32','#2b3440'];
 const P={name:'',color:COLORS[0],em:0,...(()=>{try{return JSON.parse(localStorage.tukhum||'{}')}catch(e){return{}}})()};
 const saveP=()=>{try{localStorage.tukhum=JSON.stringify(P)}catch(e){}};
-const BI={1:'M-.9.8V-.1h.5V-.8h.8v.5h.5V.8Z',2:'M-.9-.2-.6-.8H.6l.3.6ZM-.7 0h1.4v.8H-.7Z',3:'M0-.95.8-.6V.1C.8.6.4.85 0 1-.4.85-.8.6-.8.1V-.6Z',4:'M-.12-.9h.24v.3h.35v.22H.12V.5C.4.45.6.25.65 0L.9.2C.75.7.4.9 0 .95-.4.9-.75.7-.9.2L-.65 0C-.6.25-.4.45-.12.5V-.38h-.35V-.6h.35Z',5:'M-.8.85V.5A.8.8 0 0 1 .8.5V.85ZM-.1-.4.5-1l.3.3-.6.6Z',6:'M.9-.9.35.1A.5.5 0 1 1-.1-.35Z',7:'M1-1 .2.35A.62.62 0 1 1-.45-.3L.1-.75.15-.5.55-.9.6-.65Z',8:'M-.35-1-.7-.2-.95-.3ZM.45-1 .1-.2-.15-.3ZM1-.55.65.25.4.15ZM-.45.1-.8.9-1.05.8ZM.35.1 0 .9-.25.8Z'},BP={};for(const k in BI)BP[k]=new Path2D(BI[k]);
+const BI={1:'M-.9.8V-.1h.5V-.8h.8v.5h.5V.8Z',2:'M-.9-.2-.6-.8H.6l.3.6ZM-.7 0h1.4v.8H-.7Z',3:'M0-.95.8-.6V.1C.8.6.4.85 0 1-.4.85-.8.6-.8.1V-.6Z',4:'M-.12-.9h.24v.3h.35v.22H.12V.5C.4.45.6.25.65 0L.9.2C.75.7.4.9 0 .95-.4.9-.75.7-.9.2L-.65 0C-.6.25-.4.45-.12.5V-.38h-.35V-.6h.35Z',5:'M-.8.85V.5A.8.8 0 0 1 .8.5V.85ZM-.1-.4.5-1l.3.3-.6.6Z',6:'M.9-.9.35.1A.5.5 0 1 1-.1-.35Z',7:'M1-1 .2.35A.62.62 0 1 1-.45-.3L.1-.75.15-.5.55-.9.6-.65Z',8:'M-1-1-.05-.45-.3-.95.35-.35A.75.75 0 1 1-.4.3L-.95-.3-.45-.05ZM.3-.02.18.24-.1.27.1.47.05.75.3.61.55.75.5.47.7.27.42.24Z',9:'M-.95.45A.95.95 0 0 1 .95.45ZM-.95.6H.95V.88H-.95Z'},BP={};for(const k in BI)BP[k]=new Path2D(BI[k]);
 const WORLD=makeWorld(WD);
 const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],stale:new Set(),flash:[],mode:0,pct:.3,demo:null,
   get sim(){return Room.sim||this.demo},
@@ -505,15 +513,18 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
     for(const v of s.sh){const k=Math.min(1,Math.max(0,(tk-v.t0)/(v.t1-v.t0))),ax=W.X(v.a),ay=W.Y(v.a),bx=W.X(v.b),by=W.Y(v.b),mx=(ax+bx)/2,my=(ay+by)/2-Math.hypot(bx-ax,by-ay)*.14,q=(t,a,m,b)=>(1-t)**2*a+2*t*(1-t)*m+t*t*b,n=s.ns[v.f];if(!n)continue;
       o.setLineDash([5*px,6*px]);o.strokeStyle='#fff8';o.lineWidth=1.6*px;o.beginPath();o.moveTo(ax,ay);o.quadraticCurveTo(mx,my,bx,by);o.stroke();o.setLineDash([]);
       const x=q(k,ax,mx,bx),y=q(k,ay,my,by),r=Math.max(7,9*px);o.save();o.translate(x,y);o.scale(r*(bx<ax?-1:1),r);o.fillStyle='#120c08';o.beginPath();o.moveTo(-1.2,.2);o.lineTo(1.3,.2);o.lineTo(.8,.9);o.lineTo(-.8,.9);o.fill();o.fillStyle=n.color;o.strokeStyle='#fff';o.lineWidth=.14;o.beginPath();o.moveTo(-.05,-1.2);o.quadraticCurveTo(1.1,-.5,.9,.05);o.lineTo(-.05,.05);o.closePath();o.fill();o.stroke();o.restore()}
-    for(const v of s.sk){if(tk<v.t0)continue;const k=Math.min(1,(tk-v.t0)/(v.t1-v.t0)),bx=W.X(v.b),by=W.Y(v.b),R=v.r*HW,big=v.w===7,sm=v.w===8,x=bx+(1-k)*(big?300:520),y=by-(1-k)*(big?900:760),q=Math.max(R*(big?.5:.24),(big?11:sm?3:5)*px),an=big?.32:.6;
-      o.strokeStyle='#ff5a36';o.lineWidth=(sm?1.4:2.5)*px;o.setLineDash([8*px,6*px]);o.beginPath();o.arc(bx,by,R*(1+.06*Math.sin(now/120)),0,7);o.stroke();o.setLineDash([]);
+    /* مدى الدرع وشحنه */
+    for(const c of W.land)if(s.bld[c]===9&&z.z>.35&&s.own[c]){const rd=!s.dcd.has(c),mine=s.own[c]===this.id||s.allied(s.own[c],this.id);if(!mine&&z.z<.8)continue;o.strokeStyle=rd?'#7fe3ffaa':'#ffffff3d';o.lineWidth=1.5*px;o.setLineDash(rd?[]:[4*px,7*px]);o.beginPath();o.arc(W.X(c),W.Y(c),DOME_R*HW,0,7);o.stroke();o.setLineDash([])}
+    this.zap=(this.zap||[]).filter(b=>now-b[2]<1100);for(const b of this.zap){const k=(now-b[2])/1100,x=W.X(b[1])+70,y=W.Y(b[1])-110;o.strokeStyle=`rgba(127,227,255,${Math.max(0,1-k*2.2)})`;o.lineWidth=5*px;o.beginPath();o.moveTo(W.X(b[0]),W.Y(b[0]));o.lineTo(x,y);o.stroke();o.strokeStyle=`rgba(190,242,255,${1-k})`;o.lineWidth=7*(1-k)+1;o.beginPath();o.arc(x,y,12+k*55,0,7);o.stroke();o.fillStyle=`rgba(225,248,255,${Math.max(0,.9-k*1.6)})`;o.beginPath();o.arc(x,y,26*(1-k),0,7);o.fill()}
+    for(const v of s.sk){if(tk<v.t0)continue;const k=Math.min(1,(tk-v.t0)/(v.t1-v.t0)),bx=W.X(v.b),by=W.Y(v.b),R=v.r*HW,big=v.w>6,sm=v.w===8,x=bx+(1-k)*(big?300:520),y=by-(1-k)*(big?900:760),q=Math.max(R*(sm?.34:big?.4:.24),(sm?16:big?11:5)*px),an=big?.32:.6;
+      o.strokeStyle='#ff5a36';o.lineWidth=(sm?4:2.5)*px;o.setLineDash([8*px,6*px]);o.beginPath();o.arc(bx,by,R*(1+.06*Math.sin(now/120)),0,7);o.stroke();o.setLineDash([]);
       const L=q*(big?7:12),dx=Math.sin(an)*L,dy=-Math.cos(an)*L,gr=o.createLinearGradient(x,y,x+dx,y+dy);gr.addColorStop(0,sm?'#bfe9ff':'#fff3c4');gr.addColorStop(.35,sm?'#58b7f0aa':'#ff8a3cbb');gr.addColorStop(1,'#ff5a3600');o.fillStyle=gr;o.beginPath();o.moveTo(x-q*Math.cos(an),y-q*Math.sin(an));o.lineTo(x+dx,y+dy);o.lineTo(x+q*Math.cos(an),y+q*Math.sin(an));o.fill();
-      if(big){o.fillStyle='#4a2f24';o.beginPath();for(let i=0;i<9;i++){const a=i/9*6.283+now/500,z=q*(i%2?1:.82);o[i?'lineTo':'moveTo'](x+Math.cos(a)*z,y+Math.sin(a)*z)}o.closePath();o.fill();o.strokeStyle='#ffb35c';o.lineWidth=q*.16;o.stroke()}else{o.fillStyle=sm?'#e8f8ff':'#fffbe0';o.beginPath();o.arc(x,y,q*.9,0,7);o.fill()}}
+      if(big){o.fillStyle=sm?'#d9f4ff':'#4a2f24';o.beginPath();for(let i=0;i<9;i++){const a=i/9*6.283+now/500,z=q*(i%2?1:.82);o[i?'lineTo':'moveTo'](x+Math.cos(a)*z,y+Math.sin(a)*z)}o.closePath();o.fill();o.strokeStyle=sm?'#2f8fe0':'#ffb35c';o.lineWidth=q*.16;o.stroke()}else{o.fillStyle='#fffbe0';o.beginPath();o.arc(x,y,q*.9,0,7);o.fill()}}
     this.boom=(this.boom||[]).filter(b=>now-b[1]<(b[2]>5?1700:900));for(const b of this.boom){const k=Math.max(0,(now-b[1])/(b[2]>5?1700:900)),x=W.X(b[0]),y=W.Y(b[0]),R=b[2]*HW,f=Math.max(0,1-k*1.5);
       if(f>0){const gr=o.createRadialGradient(x,y,0,x,y,R*(.6+k));gr.addColorStop(0,`rgba(255,250,215,${f})`);gr.addColorStop(.5,`rgba(255,150,60,${f*.8})`);gr.addColorStop(1,'rgba(255,80,30,0)');o.fillStyle=gr;o.beginPath();o.arc(x,y,R*(.6+k),0,7);o.fill()}
       o.strokeStyle=`rgba(255,225,160,${1-k})`;o.lineWidth=R*.16*(1-k);o.beginPath();o.arc(x,y,R*(.4+k*1.5),0,7);o.stroke();for(let i=0;i<8;i++){const a=i*.785+b[0],z=R*(.3+k*1.25);o.fillStyle=`rgba(60,38,28,${(1-k)*.8})`;o.beginPath();o.arc(x+Math.cos(a)*z,y+Math.sin(a)*z-Math.sin(k*3.14)*R*.5,R*.09,0,7);o.fill()}}
     /* معاينة مكان البناء أو السلاح */
-    if(this.mode&&this.aim&&s.phase==='play'){const c=this.pick(...this.aim),m=this.mode;if(c>=0){const x=W.X(c),y=W.Y(c),ok=m>5?!(s.own[c]&&s.allied(s.own[c],this.id)):s.own[c]===this.id&&!s.bld[c]&&(m!==4||W.coast[c]),col=ok?'#8dff9c':'#ff6a55',R=m>5?WP[m].r*HW:m===3?4.5*HW:0;if(R){o.fillStyle=ok?'#ffcf6a33':'#ff6a5533';o.strokeStyle=col;o.lineWidth=2*px;o.beginPath();o.arc(x,y,R,0,7);o.fill();o.stroke()}
+    if(this.mode&&this.aim&&s.phase==='play'){const c=this.pick(...this.aim),m=this.mode;if(c>=0){const x=W.X(c),y=W.Y(c),ok=WP[m]?s.own[c]!==this.id&&!(s.own[c]&&s.allied(s.own[c],this.id)):s.own[c]===this.id&&!s.bld[c]&&(m!==4||W.coast[c]),col=ok?'#8dff9c':'#ff6a55',R=WP[m]?WP[m].r*HW:m===3?4.5*HW:m===9?DOME_R*HW:0;if(R){o.fillStyle=ok?'#ffcf6a33':'#ff6a5533';o.strokeStyle=col;o.lineWidth=2*px;o.beginPath();o.arc(x,y,R,0,7);o.fill();o.stroke()}
       const q=Math.max(11,17*px);o.fillStyle='#14100ce6';o.strokeStyle=col;o.lineWidth=2.5*px;o.beginPath();o.arc(x,y,q,0,7);o.fill();o.stroke();o.save();o.translate(x,y);o.scale(q*.6,q*.6);o.fillStyle='#fff6df';o.fill(BP[m]);o.restore()}}
     /* العواصم والأسماء */
     o.textAlign='center';o.lineJoin='round';const L=s.ns.filter(n=>n&&!n.dead&&n.cap>=0).sort((a,b)=>a.land-b.land);
@@ -529,11 +540,11 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
       if(pt.size===2){moved=true;const[a,b]=[...pt.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom((a[0]+b[0])/2,(a[1]+b[1])/2,q/pd);pd=q}};
     c.onpointerup=e=>{clearTimeout(lp);if(pt.delete(e.pointerId)&&!moved&&!pt.size)this.tap(e.clientX,e.clientY)};c.onpointercancel=e=>{clearTimeout(lp);pt.delete(e.pointerId)};
     c.onwheel=e=>{e.preventDefault();zoom(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015))};
-    addEventListener('keydown',e=>{if(!$('#maker').hidden)return;if(/INPUT|SELECT/.test(e.target.tagName)||!Room.sim)return;const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(v){this.cam.x+=v[0]*70/this.cam.z;this.cam.y+=v[1]*70/this.cam.z;this.clamp();e.preventDefault()}else if(e.key==='Escape'){this.setMode(0);this.card(0)}else if('12345678'.includes(e.key))this.setMode(+e.key)})},
+    addEventListener('keydown',e=>{if(!$('#maker').hidden)return;if(/INPUT|SELECT/.test(e.target.tagName)||!Room.sim)return;const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(v){this.cam.x+=v[0]*70/this.cam.z;this.cam.y+=v[1]*70/this.cam.z;this.clamp();e.preventDefault()}else if(e.key==='Escape'){this.setMode(0);this.card(0)}else if('123456789'.includes(e.key))this.setMode(+e.key)})},
   tap(x,y){const s=Room.sim;if(!s)return;this.card(0);const c=this.pick(x,y);if(c<0)return this.mode&&this.setMode(0);const me=s.ns[this.id],o=s.own[c];if(!me||me.dead)return o?this.card(o,c):0;
     if(s.phase==='pick'){if(o&&o!==this.id)return this.toast('هذا المكان مأخوذ');Room.do({k:'spawn',c});return beep(520)}
     if(s.phase!=='play')return;
-    if(this.mode>5){const w=WP[this.mode];if(me.gold<w.c)return this.toast('ال'+w.n+' يحتاج '+ar(w.c)+' ذهبة');if(o&&s.allied(o,this.id))return this.toast('لا يمكن ضرب حليف');Room.do({k:'hit',c,w:this.mode});this.setMode(0);return beep(180,.3)}
+    if(WP[this.mode]){const w=WP[this.mode];if(o===this.id)return this.toast('هذه أرضك، اختر هدفًا خارجها');if(me.gold<w.c)return this.toast('ال'+w.n+' يحتاج '+kk(w.c)+' ذهبة');if(o&&s.allied(o,this.id))return this.toast('لا يمكن ضرب حليف');Room.do({k:'hit',c,w:this.mode});this.setMode(0);return beep(180,.3)}
     if(this.mode){if(o!==this.id)return this.toast('ابنِ داخل أرضك');if(s.bld[c])return this.toast('هنا بناء من قبل');if(this.mode===4&&!WORLD.coast[c])return this.toast('الميناء يُبنى على الساحل');if(me.gold<s.cost(this.id,this.mode))return this.toast('ذهبك لا يكفي');Room.do({k:'bld',c,b:this.mode});this.setMode(0);return beep(660)}
     if(o===this.id)return this.toast(WORLD.names[WORLD.cty[c]]+(s.bld[c]?'، '+BL[s.bld[c]].n:''));
     if(s.sco.has(c))return this.toast('أرض محترقة، انتظر حتى تبرد');
@@ -546,14 +557,14 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
     if(me&&!me.dead&&s.phase==='play'){const r=el('div','row');const B=(x,f,k)=>{const e=el('button',k||'',x);e.onclick=f;r.append(e)};
       if(s.allied(id,this.id))B('انقض الحلف',()=>{Room.do({k:'brk',t:id});this.card(0)},'war');
       else{B('اهجم بـ '+kk(me.tr*this.pct),()=>this.attack(c),'war');const in_=s.rq.some(r=>r.f===id&&r.t===this.id);B(in_?'اقبل الحلف':'اطلب حلفًا',()=>{Room.do({k:'ask',t:id});this.card(0);if(!in_)this.toast('أُرسل طلب الحلف')})}b.append(r)}},
-  setMode(m){const s=Room.sim;if(m===this.mode)m=0;if(m>5&&s&&!s.cnt(this.id,5)){this.toast('ابنِ مرصدًا أولًا، فمنه تُطلق الأسلحة');m=0}this.mode=m;this.aim=null;document.querySelectorAll('#bar [data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===m));this.hint(m?m>5?`اضغط على المكان الذي يسقط عليه ال${WP[m].n}`:`اضغط داخل أرضك لبناء ${BL[m].n}`:'')},
+  setMode(m){const s=Room.sim;if(m===this.mode)m=0;if(WP[m]&&s&&!s.cnt(this.id,5)){this.toast('ابنِ مرصدًا أولًا، فمنه تُطلق القنابل');m=0}this.mode=m;this.aim=null;document.querySelectorAll('#bar [data-b]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.b===m));this.hint(m?WP[m]?`اضغط على المكان الذي يسقط عليه ال${WP[m].n}`:`اضغط داخل أرضك لبناء ${BL[m].n}`:'')},
   hint(t){$('#hint').textContent=t;$('#hint').hidden=!t},
   toast(t,k,ask){const b=$('#toasts'),e=el('div',k||'',t);if(ask){const r=el('span');for(const[x,f]of ask){const q=el('button','',x);q.onclick=()=>{f();e.remove()};r.append(q)}e.append(r)}b.append(e);while(b.children.length>4)b.firstChild.remove();setTimeout(()=>e.remove(),ask?20000:3800)},
-  event([k,a,b]){const s=Room.sim,m=this.id;if(k==='boom'){(this.boom=this.boom||[]).push([a,performance.now(),b]);if(s)beep(b>5?45:b<2?120:70,b>5?.9:.35);return}if(!s||!m)return;const N=i=>s.ns[i]?s.ns[i].name:'';
+  event([k,a,b,f,w]){const s=Room.sim,m=this.id;if(k==='stop'){(this.zap=this.zap||[]).push([a,b,performance.now()]);if(s&&m){beep(950,.25);if(w===m)this.toast('درعك صدّ القنبلة','good');if(f===m)this.toast('صدّ درع '+(s.ns[w]?s.ns[w].name:'')+' قنبلتك','bad')}return}if(k==='boom'){(this.boom=this.boom||[]).push([a,performance.now(),b]);if(s)beep(b>5?45:b<2?120:70,b>5?.9:.35);return}if(!s||!m)return;const N=i=>s.ns[i]?s.ns[i].name:'';
     if(k==='ask'&&a===m)this.toast(N(b)+' يطلب حلفًا معك','good',[['اقبل',()=>Room.do({k:'ask',t:b})],['ارفض',()=>Room.do({k:'no',t:b})]]);
     if(k==='no'&&a===m)this.toast(N(b)+' رفض الحلف');if(k==='ally'&&(a===m||b===m)){this.toast('تحالفت مع '+N(a===m?b:a)+' لأربع دقائق','good');beep(780)}
     if(k==='end'&&(a===m||b===m))this.toast('انتهى حلفك مع '+N(a===m?b:a));if(k==='brk'&&a===m){this.toast(N(b)+' نقض الحلف معك','bad');beep(140,.3)}
-    if(k==='war'&&a===m){this.toast(N(b)+' يهاجمك','bad');beep(200,.15)}if(k==='ship'&&a===m)this.toast('سفن '+N(b)+' متجهة إليك','bad');if(k==='inc'&&a===m)this.toast('ضربة من '+N(b)+' متجهة إليك','bad');
+    if(k==='war'&&a===m){this.toast(N(b)+' يهاجمك','bad');beep(200,.15)}if(k==='ship'&&a===m)this.toast('سفن '+N(b)+' متجهة إليك','bad');if(k==='inc'&&a===m)this.toast('قنبلة من '+N(b)+' متجهة إليك','bad');
     if(k==='cap'&&a===m)this.toast('سقطت عاصمتك بيد '+N(b),'bad');if(k==='cap'&&b===m){this.toast('أخذت عاصمة '+N(a),'good');beep(880)}
     if(k==='full'&&a===m)this.toast('اكتملت لك '+WORLD.names[b]+'، زاد دخلك','good');if(k==='dead'&&b===m)this.toast('خرجت '+N(a)+' من اللعبة على يدك','good');if(k==='dead'&&a===m)this.toast('انتهت دولتك على يد '+N(b)+'، يمكنك متابعة المشاهدة','bad')},
   board(){const s=Room.sim;if(!s)return;const l=s.ns.filter(n=>n&&!n.dead).sort((a,b)=>b.land-a.land),T=WORLD.land.length,r=l.slice(0,8),me=s.ns[this.id];if(me&&!me.dead&&!r.includes(me))r.push(me);
@@ -561,8 +572,8 @@ const UI={id:0,cv:$('#map'),ov:$('#fx'),cam:{x:0,y:0,z:1},dirty:true,paths:[],st
   hud(){const s=Room.sim;if(Room.online&&!s)this.wait();if(!s)return;const me=s.ns[this.id];const now=Date.now();if(now-(this._b||0)>900){this._b=now;this.board()}
     $('#time').textContent=mmss(s.t0/TPS);$('#share').textContent=me?(me.land/WORLD.land.length*100).toLocaleString('ar-EG',{maximumFractionDigits:1})+'٪ من ٦٠٪':'تشاهد';
     if(s.phase==='pick')this.hint(me&&me.cap>=0?'عاصمتك جاهزة، واضغط مكانًا آخر إن أردت تغييرها':'اضغط على الخريطة لتضع عاصمتك');else if(!this.mode&&!$('#hint').hidden)this.hint('');
-    $('#bar').hidden=!me||!!me.dead||s.phase!=='play';if(me&&!me.dead){const cp=s.cap(me);$('#tr').textContent=kk(me.tr);$('#cp').textContent='من '+kk(cp);$('#trb').style.width=Math.min(100,me.tr/cp*100)+'%';$('#au').textContent=ar(me.gold);$('#inc').textContent='+'+ar(me.inc)+' في الثانية';$('#pv').textContent=ar(this.pct*100)+'٪ = '+kk(me.tr*this.pct);
-      document.querySelectorAll('#bar [data-b]').forEach(b=>{const k=+b.dataset.b,c=k>5?WP[k].c:s.cost(this.id,k);b.lastChild.textContent=ar(c);b.classList.toggle('no',me.gold<c)})}
+    $('#bar').hidden=!me||!!me.dead||s.phase!=='play';if(me&&!me.dead){const cp=s.cap(me);$('#tr').textContent=kk(me.tr);$('#cp').textContent='من '+kk(cp);$('#trb').style.width=Math.min(100,me.tr/cp*100)+'%';$('#au').textContent=kk(me.gold);$('#inc').textContent='+'+kk(me.inc)+' في الثانية';$('#pv').textContent=ar(this.pct*100)+'٪ = '+kk(me.tr*this.pct);
+      document.querySelectorAll('#bar [data-b]').forEach(b=>{const k=+b.dataset.b,c=WP[k]?WP[k].c:s.cost(this.id,k);b.lastChild.textContent=kk(c);b.classList.toggle('no',me.gold<c)})}
     if(s.phase==='over'){if($('#over').hidden){this.setMode(0);this.card(0);const w=s.ns[s.win];$('#over h2').textContent=s.win===this.id?'انتصرت!':'فازت '+(w?w.name:'');$('#ovf').innerHTML=w?Flags.img(Flags.nat(w)):'';$('#over p').textContent=s.win===this.id?'صارت راية دولتك فوق العالم.':me?`وصلت دولتك إلى ${(me.land/WORLD.land.length*100).toLocaleString('ar-EG',{maximumFractionDigits:1})}٪ من الأرض.`:'';$('#over').hidden=false;this._ov=Date.now()}
       $('#again').hidden=!Room.isHost;if(Room.online&&Room.pub&&Room.isHost&&Date.now()-this._ov>15000)Room.again()}else $('#over').hidden=true},
   begin(){this.demo=null;this.show('game');$('#over').hidden=true;this.card(0);this.setMode(0);$('#toasts').textContent='';$('#code').textContent=Room.online?Room.pub?'سيرفر عام':Room.code:'تدريب';this.reload();this.board();this.fit()},
