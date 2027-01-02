@@ -41,8 +41,8 @@ svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex
 #wait h2,#over h2{font-size:38px;color:#ffe9b0}#wl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:30vh;overflow:auto}li{display:flex;align-items:center;gap:10px}#wo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .g{display:none}[data-v=game] .g{display:flex}
 #top{position:fixed;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}#top>*{pointer-events:auto}
-#stat{display:flex;gap:14px;align-items:center;background:#002623e6;border-radius:14px;padding:6px 14px;min-height:44px;font-weight:700}#stat span{white-space:nowrap}#code{color:var(--gold)}
-#side{display:grid;gap:6px;justify-items:end}#side>div:first-child{display:flex;gap:6px}#side button{background:#002623e6}
+#stat{display:flex;gap:14px;align-items:center;background:#002623e6;border-radius:14px;padding:6px 14px;min-height:44px;font-weight:700}#stat span{white-space:nowrap}#code{color:var(--gold)}#pow{color:#ffe08a}#pow:empty{display:none}
+#side{flex:none;display:grid;gap:6px;justify-items:end}#side>div:first-child{display:flex;gap:6px}#side button{background:#002623e6}
 #board{display:none;background:#002623e6;border-radius:14px;padding:10px 12px;width:min(250px,62vw)}#board.open{display:block}#board ol{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:15px}#board li{cursor:pointer;min-height:28px}#board .fl{width:30px}#board li span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#board .me{color:#ffe08a;font-weight:700}
 #zm{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(190px + env(safe-area-inset-bottom));flex-direction:column;gap:6px}#zm button{width:58px;padding:0;background:#002623e6;font-size:22px}#zh{font-size:13px!important}
 #bar{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 20px));background:#002623f0;border-radius:18px;padding:12px 14px;display:none;gap:8px}[data-v=game] #bar{display:grid}
@@ -78,11 +78,11 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
 <label>اسم دولتك<input id="name" type="text" maxlength="16" placeholder="مثلًا: دولة الفرسان" autocomplete="off"></label><div class="lc"><span>لون أرضك</span><input id="cc" type="color" aria-label="لون آخر"></div><div id="cols"></div><button id="mkf" type="button"></button><button class="gbt" type="button"></button>
 <div id="lv" role="group" aria-label="مستوى الحاسوب"><span>مستوى الحاسوب</span><button type="button" data-d="0.7">سهل</button><button type="button" data-d="1">عادي</button><button type="button" data-d="1.35">صعب</button></div><button id="pub" class="big">السيرفر العام</button><div class="two"><button id="mk">أنشئ سيرفرًا خاصًا</button><button id="solo">تدريب وحدك</button></div>
 <form id="jf"><input id="jc" type="text" maxlength="5" placeholder="رمز سيرفر رفيقك" aria-label="رمز السيرفر" autocomplete="off"><button>ادخل</button></form><p id="msg" role="status"></p>
-<details><summary>كيف تلعب؟</summary><ul><li>اضغط «صمّم دولتك» لتصنع علمك وشعارك وعملتك، ويراها كل اللاعبين.</li><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، وتخرج منه سفن تجارة تربح لك المال من موانئ الدول الأخرى.</li><li>البلدات البيضاء ضعيفة ولا تهاجم أحدًا، فابدأ بها.</li><li>لتبني: اسحب البناء من الشريط إلى أرضك، أو اضغط عليه ثم على المكان.</li><li>المرصد يطلق ثلاث قنابل: الشهاب أضعفها، ثم النيزك. والمذنّب يقصف الدولة كلها. لا تصيب أرضك ولا أرض حليفك.</li><li>الأرض الخضراء مقصوفة: جيش صاحبها ضعيف، فاهجم عليها فورًا. ستخسر بعض جنودك فيها.</li><li>الدرع يصدّ قنبلة تسقط ضمن دائرته، ويصدّ المذنّب عن الدولة كلها، ثم يُشحن خلال ٢٠ ثانية.</li><li>اختر أهدافك قبل اللعب أو من زر «الأهداف»: اكتب اسم الدولة أو اضغط عليها. كل دولة تحتل ٨٠٪ من أرضها تعطيك ٥ ملايين.</li><li>ابنِ مطارًا لتنطلق منه الطائرات. الغارة تهدم المباني وتُضعف الجيش، وقد يسقطها مطار الخصم أو درعه.</li><li>مكة المكرمة والمدينة المنورة والقدس تقوّي من يملكها، ولا تُقصف أبدًا.</li><li>المعيّنات الزرقاء أماكن مهمة تقوّي من يملكها: مضائق، ونفط، وقمح، ومناجم.</li><li>إذا ملكت مضيقًا تستطيع إغلاقه، فتقل أرباح كل الدول إلا حلفاءك.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
+<details><summary>كيف تلعب؟</summary><ul><li>اضغط «صمّم دولتك» لتصنع علمك وشعارك وعملتك، ويراها كل اللاعبين.</li><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن ويزيد ربح التجارة. سفن التجارة تبحر وحدها بين الدول الساحلية، وتربح لك المال حين تصل.</li><li>البلدات البيضاء ضعيفة ولا تهاجم أحدًا، فابدأ بها.</li><li>لتبني: اسحب البناء من الشريط إلى أرضك، أو اضغط عليه ثم على المكان.</li><li>المرصد يطلق ثلاث قنابل: الشهاب أضعفها، ثم النيزك. والمذنّب يقصف الدولة كلها. لا تصيب أرضك ولا أرض حليفك.</li><li>الأرض الخضراء مقصوفة: جيش صاحبها ضعيف، فاهجم عليها فورًا. ستخسر بعض جنودك فيها.</li><li>الدرع يصدّ قنبلة تسقط ضمن دائرته، ويصدّ المذنّب عن الدولة كلها، ثم يُشحن خلال ٢٠ ثانية.</li><li>كلما كبرت دولتك زادت قوتها حتى ١٠: هجومها ودفاعها ودخلها ونمو جيشها. وإذا صغرت ضعفت.</li><li>اختر أهدافك قبل اللعب أو من زر «الأهداف»: اكتب اسم الدولة أو اضغط عليها. كل دولة تحتل ٨٠٪ من أرضها تعطيك ٥ ملايين.</li><li>ابنِ مطارًا لتنطلق منه الطائرات. الغارة تهدم المباني وتُضعف الجيش، وقد يسقطها مطار الخصم أو درعه.</li><li>مكة المكرمة والمدينة المنورة والقدس تقوّي من يملكها، ولا تُقصف أبدًا.</li><li>المعيّنات الزرقاء أماكن مهمة تقوّي من يملكها: مضائق، ونفط، وقمح، ومناجم.</li><li>إذا ملكت مضيقًا تستطيع إغلاقه، فتقل أرباح كل الدول إلا حلفاءك.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
 <section id="wait" class="panel"><h2 id="wt"></h2><div id="wcode"><b id="wc"></b><button id="copy">انسخ الدعوة</button></div><ul id="wl"></ul>
 <div id="wo"><label>عدد الدول<select id="ob"><option value="0">لاعبون فقط</option><option value="15">١٥</option><option value="30" selected>٣٠</option><option value="45">٤٥</option></select></label><label>الحاسوب<select id="od"><option value="0.7">سهل</option><option value="1" selected>عادي</option><option value="1.35">صعب</option></select></label><label>المدة<select id="om"><option value="10">١٠ دقائق</option><option value="15" selected>١٥ دقيقة</option><option value="25">٢٥ دقيقة</option></select></label></div>
 <button class="gbt" type="button"></button><p id="wm" style="margin:0" role="status"></p><button id="go" class="big">ابدأ اللعب</button><button id="wx">خروج</button></section>
-<div id="top" class="g"><div id="stat"><span id="time"></span><span id="share"></span><span id="code"></span></div><div id="side"><div><button id="mute"></button><button id="ab">الأهداف</button><button id="bt" aria-expanded="false">الترتيب</button><button id="exit">خروج</button></div><div id="board"><ol></ol></div></div></div>
+<div id="top" class="g"><div id="stat"><span id="time"></span><span id="share"></span><span id="pow"></span><span id="code"></span></div><div id="side"><div><button id="mute"></button><button id="ab">الأهداف</button><button id="bt" aria-expanded="false">الترتيب</button><button id="exit">خروج</button></div><div id="board"><ol></ol></div></div></div>
 <div id="hint" hidden></div><div id="toasts" role="status"></div>
 <div id="zm" class="g"><button id="zi" aria-label="تقريب">+</button><button id="zo" aria-label="إبعاد">−</button><button id="zh">عاصمتي</button></div>
 <div id="card" class="panel" hidden></div><div id="aims" class="panel" role="dialog" aria-label="الأهداف" hidden></div>
@@ -132,6 +132,8 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
   var PT = { s: { n: "مضيق", d: "يزيد دخلك ١٠٪ وهو مفتوح" }, o: { n: "طاقة", d: "يزيد دخلك ٢٠٪" }, w: { n: "غذاء", d: "جيشك يكبر أسرع ٢٥٪" }, g: { n: "منجم", d: "٤ آلاف لك كل ثانية" }, i: { n: "معدن", d: "يزيد سعة جيشك ٢٠٪" }, h: { n: "مكان مقدّس", d: "يزيد دخلك ١٥٪ وجيشك يكبر أسرع ١٥٪، ولا يُقصف أبدًا" } };
   var SHUT = 0.15;
   var SHUT_T = 10 * TPS;
+  var LV_TOP = 0.35;
+  var LV_ADD = 0.05;
   var WIN = 0.6;
   var ALLY_T = 240 * TPS;
   function makeWorld(d) {
@@ -219,6 +221,32 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
     for (const p of plc) if (p.k === "h") {
       for (const c of land) if (dist(c, p.c) < 1.6) holy[c] = 1;
     }
+    const wat = new Uint8Array(N), har = new Uint8Array(N);
+    for (let i2 = 0; i2 < N; i2++) wat[i2] = cty[i2] < 0 ? 1 : 0;
+    const near = (x, y, d2) => {
+      for (const c of land) if (Math.hypot(X(c) - x, Y(c) - y) < d2 * HW) wat[c] = 1;
+    };
+    for (const p of plc) if (p.k === "s") near(X(p.c), Y(p.c), 2.1);
+    for (const [lo, la] of [[11, 56], [12.6, 55.3], [26.5, 40.2]]) near((lo + 169) * 9.7846, (80 - la) * 11.945, 1.5);
+    {
+      const st = [(R >> 1) * C], seen = new Uint8Array(N);
+      let s0 = st[0];
+      while (!wat[s0]) s0++;
+      st[0] = s0;
+      seen[s0] = 1;
+      while (st.length) {
+        const c = st.pop(), r = c / C | 0, q = c % C, o = r & 1;
+        for (const [dq, dr] of [[1, 0], [o, 1], [o - 1, 1], [-1, 0], [o - 1, -1], [o, -1]]) {
+          const a = q + dq, b = r + dr, j = b * C + a;
+          if (a < 0 || b < 0 || a >= C || b >= R || seen[j]) continue;
+          if (cty[j] >= 0 && coast[j]) har[j] = 1;
+          if (wat[j]) {
+            seen[j] = 1;
+            st.push(j);
+          }
+        }
+      }
+    }
     const gc = [], goal = (k) => {
       if (gc[k]) return gc[k];
       let a = land.filter((c) => cty[c] === k);
@@ -228,7 +256,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       }
       return gc[k] = a;
     };
-    return { plc, goal, holy, C, R, N, li, cty, ter, land, nb, coast, isl, size, sea, names: d.n, X, Y, dist };
+    return { plc, goal, holy, wat, har, C, R, N, li, cty, ter, land, nb, coast, isl, size, sea, names: d.n, X, Y, dist };
   }
   var Sim = class {
     constructor(W, o = {}) {
@@ -418,6 +446,12 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         for (const n of this.ns) if (n && !n.dead && n.id !== o && !this.allied(o, n.id)) n.blk += SHUT;
       });
       for (const n of this.ns) if (n) n.blk = Math.min(0.6, n.blk);
+    }
+    lvl(n) {
+      return n.w ? 1 : 1 + Math.floor(9 * Math.min(1, Math.sqrt(n.land / (this.W.land.length * LV_TOP))));
+    }
+    str(n) {
+      return 1 + LV_ADD * (this.lvl(n) - 1);
     }
     goalPct(id, k) {
       const a = this.W.goal(k);
@@ -655,7 +689,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       }
     }
     price(f, c) {
-      const t = this.own[c], m = TMUL[this.W.ter[c]], z = this.sco.has(c);
+      const t = this.own[c], m = TMUL[this.W.ter[c]] * (t ? this.str(this.ns[t]) : 1) / this.str(this.ns[f]), z = this.sco.has(c);
       if (!t) return (z ? 12 : 7) * m;
       const d = this.ns[t];
       if (z) return (9 + d.tr / Math.max(1, d.land) * 0.7) * m;
@@ -777,12 +811,12 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         }
         for (const n of this.ns) if (n && !n.dead) {
           n.rad = Math.min(1, n.rad / Math.max(1, n.land));
-          n.inc = (1 + n.land * 0.012 + n.mk * 2.5 + n.full) * (n.w ? 600 : 2400) * (1 - 0.5 * n.rad) * (1 + 0.1 * n.ps + 0.2 * n.po + 0.15 * n.ph) * (1 - n.blk) + 4e3 * n.pg;
+          n.inc = (1 + n.land * 0.012 + n.mk * 2.5 + n.full) * (n.w ? 600 : 2400) * (1 - 0.5 * n.rad) * (1 + 0.1 * n.ps + 0.2 * n.po + 0.15 * n.ph) * (1 - n.blk) * this.str(n) + 4e3 * n.pg;
           n.gold += n.inc;
         }
       }
       for (const n of this.ns) if (n && !n.dead) {
-        const cp = this.cap(n), d = (n.w ? 0.4 : n.bot ? this.opt.diff : 1) * (1 - 0.7 * (n.rad || 0)) * (1 + 0.25 * (n.pw || 0) + 0.15 * (n.ph || 0));
+        const cp = this.cap(n), d = (n.w ? 0.4 : n.bot ? this.opt.diff : 1) * (1 - 0.7 * (n.rad || 0)) * (1 + 0.25 * (n.pw || 0) + 0.15 * (n.ph || 0)) * this.str(n);
         n.tr += n.tr < cp ? (3 + n.tr * 6e-3 * (1 - n.tr / cp)) * d : -(n.tr - cp) * 0.01;
       }
       for (const s of this.sh.filter((s2) => s2.t1 <= this.tick)) {
@@ -859,19 +893,33 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       }
       this.e("boom", s.b, big);
     }
-    /* التجارة: سفن تبحر بين موانئ الدول، ويربح الطرفان بحسب المسافة */
+    /* التجارة: سفن تبحر بين موانئ الدول، ويربح الطرفان بحسب المسافة.
+       وكل دولة ساحلية لها مرسى صغير قرب عاصمتها، ربحه أقل من الميناء */
     trade(pt) {
-      if (pt.length < 2) return;
+      const W = this.W, own = this.own, P2 = (c) => this.bld[c] === 4;
       this.tq = (this.tq || []).filter((q) => {
         if (q.x > this.tick) return true;
-        for (const [c, o] of [[q.a, q.f], [q.b, q.t]]) if (this.own[c] === o && this.bld[c] === 4 && !this.ns[o].dead) this.ns[o].gold += q.g * (1 - (this.ns[o].blk || 0));
+        for (const [c, o] of [[q.a, q.f], [q.b, q.t]]) if (own[c] === o && !this.ns[o].dead) this.ns[o].gold += q.g * (P2(c) ? 1 : 0.25) * (1 - (this.ns[o].blk || 0));
         return false;
       });
-      for (const a of pt) {
-        if (this.tq.length >= 40 || Math.random() > 0.14) continue;
-        const f = this.own[a], b = pt[Math.random() * pt.length | 0], t = this.own[b];
+      const hp = new Set(pt.map((c) => own[c])), hb = /* @__PURE__ */ new Map();
+      for (const c of W.land) {
+        const o = own[c];
+        if (!o || !W.har[c] || hp.has(o) || this.ns[o].cap < 0) continue;
+        const d = W.dist(c, this.ns[o].cap), q = hb.get(o);
+        if (d < 18 && (!q || d < q[1])) hb.set(o, [c, d]);
+      }
+      const all = pt.filter((c) => W.har[c]).concat([...hb.values()].map((q) => q[0]));
+      if (all.length < 2) return;
+      for (const a of all) {
+        if (this.tq.length >= 46) break;
+        const f = own[a];
+        if (Math.random() > (P2(a) ? 0.14 : this.ns[f].w ? 0.04 : 0.11)) continue;
+        const b = [0, 0, 0].map(() => all[Math.random() * all.length | 0]).sort((x, y) => (own[x] === f) - (own[y] === f) || W.dist(a, x) - W.dist(a, y))[0], t = own[b];
         if (t === f || this.at.some((x) => x.f === f && x.t === t || x.f === t && x.t === f)) continue;
-        const d = this.W.dist(a, b), k = Math.ceil((4 + d / 12) * TPS), g = Math.round((12 + Math.min(90, d) * 0.55) * (this.allied(f, t) ? 1.5 : 1)) * 1e3;
+        const d = W.dist(a, b);
+        if (d < 8 || d > 190) continue;
+        const k = Math.ceil((8 + d / 6) * TPS), g = Math.round((12 + Math.min(90, d) * 0.55) * (this.allied(f, t) ? 1.5 : 1)) * 1e3;
         this.tq.push({ a, b, f, t, g, x: this.tick + k });
         this.e("trd", a, b, k, g);
       }
@@ -3698,27 +3746,49 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       }
       this.trd = (this.trd || []).filter((t) => now - t[2] < t[3] + 1400);
       for (const t of this.trd) {
-        const k = (now - t[2]) / t[3], ax = W.X(t[0]), ay = W.Y(t[0]), bx = W.X(t[1]), by = W.Y(t[1]);
+        const k = (now - t[2]) / t[3];
         if (k < 1) {
-          const mx = (ax + bx) / 2, my = (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * 0.12, q = (a, m, b) => (1 - k) ** 2 * a + 2 * k * (1 - k) * m + k * k * b, x = q(ax, mx, bx), y = q(ay, my, by), r = Math.max(3.5, 4.5 * px);
-          o.fillStyle = "#120c08";
+          const p = t[5] || (t[5] = this.route(t[0], t[1])), q = k * (p.length - 1), i = Math.min(p.length - 2, q | 0), u = q - i, x = p[i][0] + (p[i + 1][0] - p[i][0]) * u, y = p[i][1] + (p[i + 1][1] - p[i][1]) * u;
+          if (Math.abs(x - z.x) * z.z > this.w / 2 + 30 || Math.abs(y - z.y) * z.z > this.h / 2 + 30) continue;
+          const e = p[Math.min(p.length - 1, i + 2)], r = Math.max(5, (z.z < 0.7 ? 6.2 : 7.6) * px), n = s.ns[t[6]];
+          o.save();
+          o.translate(x, y);
+          o.rotate(Math.atan2(e[1] - p[i][1], e[0] - p[i][0]));
+          o.scale(r, r);
+          o.fillStyle = "#ffffff70";
           o.beginPath();
-          o.ellipse(x, y, r * 1.5, r, 0, 0, 7);
+          o.moveTo(-1.5, -0.2);
+          o.lineTo(-4.4, -1.15);
+          o.lineTo(-3.6, 0);
+          o.lineTo(-4.4, 1.15);
+          o.lineTo(-1.5, 0.2);
           o.fill();
+          o.fillStyle = "#10181f";
+          o.beginPath();
+          o.moveTo(-1.95, -0.72);
+          o.lineTo(1.15, -0.72);
+          o.quadraticCurveTo(1.9, -0.5, 2.3, 0);
+          o.quadraticCurveTo(1.9, 0.5, 1.15, 0.72);
+          o.lineTo(-1.95, 0.72);
+          o.fill();
+          o.fillStyle = n ? n.color : "#c8402f";
+          o.fillRect(-0.95, -0.5, 0.62, 1);
+          o.fillRect(0.4, -0.5, 0.62, 1);
           o.fillStyle = "#ffd24a";
-          o.beginPath();
-          o.ellipse(x, y, r * 1.05, r * 0.6, 0, 0, 7);
-          o.fill();
+          o.fillRect(-0.27, -0.5, 0.6, 1);
+          o.fillStyle = "#fff";
+          o.fillRect(-1.78, -0.48, 0.66, 0.96);
+          o.restore();
         } else for (const c of [t[0], t[1]]) if (s.own[c] === this.id && this.id) {
-          const u = (now - t[2] - t[3]) / 1400;
+          const g2 = t[4] * (s.bld[c] === 4 ? 1 : 0.25), u = (now - t[2] - t[3]) / 1400;
           o.globalAlpha = Math.max(0, 1 - u);
           o.font = "700 ".concat(15 * px, "px Tajawal,sans-serif");
           o.textAlign = "center";
           o.lineWidth = 3 * px;
           o.strokeStyle = "#120c08";
           o.fillStyle = "#ffe08a";
-          o.strokeText("+" + kk(t[4]), W.X(c), W.Y(c) - (14 + 26 * u) * px);
-          o.fillText("+" + kk(t[4]), W.X(c), W.Y(c) - (14 + 26 * u) * px);
+          o.strokeText("+" + kk(g2), W.X(c), W.Y(c) - (14 + 26 * u) * px);
+          o.fillText("+" + kk(g2), W.X(c), W.Y(c) - (14 + 26 * u) * px);
           o.globalAlpha = 1;
         }
       }
@@ -4021,6 +4091,97 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         this._hud = now;
         this.hud();
       }
+    },
+    /* طريق السفينة في الماء: أقصر طريق بين الخلايا البحرية، يعبر المضائق المفتوحة فقط، ثم يُشدّ وتُنعَّم زواياه */
+    route(a, b) {
+      const W = WORLD, { C, R, N } = W, sh = this.sim.shut || [], key = a + "-" + b + "-" + sh.join(""), M = this._rt = this._rt || /* @__PURE__ */ new Map();
+      let o = M.get(key);
+      if (o) return o;
+      if (M.size > 250) M.clear();
+      if (!this._wt || this._ws !== sh.join("")) {
+        this._ws = sh.join("");
+        const w2 = this._wt = W.wat.slice();
+        W.plc.forEach((p, i2) => {
+          if (sh[i2]) {
+            for (let c = 0; c < N; c++) if (W.dist(c, p.c) < 2.3) w2[c] = 0;
+          }
+        });
+      }
+      const w = this._wt, prev = new Int32Array(N).fill(-1), q = new Int32Array(N);
+      let h = 0, t = 1, ok = false;
+      q[0] = a;
+      prev[a] = a;
+      while (h < t && !ok) {
+        const c = q[h++], r = c / C | 0, x = c % C, d = r & 1;
+        for (const [u, v] of [[1, 0], [d, 1], [d - 1, 1], [-1, 0], [d - 1, -1], [d, -1]]) {
+          const X = x + u, Y = r + v;
+          if (X < 0 || Y < 0 || X >= C || Y >= R) continue;
+          const j = Y * C + X;
+          if (j === b) {
+            prev[j] = c;
+            ok = true;
+            break;
+          }
+          if (w[j] && prev[j] < 0) {
+            prev[j] = c;
+            q[t++] = j;
+          }
+        }
+      }
+      if (!ok && sh.some((x) => x)) {
+        const k = this.sim.shut;
+        this.sim.shut = k.map(() => 0);
+        o = this.route(a, b);
+        this.sim.shut = k;
+        M.set(key, o);
+        return o;
+      }
+      if (!ok) {
+        console.warn("سفينة بلا طريق", a, b);
+        const ax = W.X(a), ay = W.Y(a), bx = W.X(b), by = W.Y(b), mx = (ax + bx) / 2, my = (ay + by) / 2 + Math.hypot(bx - ax, by - ay) * 0.12;
+        o = [];
+        for (let i2 = 0; i2 <= 24; i2++) {
+          const k = i2 / 24;
+          o.push([(1 - k) ** 2 * ax + 2 * k * (1 - k) * mx + k * k * bx, (1 - k) ** 2 * ay + 2 * k * (1 - k) * my + k * k * by]);
+        }
+        M.set(key, o);
+        return o;
+      }
+      const P2 = [b];
+      while (P2[P2.length - 1] !== a) P2.push(prev[P2[P2.length - 1]]);
+      P2.reverse();
+      const at = (x, y) => {
+        const r = Math.round(y / 10.392 - 0.6);
+        return r * C + Math.round(x / HW - 0.5 - (r & 1) / 2);
+      }, see = (i2, j) => {
+        const A = [W.X(P2[i2]), W.Y(P2[i2])], B = [W.X(P2[j]), W.Y(P2[j])], n = Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / 5);
+        for (let k = 1; k < n; k++) {
+          const c = at(A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n);
+          if (!w[c] && c !== a && c !== b) return false;
+        }
+        return true;
+      };
+      const K = [0];
+      let i = 0;
+      while (i < P2.length - 1) {
+        let j = i + 1;
+        for (let s = Math.min(P2.length - 1, i + 60); s > i + 1; s -= 2) if (see(i, s)) {
+          j = s;
+          break;
+        }
+        K.push(j);
+        i = j;
+      }
+      let L = [];
+      for (let m = 0; m < K.length - 1; m++) {
+        const A = [W.X(P2[K[m]]), W.Y(P2[K[m]])], B = [W.X(P2[K[m + 1]]), W.Y(P2[K[m + 1]])], n = Math.max(1, Math.round(Math.hypot(B[0] - A[0], B[1] - A[1]) / 9));
+        for (let k = 0; k < n; k++) L.push([A[0] + (B[0] - A[0]) * k / n, A[1] + (B[1] - A[1]) * k / n]);
+      }
+      L.push([W.X(b), W.Y(b)]);
+      for (let s = 0; s < 3; s++) L = L.map((p, i2) => i2 && i2 < L.length - 1 ? [(L[i2 - 1][0] + 2 * p[0] + L[i2 + 1][0]) / 4, (L[i2 - 1][1] + 2 * p[1] + L[i2 + 1][1]) / 4] : p);
+      if (L.length < 2) L.push(L[0]);
+      M.set(key, L);
+      return L;
     },
     goalPath(k) {
       this._gp = this._gp || /* @__PURE__ */ new Map();
@@ -4385,7 +4546,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       const h = el("header");
       h.innerHTML = Flags.img(Flags.nat(n));
       const t = el("div");
-      t.append(el("b", "", n.name), el("small", "", "".concat(ar(n.land), " إقليمًا، ").concat(kk(n.tr), " جندي") + (n.trai > s.tick ? "، نقض حلفًا قريبًا" : "")));
+      t.append(el("b", "", n.name), el("small", "", "قوتها ".concat(ar(s.lvl(n)), " من ١٠، ").concat(ar(n.land), " إقليمًا، ").concat(kk(n.tr), " جندي") + (n.trai > s.tick ? "، نقض حلفًا قريبًا" : "")));
       h.append(t);
       const K = Flags.kitOf(n), sl = el("div", "kt");
       sl.innerHTML = Flags.pic(K.seal) + Flags.pic(K.coin);
@@ -4467,7 +4628,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
     event([k, a, b, f, w]) {
       const s = Room.sim, m = this.id, s0 = this.sim, N0 = (i) => s0 && s0.ns[i] ? s0.ns[i].name : "", f0 = (e) => e[3];
       if (k === "trd") {
-        if ((this.trd = this.trd || []).length < 60) this.trd.push([a, b, performance.now(), f / TPS * 1e3, w]);
+        if ((this.trd = this.trd || []).length < 60) this.trd.push([a, b, performance.now(), f / TPS * 1e3, w, null, s0 ? s0.own[a] : 0]);
         return;
       }
       if (k === "stop") {
@@ -4593,6 +4754,24 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       }
       $("#time").textContent = mmss(s.t0 / TPS);
       $("#share").textContent = me ? (me.land / WORLD.land.length * 100).toLocaleString("ar-EG", { maximumFractionDigits: 1 }) + "٪ من ٦٠٪" : "تشاهد";
+      {
+        const L = me && !me.dead ? s.lvl(me) : 0;
+        $("#pow").textContent = L ? "قوتك " + ar(L) : "";
+        if (L && s.phase === "play") {
+          if (this._ls !== s.ns.length + Room.code || !this._lv) {
+            this._ls = s.ns.length + Room.code;
+            this._lv = L;
+          } else if (L > this._lv) {
+            this._lv = L;
+            this.toast("كبرت دولتك: صارت قوتك " + ar(L) + " من ١٠", "good");
+            beep(760, 0.2);
+          } else if (L < this._lv && s.lvl({ land: me.land * 1.08 }) < this._lv) {
+            this._lv = L;
+            this.toast("صغرت دولتك فضعفت: قوتك " + ar(L) + " من ١٠", "bad");
+            beep(160, 0.25);
+          }
+        } else this._lv = 0;
+      }
       if (s.phase === "pick") this.hint(me && me.cap >= 0 ? "عاصمتك جاهزة، واضغط مكانًا آخر إن أردت تغييرها" : "اضغط على الخريطة لتضع عاصمتك");
       else if (!this.mode && !this.gm && !$("#hint").hidden) this.hint("");
       this.gsync();
