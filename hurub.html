@@ -51,7 +51,7 @@ svg{width:100%;height:100%;display:block}#jf{display:flex;gap:8px}#jf input{flex
 .sl{display:flex;align-items:center;gap:12px;font-size:14px}.sl span{white-space:nowrap;min-width:112px}#pct{flex:1;accent-color:var(--hot);height:30px;min-width:60px}
 .bs{display:grid;grid-template-columns:repeat(9,1fr);gap:6px}.bs button{touch-action:none}.bs small{font-size:12px!important;white-space:nowrap}#lv{display:flex;align-items:center;gap:8px;font-size:14px}#lv span{margin-inline-end:auto}#lv button{min-height:38px;padding:5px 16px;font-size:15px}#lv [aria-pressed=true]{background:#ffe08a;color:#1a120b;font-weight:700}.bs button{padding:5px 2px;display:grid;justify-items:center;font-size:13px;line-height:1.25}.bs svg{width:20px;height:20px;fill:currentColor}.bs small{color:#ffd76a;font-size:13px}.bs .no{opacity:.45}.bs [aria-pressed=true]{background:#e6b422;color:#1a120b;opacity:1}.bs [aria-pressed=true] small{color:inherit}
 #card{left:0;right:0;margin:auto;bottom:calc(212px + env(safe-area-inset-bottom));width:min(360px,calc(100% - 130px));padding:14px;gap:10px}#card header{display:flex;gap:10px;align-items:center}#card .fl{width:60px}#card small{display:block;opacity:.85}.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;padding:8px;white-space:nowrap}.war{background:var(--hot);color:#fff;font-weight:700}
-#hint{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ffe9b0;color:#1a120b;font-weight:700;border-radius:12px;padding:8px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}body:not([data-v=game]) #hint{display:none}
+#aims{z-index:3;background:#002623;right:max(12px,env(safe-area-inset-right));top:calc(64px + env(safe-area-inset-top));width:min(360px,calc(100% - 24px));max-height:calc(100% - 84px);padding:14px 16px;gap:10px;-webkit-overflow-scrolling:touch}body:not([data-v=game]) #aims{display:none}#aims header{display:flex;justify-content:space-between;align-items:center}#aims h2{font-size:28px;color:#ffe9b0}#aims small{display:block;opacity:.85;font-size:13px;line-height:1.45}#aims ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}#aims li>div{flex:1}#aims li b{font-size:15px}#aims li button{flex:none}#aims .me b{color:#ffe08a}.gb{display:grid;gap:8px;background:#ffffff12;border-radius:14px;padding:12px}.pi{width:44px;height:44px;padding:11px;background:#0d2f4f!important}.pi.sh{background:#b3261e!important}.pi svg{fill:#fff}#hint{position:fixed;top:calc(66px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#ffe9b0;color:#1a120b;font-weight:700;border-radius:12px;padding:8px 16px;width:max-content;max-width:calc(100% - 32px);text-align:center;pointer-events:none}body:not([data-v=game]) #hint{display:none}
 #toasts{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(118px + env(safe-area-inset-top));display:grid;gap:6px;justify-items:start;width:min(300px,62vw);pointer-events:none}#toasts div{background:#1a120be6;border-radius:12px;padding:7px 12px;font-size:15px;pointer-events:auto}#toasts .bad{background:#8e2417f2}#toasts .good{background:#1d6b4bf2}#toasts span{display:flex;gap:6px;margin-top:6px}
 #over{top:0;right:0;bottom:0;left:0;margin:auto;width:min(380px,calc(100% - 32px));height:max-content;text-align:center}#over p{margin:0}body:not([data-v=game]) #over{display:none}
 @media(max-width:600px){.bs{grid-template-columns:repeat(5,1fr)}.bs button{min-height:44px}#zm{bottom:calc(262px + env(safe-area-inset-bottom))}#card{bottom:calc(284px + env(safe-area-inset-bottom))}}
@@ -78,14 +78,14 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
 <label>اسم دولتك<input id="name" type="text" maxlength="16" placeholder="مثلًا: دولة الفرسان" autocomplete="off"></label><div class="lc"><span>لون أرضك</span><input id="cc" type="color" aria-label="لون آخر"></div><div id="cols"></div><button id="mkf" type="button"></button>
 <div id="lv" role="group" aria-label="مستوى الحاسوب"><span>مستوى الحاسوب</span><button type="button" data-d="0.7">سهل</button><button type="button" data-d="1">عادي</button><button type="button" data-d="1.35">صعب</button></div><button id="pub" class="big">السيرفر العام</button><div class="two"><button id="mk">أنشئ سيرفرًا خاصًا</button><button id="solo">تدريب وحدك</button></div>
 <form id="jf"><input id="jc" type="text" maxlength="5" placeholder="رمز سيرفر رفيقك" aria-label="رمز السيرفر" autocomplete="off"><button>ادخل</button></form><p id="msg" role="status"></p>
-<details><summary>كيف تلعب؟</summary><ul><li>اضغط «صمّم دولتك» لتصنع علمك وشعارك وعملتك، ويراها كل اللاعبين.</li><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، وتخرج منه سفن تجارة تربح لك المال من موانئ الدول الأخرى.</li><li>البلدات البيضاء ضعيفة ولا تهاجم أحدًا، فابدأ بها.</li><li>لتبني: اسحب البناء من الشريط إلى أرضك، أو اضغط عليه ثم على المكان.</li><li>المرصد يطلق ثلاث قنابل: الشهاب أضعفها، ثم النيزك. والمذنّب يقصف الدولة كلها. لا تصيب أرضك ولا أرض حليفك.</li><li>الأرض الخضراء مقصوفة: جيش صاحبها ضعيف، فاهجم عليها فورًا. ستخسر بعض جنودك فيها.</li><li>الدرع يصدّ قنبلة تسقط ضمن دائرته، ويصدّ المذنّب عن الدولة كلها، ثم يُشحن خلال ٢٠ ثانية.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
+<details><summary>كيف تلعب؟</summary><ul><li>اضغط «صمّم دولتك» لتصنع علمك وشعارك وعملتك، ويراها كل اللاعبين.</li><li>اضغط على أرض فارغة لتتوسع، وعلى دولة لتهاجمها فورًا.</li><li>اضغط مطوّلًا على دولة لتطلب حلفًا معها.</li><li>الشريط يحدد كم من جيشك يخرج. لا ترسله كله فينكشف بلدك.</li><li>إذا ملكت دولة حقيقية كاملة بحدودها زاد دخلك.</li><li>المدينة تكبّر جيشك، والسوق يزيد الذهب، والحصن يحمي ما حوله، والميناء يسرّع السفن، وتخرج منه سفن تجارة تربح لك المال من موانئ الدول الأخرى.</li><li>البلدات البيضاء ضعيفة ولا تهاجم أحدًا، فابدأ بها.</li><li>لتبني: اسحب البناء من الشريط إلى أرضك، أو اضغط عليه ثم على المكان.</li><li>المرصد يطلق ثلاث قنابل: الشهاب أضعفها، ثم النيزك. والمذنّب يقصف الدولة كلها. لا تصيب أرضك ولا أرض حليفك.</li><li>الأرض الخضراء مقصوفة: جيش صاحبها ضعيف، فاهجم عليها فورًا. ستخسر بعض جنودك فيها.</li><li>الدرع يصدّ قنبلة تسقط ضمن دائرته، ويصدّ المذنّب عن الدولة كلها، ثم يُشحن خلال ٢٠ ثانية.</li><li>من زر «الأهداف» اختر دولة هدفًا لك. إذا احتللت ٨٠٪ من أرضها أخذت ٥ ملايين، ثم تختار غيرها.</li><li>المعيّنات الزرقاء أماكن مهمة تقوّي من يملكها: مضائق، ونفط، وقمح، ومناجم.</li><li>إذا ملكت مضيقًا تستطيع إغلاقه، فتقل أرباح كل الدول إلا حلفاءك.</li><li>يفوز من يملك ٦٠٪ من الأرض، أو الأكبر عند انتهاء الوقت.</li></ul><p style="font-size:13px;opacity:.75">صورة الأرض من NASA، والحدود من Natural Earth.</p></details></section>
 <section id="wait" class="panel"><h2 id="wt"></h2><div id="wcode"><b id="wc"></b><button id="copy">انسخ الدعوة</button></div><ul id="wl"></ul>
 <div id="wo"><label>عدد الدول<select id="ob"><option value="0">لاعبون فقط</option><option value="15">١٥</option><option value="30" selected>٣٠</option><option value="45">٤٥</option></select></label><label>الحاسوب<select id="od"><option value="0.7">سهل</option><option value="1" selected>عادي</option><option value="1.35">صعب</option></select></label><label>المدة<select id="om"><option value="10">١٠ دقائق</option><option value="15" selected>١٥ دقيقة</option><option value="25">٢٥ دقيقة</option></select></label></div>
 <p id="wm" style="margin:0" role="status"></p><button id="go" class="big">ابدأ اللعب</button><button id="wx">خروج</button></section>
-<div id="top" class="g"><div id="stat"><span id="time"></span><span id="share"></span><span id="code"></span></div><div id="side"><div><button id="mute"></button><button id="bt" aria-expanded="false">الترتيب</button><button id="exit">خروج</button></div><div id="board"><ol></ol></div></div></div>
+<div id="top" class="g"><div id="stat"><span id="time"></span><span id="share"></span><span id="code"></span></div><div id="side"><div><button id="mute"></button><button id="ab">الأهداف</button><button id="bt" aria-expanded="false">الترتيب</button><button id="exit">خروج</button></div><div id="board"><ol></ol></div></div></div>
 <div id="hint" hidden></div><div id="toasts" role="status"></div>
 <div id="zm" class="g"><button id="zi" aria-label="تقريب">+</button><button id="zo" aria-label="إبعاد">−</button><button id="zh">عاصمتي</button></div>
-<div id="card" class="panel" hidden></div>
+<div id="card" class="panel" hidden></div><div id="aims" class="panel" role="dialog" aria-label="الأهداف" hidden></div>
 <div id="bar" hidden><div class="ln"><span><b id="tr"></b><small id="cp"></small></span><span><img id="coi" class="sq" alt=""><b id="au"></b><small id="cnm"></small><small id="inc"></small></span></div><div class="tb"><div id="trb"></div></div>
 <div class="sl"><input id="pct" type="range" min="5" max="100" value="30" aria-label="نسبة الجيش في كل هجمة"><span id="pv"></span></div>
 <div class="bs"><button data-b="1"><svg viewBox="-1 -1 2 2"></svg>مدينة<small></small></button><button data-b="2"><svg viewBox="-1 -1 2 2"></svg>سوق<small></small></button><button data-b="3"><svg viewBox="-1 -1 2 2"></svg>حصن<small></small></button><button data-b="4"><svg viewBox="-1 -1 2 2"></svg>ميناء<small></small></button><button data-b="5"><svg viewBox="-1 -1 2 2"></svg>مرصد<small></small></button><button data-b="9"><svg viewBox="-1 -1 2 2"></svg>درع<small></small></button><button data-b="6"><svg viewBox="-1 -1 2 2"></svg>شهاب<small></small></button><button data-b="7"><svg viewBox="-1 -1 2 2"></svg>نيزك<small></small></button><button data-b="8"><svg viewBox="-1 -1 2 2"></svg>مذنّب<small></small></button></div></div>
@@ -116,6 +116,14 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
   var KEEP = { 6: 0.85, 7: 0.7, 8: 0.2 };
   var DOME_R = 11;
   var DOME_T = 20 * TPS;
+  var GOAL = 5e6;
+  var GNEED = 0.8;
+  var GFREE = 0.3;
+  var GMIN = 30;
+  var PL = [["s", "مضيق هرمز", 56.3, 26.4], ["s", "باب المندب", 43.6, 13], ["s", "قناة السويس", 32.4, 30.2], ["s", "مضيق جبل طارق", -5.5, 36.1], ["s", "مضيق البوسفور", 29, 41.1], ["s", "مضيق ملقا", 101.5, 3], ["s", "قناة بنما", -79.7, 9.1], ["o", "نفط الخليج", 49, 25], ["o", "غاز سيبيريا", 75, 62], ["w", "قمح أوكرانيا", 32, 49], ["w", "سهول أمريكا", -97, 40], ["g", "ذهب جنوب أفريقيا", 27, -27], ["i", "حديد أستراليا", 119, -22.5]];
+  var PT = { s: { n: "مضيق", d: "يزيد دخلك ١٠٪ وهو مفتوح" }, o: { n: "طاقة", d: "يزيد دخلك ٢٠٪" }, w: { n: "غذاء", d: "جيشك يكبر أسرع ٢٥٪" }, g: { n: "منجم", d: "٤ آلاف لك كل ثانية" }, i: { n: "معدن", d: "يزيد سعة جيشك ٢٠٪" } };
+  var SHUT = 0.15;
+  var SHUT_T = 10 * TPS;
   var WIN = 0.6;
   var ALLY_T = 240 * TPS;
   function makeWorld(d) {
@@ -186,7 +194,29 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       a ? a.push(i) : sea.set(ext[i], [i]);
     }
     const X = (c) => (c % C + ((c / C | 0) & 1) / 2 + 0.5) * HW, Y = (c) => ((c / C | 0) + 0.6) * HW * 0.8660254;
-    return { C, R, N, li, cty, ter, land, nb, coast, isl, size, sea, names: d.n, X, Y, dist: (a, b) => Math.hypot(X(a) - X(b), Y(a) - Y(b)) / HW };
+    const dist = (a, b) => Math.hypot(X(a) - X(b), Y(a) - Y(b)) / HW;
+    const plc = PL.map(([k, n, lo, la]) => {
+      const x = (lo + 169) * 9.7846, y = (80 - la) * 11.945;
+      let b = -1, bd = 1e9;
+      for (const c of land) {
+        const d2 = Math.hypot(X(c) - x, Y(c) - y);
+        if (d2 < bd) {
+          bd = d2;
+          b = c;
+        }
+      }
+      return { k, n, c: b };
+    });
+    const gc = [], goal = (k) => {
+      if (gc[k]) return gc[k];
+      let a = land.filter((c) => cty[c] === k);
+      if (a.length && a.length < GMIN) {
+        const m = a[a.length >> 1];
+        a = [...land].sort((x, y) => (cty[y] === k) - (cty[x] === k) || dist(x, m) - dist(y, m)).slice(0, GMIN);
+      }
+      return gc[k] = a;
+    };
+    return { plc, goal, C, R, N, li, cty, ter, land, nb, coast, isl, size, sea, names: d.n, X, Y, dist };
   }
   var Sim = class {
     constructor(W, o = {}) {
@@ -207,6 +237,9 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       this.done = new Uint8Array(W.names.length);
       this.win = 0;
       this.zv = 0;
+      this.shut = PL.map(() => 0);
+      this.po = PL.map(() => 0);
+      this.px = PL.map(() => 0);
       this.dcd = /* @__PURE__ */ new Map();
       this.clr();
       this.fort = new Uint8Array(W.N);
@@ -360,7 +393,29 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       return Math.round(BL[b].c * (1 + BL[b].k * this.cnt(id, b)));
     }
     cap(n) {
-      return n.w ? 300 + n.land * 9 : 1500 + n.land * 26 + (n.ci || 0) * 3500;
+      return n.w ? 300 + n.land * 9 : (1500 + n.land * 26 + (n.ci || 0) * 3500) * (1 + 0.2 * (n.pi || 0));
+    }
+    /* ما يكسبه كل صاحب مكان مهم، وما يخسره الباقون من المضائق المغلقة */
+    plcUp() {
+      for (const n of this.ns) if (n) n.ps = n.po = n.pw = n.pg = n.pi = n.blk = 0;
+      this.W.plc.forEach((p, i) => {
+        const o = this.own[p.c];
+        if (!o || !this.ns[o]) return;
+        if (!this.shut[i]) return void this.ns[o]["p" + p.k]++;
+        for (const n of this.ns) if (n && !n.dead && n.id !== o && !this.allied(o, n.id)) n.blk += SHUT;
+      });
+      for (const n of this.ns) if (n) n.blk = Math.min(0.6, n.blk);
+    }
+    goalPct(id, k) {
+      const a = this.W.goal(k);
+      let q = 0;
+      for (const c of a) if (this.own[c] === id) q++;
+      return q / Math.max(1, a.length);
+    }
+    /* سبب رفض الهدف، أو فراغ إن كان صالحًا */
+    goalBad(id, k) {
+      const n = this.ns[id];
+      return (n.gd || []).includes(k) ? "done" : this.goalPct(id, k) >= GFREE ? "mine" : "";
     }
     e(...a) {
       this.ev.push(a);
@@ -393,6 +448,22 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         for (const i of W.land) if (this.bld[i] === 5 && this.own[i] === id && (s < 0 || W.dist(i, c) < W.dist(s, c))) s = i;
         this.sk.push({ f: id, a: s, b: c, o: p.all ? this.own[c] : 0, w, r: p.r, t0: this.tick, t1: this.tick + Math.round(p.t * TPS) });
         if (this.own[c]) this.e("inc", this.own[c], id, w);
+        return;
+      }
+      if (a.k === "goal" && ok) {
+        const k = W.cty[c];
+        if (k === n.g || this.goalBad(id, k)) return;
+        n.g = k;
+        this.meta = true;
+        return;
+      }
+      if (a.k === "shut") {
+        const i = a.i | 0, p = W.plc[i];
+        if (!p || p.k !== "s" || this.own[p.c] !== id || this.px[i] > this.tick) return;
+        this.shut[i] ^= 1;
+        this.px[i] = this.tick + SHUT_T;
+        this.plcUp();
+        this.e("shut", i, id, this.shut[i]);
         return;
       }
       const o = this.ns[t];
@@ -603,6 +674,24 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
           if (bld[c] === 4) pt.push(c);
         }
         this.trade(pt);
+        W.plc.forEach((p, i) => {
+          const o = own[p.c], q = this.po[i];
+          if (o === q) return;
+          this.po[i] = o;
+          if (this.shut[i]) {
+            this.shut[i] = 0;
+            this.e("shut", i, 0, 0);
+          }
+          this.e("plc", i, o, q);
+        });
+        this.plcUp();
+        for (const n of this.ns) if (n && !n.dead && n.g >= 0 && this.goalPct(n.id, n.g) >= GNEED) {
+          n.gold += GOAL;
+          (n.gd = n.gd || []).push(n.g);
+          this.e("goal", n.id, n.g);
+          n.g = -1;
+          this.meta = true;
+        }
         const u = new Int16Array(W.names.length).fill(-1);
         for (const c of W.land) {
           const k = W.cty[c];
@@ -622,12 +711,12 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         }
         for (const n of this.ns) if (n && !n.dead) {
           n.rad = Math.min(1, n.rad / Math.max(1, n.land));
-          n.inc = (1 + n.land * 0.012 + n.mk * 2.5 + n.full) * (n.w ? 600 : 2400) * (1 - 0.5 * n.rad);
+          n.inc = (1 + n.land * 0.012 + n.mk * 2.5 + n.full) * (n.w ? 600 : 2400) * (1 - 0.5 * n.rad) * (1 + 0.1 * n.ps + 0.2 * n.po) * (1 - n.blk) + 4e3 * n.pg;
           n.gold += n.inc;
         }
       }
       for (const n of this.ns) if (n && !n.dead) {
-        const cp = this.cap(n), d = (n.w ? 0.4 : n.bot ? this.opt.diff : 1) * (1 - 0.7 * (n.rad || 0));
+        const cp = this.cap(n), d = (n.w ? 0.4 : n.bot ? this.opt.diff : 1) * (1 - 0.7 * (n.rad || 0)) * (1 + 0.25 * (n.pw || 0));
         n.tr += n.tr < cp ? (3 + n.tr * 6e-3 * (1 - n.tr / cp)) * d : -(n.tr - cp) * 0.01;
       }
       for (const s of this.sh.filter((s2) => s2.t1 <= this.tick)) {
@@ -706,7 +795,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       if (pt.length < 2) return;
       this.tq = (this.tq || []).filter((q) => {
         if (q.x > this.tick) return true;
-        for (const [c, o] of [[q.a, q.f], [q.b, q.t]]) if (this.own[c] === o && this.bld[c] === 4 && !this.ns[o].dead) this.ns[o].gold += q.g;
+        for (const [c, o] of [[q.a, q.f], [q.b, q.t]]) if (this.own[c] === o && this.bld[c] === 4 && !this.ns[o].dead) this.ns[o].gold += q.g * (1 - (this.ns[o].blk || 0));
         return false;
       });
       for (const a of pt) {
@@ -825,6 +914,9 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
           }
         }
       }
+      if (n.ps || this.shut.some((h, i) => h && own[W.plc[i].c] === id)) W.plc.forEach((p, i) => {
+        if (p.k === "s" && own[p.c] === id && this.tick > 120 * TPS && r() < (this.shut[i] ? 0.018 : 35e-4 * D)) this.act(id, { k: "shut", i });
+      });
       if (n.tr < cp * ((D < 1 ? 0.45 : D > 1 ? 0.24 : 0.3) + 0.1 * r())) return;
       if (nbN) {
         this.go(id, n._f, 0.3 + 0.15 * r());
@@ -833,7 +925,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       let best = 0, bs = 1e9;
       for (const [o] of foe) {
         if (this.allied(id, o)) continue;
-        const x = this.ns[o], s = x.tr / Math.max(1, x.land) * (0.7 + r() * 0.6) * (x.trai > this.tick ? 0.5 : 1) * (1 - 0.7 * (x.rad || 0)) * (x.bot || D === 1 ? 1 : D < 1 ? 2.2 : 0.7);
+        const x = this.ns[o], s = x.tr / Math.max(1, x.land) * (0.7 + r() * 0.6) * (x.trai > this.tick ? 0.5 : 1) * (1 - 0.7 * (x.rad || 0)) * (x.bot || D === 1 ? 1 : D < 1 ? 2.2 : 0.7) * (this.shut.some((h, i) => h && own[W.plc[i].c] === o) ? 0.6 : 1);
         if (s < bs) {
           bs = s;
           best = o;
@@ -868,7 +960,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         }
       }
       f();
-      return { o: s.trim(), b: this.W.land.filter((c) => this.bld[c]).flatMap((c) => [c, this.bld[c]]), z: this.zall(), dc: [...this.dcd].flat(), ns: this.ns, at: this.at, sh: this.sh, sk: this.sk, al: this.al, rq: this.rq, tick: this.tick, t0: this.t0, ph: this.phase, win: this.win, opt: this.opt, done: [...this.done] };
+      return { o: s.trim(), b: this.W.land.filter((c) => this.bld[c]).flatMap((c) => [c, this.bld[c]]), z: this.zall(), h: this.shut, dc: [...this.dcd].flat(), ns: this.ns, at: this.at, sh: this.sh, sk: this.sk, al: this.al, rq: this.rq, tick: this.tick, t0: this.t0, ph: this.phase, win: this.win, opt: this.opt, done: [...this.done] };
     }
     load(d) {
       let i = 0;
@@ -883,7 +975,13 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       Object.assign(this, { ns: d.ns, at: d.at, sh: d.sh, sk: d.sk, al: d.al, rq: d.rq, tick: d.tick, t0: d.t0, phase: d.ph, win: d.win, opt: d.opt, done: Uint8Array.from(d.done), fortDirty: true });
       this.undc(d.dc);
       this.recount();
+      this.hset(d.h);
+      this.po = this.W.plc.map((p) => this.own[p.c]);
       return this;
+    }
+    hset(h) {
+      if (Array.isArray(h) && h.length === PL.length) this.shut = h.map((x) => x ? 1 : 0);
+      this.plcUp();
     }
     undc(a) {
       this.dcd = /* @__PURE__ */ new Map();
@@ -894,7 +992,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       for (const c of this.W.land) if (this.own[c] && this.ns[this.own[c]]) this.ns[this.own[c]].land++;
     }
     delta() {
-      const d = { c: this.ch, b: this.cb, v: this.ev, n: this.ns.flatMap((n) => n && !n.dead ? [n.id, Math.round(n.tr), Math.round(n.gold), Math.round(n.inc * 10), n.ci | 0] : []), at: this.at.map((a) => ({ ...a, n: Math.round(a.n) })), sh: this.sh, sk: this.sk, rq: this.rq, z: this.zpack(this.zn), dc: [...this.dcd].flat(), t: this.tick, t0: this.t0, p: this.phase };
+      const d = { c: this.ch, b: this.cb, v: this.ev, n: this.ns.flatMap((n) => n && !n.dead ? [n.id, Math.round(n.tr), Math.round(n.gold), Math.round(n.inc * 10), n.ci | 0] : []), at: this.at.map((a) => ({ ...a, n: Math.round(a.n) })), sh: this.sh, sk: this.sk, rq: this.rq, z: this.zpack(this.zn), h: this.shut, dc: [...this.dcd].flat(), t: this.tick, t0: this.t0, p: this.phase };
       if (this.meta) d.m = { ns: this.ns, al: this.al, win: this.win, done: [...this.done] };
       this.clr();
       return d;
@@ -923,6 +1021,8 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       this.zold();
       this.undc(d.dc);
       this.recount();
+      this.po = this.W.plc.map((p) => this.own[p.c]);
+      this.hset(d.h);
     }
   };
   var EMB = 8;
@@ -1099,7 +1199,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       }
     }
   };
-  var LOBBY = "hurub/v9/lobby";
+  var LOBBY = "hurub/v10/lobby";
   var Room = {
     code: "",
     pub: false,
@@ -1119,7 +1219,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       return this.host === Net.me || !this.online;
     },
     get topic() {
-      return "hurub/v9/r/" + this.code;
+      return "hurub/v10/r/" + this.code;
     },
     reset() {
       this.off.forEach((f) => f());
@@ -2925,6 +3025,9 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
   var BI = { 1: "M-.9.8V-.1h.5V-.8h.8v.5h.5V.8Z", 2: "M-.9-.2-.6-.8H.6l.3.6ZM-.7 0h1.4v.8H-.7Z", 3: "M0-.95.8-.6V.1C.8.6.4.85 0 1-.4.85-.8.6-.8.1V-.6Z", 4: "M-.12-.9h.24v.3h.35v.22H.12V.5C.4.45.6.25.65 0L.9.2C.75.7.4.9 0 .95-.4.9-.75.7-.9.2L-.65 0C-.6.25-.4.45-.12.5V-.38h-.35V-.6h.35Z", 5: "M-.8.85V.5A.8.8 0 0 1 .8.5V.85ZM-.1-.4.5-1l.3.3-.6.6Z", 6: "M.9-.9.35.1A.5.5 0 1 1-.1-.35Z", 7: "M1-1 .2.35A.62.62 0 1 1-.45-.3L.1-.75.15-.5.55-.9.6-.65Z", 8: "M-1-1-.05-.45-.3-.95.35-.35A.75.75 0 1 1-.4.3L-.95-.3-.45-.05ZM.3-.02.18.24-.1.27.1.47.05.75.3.61.55.75.5.47.7.27.42.24Z", 9: "M-.95.45A.95.95 0 0 1 .95.45ZM-.95.6H.95V.88H-.95Z" };
   var BP = {};
   for (const k in BI) BP[k] = new Path2D(BI[k]);
+  var PI_ = { s: "M-1-.9H-.3C-.05-.4-.55.3-.25.9H-1ZM1-.9H.35C.6-.3.1.3.4.9H1Z", o: "M0-.95C.5-.3.7 0 .7.3A.7.7 0 0 1-.7.3C-.7 0-.5-.3 0-.95Z", w: "M-.1.95V-.2h.2V.95ZM0-1C.3-.75.3-.4 0-.2-.3-.4-.3-.75 0-1ZM.12.2C.15-.15.4-.3.75-.3.75.05.5.2.12.2ZM-.12.2C-.15-.15-.4-.3-.75-.3-.75.05-.5.2-.12.2ZM.12.7C.15.35.4.2.75.2.75.55.5.7.12.7ZM-.12.7C-.15.35-.4.2-.75.2-.75.55-.5.7-.12.7Z", g: "M-.5-.55H.5L.95.55H-.95Z", i: "M-1-.55H1C.9-.1.6.05.3.1V.4L.65.8H-.65L-.3.4V.1C-.7.1-.95-.15-1-.55Z" };
+  var PP = {};
+  for (const k in PI_) PP[k] = new Path2D(PI_[k]);
   var WORLD = makeWorld(WD);
   var UI = {
     id: 0,
@@ -3526,6 +3629,60 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
           o.restore();
         }
       }
+      {
+        const mine = s.ns[this.id], gk = this.gm ? this.aim ? ((c) => c < 0 ? -1 : W.cty[c])(this.pick(...this.aim)) : -1 : mine && !mine.dead && mine.g >= 0 ? mine.g : -1;
+        if (gk >= 0 && Room.sim) {
+          const p = this.goalPath(gk);
+          o.lineJoin = "round";
+          o.strokeStyle = "#2a1a00b0";
+          o.lineWidth = 5.5 * px;
+          o.stroke(p);
+          o.strokeStyle = "#ffd23e";
+          o.lineWidth = (2.6 + 0.9 * Math.sin(now / 260)) * px;
+          o.stroke(p);
+        }
+      }
+      if (Room.sim) W.plc.forEach((p, i) => {
+        const x = W.X(p.c), y = W.Y(p.c);
+        if (Math.abs(x - z.x) * z.z > this.w / 2 + 40 || Math.abs(y - z.y) * z.z > this.h / 2 + 40) return;
+        const sh = s.shut[i], r = Math.max(9, (z.z < 0.6 ? 8 : 11) * px);
+        o.fillStyle = sh ? "#b3261e" : "#0d2f4f";
+        o.strokeStyle = s.own[p.c] === this.id && this.id ? "#ffe08a" : "#fff";
+        o.lineWidth = Math.max(1.4, r * 0.14);
+        o.beginPath();
+        o.moveTo(x, y - r * 1.35);
+        o.lineTo(x + r * 1.35, y);
+        o.lineTo(x, y + r * 1.35);
+        o.lineTo(x - r * 1.35, y);
+        o.closePath();
+        o.fill();
+        o.stroke();
+        o.save();
+        o.translate(x, y);
+        o.scale(r * 0.62, r * 0.62);
+        o.fillStyle = "#fff";
+        o.fill(PP[p.k]);
+        if (sh) {
+          o.strokeStyle = "#fff";
+          o.lineWidth = 0.34;
+          o.beginPath();
+          o.moveTo(-1, 0);
+          o.lineTo(1, 0);
+          o.stroke();
+        }
+        o.restore();
+        if (z.z > 0.95) {
+          const f = Math.max(9, 11.5 * px);
+          o.textAlign = "center";
+          o.font = "700 ".concat(f, "px Tajawal,sans-serif");
+          o.lineWidth = f * 0.28;
+          o.strokeStyle = "#061a2ed9";
+          o.fillStyle = sh ? "#ffb4a8" : "#bfe3ff";
+          const t = p.n + (sh ? " (مغلق)" : "");
+          o.strokeText(t, x, y - r * 1.35 - f * 0.5);
+          o.fillText(t, x, y - r * 1.35 - f * 0.5);
+        }
+      });
       o.textAlign = "center";
       o.lineJoin = "round";
       const L = s.ns.filter((n) => n && !n.dead && n.cap >= 0).sort((a, b) => a.land - b.land);
@@ -3572,6 +3729,116 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         this.hud();
       }
     },
+    goalPath(k) {
+      this._gp = this._gp || /* @__PURE__ */ new Map();
+      let p = this._gp.get(k);
+      if (p) return p;
+      p = new Path2D();
+      const W = WORLD, a = W.goal(k), S = new Set(a), V = this.cor;
+      for (const c of a) for (let i = 0; i < 6; i++) {
+        if (S.has(W.nb[c * 6 + i])) continue;
+        const x = W.X(c), y = W.Y(c), q = V[(i + 5) % 6], t = V[i];
+        p.moveTo(x + q[0], y + q[1]);
+        p.lineTo(x + t[0], y + t[1]);
+      }
+      this._gp.set(k, p);
+      return p;
+    },
+    goalName(k) {
+      return WORLD.names[k] + (WORLD.size[k] < GMIN ? " وما حولها" : "");
+    },
+    plcAt(c) {
+      let b = -1, d = 1.7;
+      WORLD.plc.forEach((p, i) => {
+        const q = WORLD.dist(p.c, c);
+        if (q < d) {
+          d = q;
+          b = i;
+        }
+      });
+      return b;
+    },
+    goalMode(on) {
+      this.setMode(0);
+      this.gm = on;
+      this.aim = null;
+      $("#aims").hidden = true;
+      this.hint(on ? "اضغط على الدولة التي تريد احتلالها. الجائزة ٥ ملايين" : "");
+    },
+    shutDo(i) {
+      const s = Room.sim;
+      if (!s) return;
+      if (s.own[WORLD.plc[i].c] !== this.id) return;
+      Room.do({ k: "shut", i });
+      this._as = "";
+      beep(s.shut[i] ? 620 : 220, 0.2);
+    },
+    /* لوحة الأهداف: الهدف وجائزته، ثم الأماكن المهمة ومن يملكها */
+    aims() {
+      const b = $("#aims"), s = Room.sim;
+      if (b.hidden || !s) return;
+      const me = s.ns[this.id], W = WORLD, live = me && !me.dead && s.phase === "play", g = live && me.g >= 0 ? me.g : -1, pc = g >= 0 ? Math.floor(s.goalPct(this.id, g) / GNEED * 100) : 0;
+      const sig = [g, pc, live, me && me.gd && me.gd.length, s.shut, W.plc.map((p) => s.own[p.c])].join();
+      if (sig === this._as) return;
+      this._as = sig;
+      const sc = b.scrollTop;
+      b.textContent = "";
+      const h = el("header");
+      h.append(el("h2", "", "الأهداف"));
+      const x = el("button", "", "أغلق");
+      x.onclick = () => b.hidden = true;
+      h.append(x);
+      b.append(h);
+      const q = el("div", "gb");
+      q.append(el("b", "", g >= 0 ? "هدفك: " + this.goalName(g) : "اختر دولة هدفًا لك"), el("small", "", g >= 0 ? "احتللت " + ar(pc) + "٪ من المطلوب، والجائزة ٥ ملايين " + P.cn : "إذا احتللت ٨٠٪ من أرضها تأخذ ٥ ملايين " + P.cn + "، ثم تختار غيرها."));
+      if (g >= 0) {
+        const t = el("div", "tb"), i = el("div");
+        i.style.cssText = "height:100%;background:#e6b422;width:" + Math.min(100, pc) + "%";
+        t.append(i);
+        q.append(t);
+      }
+      if (live) {
+        const r = el("div", "row"), a = el("button", g < 0 ? "war" : "", g < 0 ? "اختر من الخريطة" : "غيّر الهدف");
+        a.onclick = () => this.goalMode(1);
+        r.append(a);
+        if (g >= 0) {
+          const v = el("button", "", "أرني إياه");
+          v.onclick = () => {
+            const a2 = W.goal(g), c = a2[a2.length >> 1];
+            this.look(c);
+          };
+          r.append(v);
+        }
+        q.append(r);
+      } else q.append(el("small", "", "تختاره بعد أن تبدأ الجولة."));
+      b.append(q);
+      b.append(el("b", "", "الأماكن المهمة"));
+      const u = el("ul");
+      W.plc.forEach((p, i) => {
+        const o = s.own[p.c], n = s.ns[o], l = el("li", o && o === this.id ? "me" : ""), m = el("button", "pi" + (s.shut[i] ? " sh" : ""));
+        m.setAttribute("aria-label", "اعرض " + p.n);
+        m.innerHTML = '<svg viewBox="-1.1 -1.1 2.2 2.2"><path d="'.concat(PI_[p.k], '"/></svg>');
+        m.onclick = () => this.look(p.c);
+        const t = el("div");
+        t.append(el("b", "", p.n), el("small", "", s.shut[i] ? "مغلق: ينقص أرباح باقي الدول ١٥٪" : PT[p.k].d), el("small", "", o ? o === this.id ? "لك" : "عند " + n.name : "بلا صاحب"));
+        l.append(m, t);
+        if (o && o === this.id && p.k === "s" && live) {
+          const z = el("button", s.shut[i] ? "" : "war", s.shut[i] ? "افتحه" : "أغلقه");
+          z.onclick = () => this.shutDo(i);
+          l.append(z);
+        }
+        u.append(l);
+      });
+      b.append(u, el("small", "", "إذا أغلقت مضيقًا نقصت أرباح كل الدول إلا حلفاءك، ووقفت رسومه عنك حتى تفتحه."));
+      b.scrollTop = sc;
+    },
+    look(c) {
+      this.cam.x = WORLD.X(c);
+      this.cam.y = WORLD.Y(c);
+      this.cam.z = Math.max(this.cam.z, 1.1);
+      this.clamp();
+      if (innerWidth < 761) $("#aims").hidden = true;
+    },
     input() {
       const c = this.ov, pt = /* @__PURE__ */ new Map();
       let moved = false, pd = 0, lp = 0;
@@ -3608,7 +3875,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       c.onpointermove = (e) => {
         const p = pt.get(e.pointerId);
         if (!p) {
-          if (this.mode) this.aim = [e.clientX, e.clientY];
+          if (this.mode || this.gm) this.aim = [e.clientX, e.clientY];
           return;
         }
         if (pt.size === 1) {
@@ -3667,6 +3934,17 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         return beep(520);
       }
       if (s.phase !== "play") return;
+      if (this.gm) {
+        const k = WORLD.cty[c], bad = s.goalBad(this.id, k);
+        if (bad) return this.toast(bad === "done" ? "أخذت جائزة هذه الدولة من قبل، اختر غيرها" : "تملك جزءًا كبيرًا منها، اختر دولة أبعد");
+        this.goalMode(0);
+        if (k !== me.g) {
+          Room.do({ k: "goal", c });
+          this.toast("هدفك الآن: " + this.goalName(k), "good");
+          beep(700, 0.15);
+        }
+        return;
+      }
       if (WP[this.mode]) {
         const w = WP[this.mode];
         if (o === this.id) return this.toast("هذه أرضك، اختر هدفًا خارجها");
@@ -3684,6 +3962,13 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
         Room.do({ k: "bld", c, b: this.mode });
         this.setMode(0);
         return beep(660);
+      }
+      if (o === this.id && !s.bld[c]) {
+        const i = this.plcAt(c);
+        if (i >= 0 && s.own[WORLD.plc[i].c] === o) {
+          const p = WORLD.plc[i], h = s.shut[i];
+          return this.toast(p.n + " لك. " + (h ? "مغلق الآن، وأرباح باقي الدول أقل." : PT[p.k].d + "."), "good", p.k === "s" ? [[h ? "افتحه" : "أغلقه", () => this.shutDo(i)]] : void 0);
+        }
       }
       if (o === this.id) return this.toast(WORLD.names[WORLD.cty[c]] + (s.bld[c] ? "، " + BL[s.bld[c]].n : ""));
       if (o && s.allied(o, this.id)) return this.card(o, c);
@@ -3726,6 +4011,11 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       sl.append(el("small", "", K.cn));
       h.append(sl);
       b.append(h);
+      const pi = c === void 0 ? -1 : this.plcAt(c);
+      if (pi >= 0 && s.own[WORLD.plc[pi].c] === id) {
+        const p = WORLD.plc[pi];
+        b.append(el("small", "", p.n + ": " + (s.shut[pi] ? "مغلق، وخذه لتفتحه" : PT[p.k].d)));
+      }
       if (me && !me.dead && s.phase === "play") {
         const r = el("div", "row");
         const B = (x, f, k) => {
@@ -3752,6 +4042,7 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
     },
     setMode(m) {
       const s = Room.sim;
+      this.gm = 0;
       if (m === this.mode) m = 0;
       if (WP[m] && s && !s.cnt(this.id, 5)) {
         this.toast("ابنِ مرصدًا أولًا، فمنه تُطلق القنابل");
@@ -3797,6 +4088,32 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
           if (w === m) this.toast("درعك صدّ القنبلة", "good");
           if (f === m) this.toast("صدّ درع " + (s.ns[w] ? s.ns[w].name : "") + " قنبلتك", "bad");
         }
+        return;
+      }
+      if (k === "shut" && s) {
+        const p = WORLD.plc[a];
+        if (!p) return;
+        if (b === m && m) this.toast(f ? "أغلقت " + p.n + "، فنقصت أرباح باقي الدول" : p.n + " مفتوح وتصلك رسومه", "good");
+        else if (f && m && !s.allied(b, m)) {
+          this.toast((s.ns[b] ? s.ns[b].name : "") + " أغلقت " + p.n + "، فنقص دخلك. خذه لتفتحه", "bad");
+          beep(170, 0.3);
+        } else if (!f && m) this.toast("فُتح " + p.n);
+        return;
+      }
+      if (k === "plc" && s) {
+        const p = WORLD.plc[a];
+        if (!p || !m) return;
+        if (b === m) {
+          this.toast("صار " + p.n + " لك: " + PT[p.k].d, "good", p.k === "s" ? [["أغلقه", () => this.shutDo(a)]] : void 0);
+          beep(820, 0.2);
+        } else if (f === m) this.toast("خسرت " + p.n, "bad");
+        return;
+      }
+      if (k === "goal" && s) {
+        if (a === m && m) {
+          this.toast("احتللت هدفك " + this.goalName(b) + " وأخذت ٥ ملايين " + P.cn, "good", [["هدف جديد", () => this.goalMode(1)]]);
+          beep(990, 0.5);
+        } else if (s.ns[a]) this.toast(s.ns[a].name + " حقّق هدفه وأخذ ٥ ملايين");
         return;
       }
       if (k === "boom") {
@@ -3870,7 +4187,12 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       $("#time").textContent = mmss(s.t0 / TPS);
       $("#share").textContent = me ? (me.land / WORLD.land.length * 100).toLocaleString("ar-EG", { maximumFractionDigits: 1 }) + "٪ من ٦٠٪" : "تشاهد";
       if (s.phase === "pick") this.hint(me && me.cap >= 0 ? "عاصمتك جاهزة، واضغط مكانًا آخر إن أردت تغييرها" : "اضغط على الخريطة لتضع عاصمتك");
-      else if (!this.mode && !$("#hint").hidden) this.hint("");
+      else if (!this.mode && !this.gm && !$("#hint").hidden) this.hint("");
+      this.aims();
+      {
+        const t = "الأهداف" + (me && !me.dead && me.g >= 0 ? " " + ar(Math.min(100, Math.floor(s.goalPct(this.id, me.g) / GNEED * 100))) + "٪" : "");
+        if ($("#ab").textContent !== t) $("#ab").textContent = t;
+      }
       $("#bar").hidden = !me || !!me.dead || s.phase !== "play";
       if (me && !me.dead) {
         const cp = s.cap(me);
@@ -3914,6 +4236,8 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       this.awake();
       this.show("game");
       $("#over").hidden = true;
+      $("#aims").hidden = true;
+      this._as = "";
       this.card(0);
       this.setMode(0);
       $("#toasts").textContent = "";
@@ -4206,6 +4530,12 @@ input[type=color]{width:52px;height:34px;padding:0;border:2px solid #b9a77999;bo
       $("#mute").textContent = P.mute ? "شغّل الصوت" : "اكتم الصوت";
     };
     $("#mute").textContent = P.mute ? "شغّل الصوت" : "اكتم الصوت";
+    $("#ab").onclick = () => {
+      const a = $("#aims");
+      a.hidden = !a.hidden;
+      UI._as = "";
+      UI.aims();
+    };
     $("#bt").onclick = () => {
       const b = $("#board");
       b.classList.toggle("open");
