@@ -1,5 +1,5 @@
 // يخزّن الألعاب لتشتغل بدون نت بعد أول فتحة
-const C='alaabi-v44';
+const C='alaabi-v45';
 const FILES=['./','index.html','tatfi.html','football.html','horror.html','tatfi-icon.png','football-icon.png','horror-icon.png','kontar.html','kontar-icon.png','jokhdar.html','jokhdar-icon.png','hurub.html','hurub-icon.png','hurub-map-s.webp','manifest.json'];
 // على الآيفون نخزّن الأساس أولًا، وباقي الألعاب بعد ٢٠ ثانية حتى لا يبطؤ فتح اللعبة
 const IOS=/iP(hone|ad|od)/.test(self.navigator.userAgent), BASE=['./','index.html','manifest.json','hurub.html','hurub-icon.png'];
